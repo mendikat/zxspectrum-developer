@@ -1,0 +1,303 @@
+{
+  "entries": [
+    {
+      "id": "rnd",
+      "title": "RND",
+      "names": [ "RND" ],
+      "category": "Funciones numéricas",
+      "summary": "Número al azar entre 0 y 1.",
+      "syntax": [ "RND" ],
+      "description": [
+        "Devuelve un número aleatorio mayor o igual que 0 y menor que 1, como 0.4378.",
+        "Para un número entero entre 1 y N: `INT (RND*N)+1`. Para uno entre 0 y N-1: `INT (RND*N)`."
+      ],
+      "examples": [
+        {
+          "title": "Tirar un dado diez veces",
+          "code": "10 FOR n=1 TO 10\n20 PRINT INT (RND*6)+1;\" \";\n30 NEXT n"
+        },
+        {
+          "title": "Elegir al azar de una lista",
+          "code": "10 LET c=INT (RND*3)+1\n20 RESTORE 100+c*10\n30 READ f$\n40 PRINT \"Hoy toca: \";f$\n50 STOP\n110 DATA \"manzana\"\n120 DATA \"pera\"\n130 DATA \"platano\""
+        }
+      ],
+      "related": [ "randomize", "int" ]
+    },
+    {
+      "id": "randomize",
+      "title": "RANDOMIZE",
+      "names": [ "RANDOMIZE" ],
+      "category": "Funciones numéricas",
+      "summary": "Cambia la semilla de los números aleatorios.",
+      "syntax": [ "RANDOMIZE", "RANDOMIZE número", "RANDOMIZE USR dirección" ],
+      "description": [
+        "Sin número (o con 0), toma la semilla del reloj del Spectrum, así RND da números distintos cada vez.",
+        "Con un número, RND repite siempre la misma secuencia: es útil para probar un juego con los mismos sucesos.",
+        "`RANDOMIZE USR n` es la forma clásica de ejecutar código máquina sin escribir nada en la pantalla."
+      ],
+      "examples": [
+        {
+          "title": "La misma secuencia dos veces",
+          "code": "10 RANDOMIZE 1\n20 PRINT RND,RND\n30 RANDOMIZE 1\n40 PRINT RND,RND",
+          "explanation": "Las dos líneas muestran los mismos números."
+        }
+      ],
+      "related": [ "rnd", "usr" ]
+    },
+    {
+      "id": "int",
+      "title": "INT",
+      "names": [ "INT" ],
+      "category": "Funciones numéricas",
+      "summary": "Parte entera: redondea hacia abajo.",
+      "syntax": [ "INT número" ],
+      "description": [
+        "Quita los decimales redondeando siempre hacia abajo: `INT 3.7` es 3 e `INT -3.7` es -4.",
+        "Para redondear al entero más cercano: `INT (x+0.5)`. Para el resto de una división: `a-b*INT (a/b)`."
+      ],
+      "examples": [
+        {
+          "title": "Redondeos y restos",
+          "code": "10 PRINT INT 3.7,INT -3.7\n20 LET x=2.5\n30 PRINT \"Redondeado: \";INT (x+0.5)\n40 PRINT \"Resto de 17/5: \";17-5*INT (17/5)"
+        }
+      ],
+      "notes": [ "Cuidado con la prioridad: `INT x/2` es `(INT x)/2`. Usa paréntesis: `INT (x/2)`." ],
+      "related": [ "rnd", "abs-sgn", "expresiones" ]
+    },
+    {
+      "id": "abs-sgn",
+      "title": "ABS y SGN",
+      "names": [ "ABS", "SGN" ],
+      "category": "Funciones numéricas",
+      "summary": "Valor absoluto y signo de un número.",
+      "syntax": [ "ABS número", "SGN número" ],
+      "description": [
+        "`ABS` quita el signo: `ABS -5` es 5.",
+        "`SGN` devuelve -1 si el número es negativo, 0 si es cero y 1 si es positivo. Es útil para mover algo un paso hacia un objetivo."
+      ],
+      "examples": [
+        {
+          "title": "Acercarse a un objetivo",
+          "code": "10 LET x=0: LET o=20\n20 PRINT AT 10,x;\"*\"\n30 IF x=o THEN STOP\n40 PRINT AT 10,x;\" \"\n50 LET x=x+SGN (o-x)\n60 PAUSE 5\n70 GO TO 20",
+          "explanation": "SGN (o-x) vale 1 mientras el asterisco está a la izquierda del objetivo."
+        },
+        {
+          "title": "Distancia entre dos números",
+          "code": "10 LET a=3: LET b=10\n20 PRINT \"Distancia: \";ABS (a-b)"
+        }
+      ],
+      "related": [ "int", "matematicas" ]
+    },
+    {
+      "id": "matematicas",
+      "title": "Funciones matemáticas",
+      "names": [ "SIN", "COS", "TAN", "ASN", "ACS", "ATN", "LN", "EXP", "SQR", "PI" ],
+      "category": "Funciones numéricas",
+      "summary": "Trigonometría, raíces, logaritmos y el número PI.",
+      "syntax": [ "SIN ángulo", "COS ángulo", "TAN ángulo", "ASN x", "ACS x", "ATN x", "LN x", "EXP x", "SQR x", "PI" ],
+      "description": [
+        "`SIN`, `COS` y `TAN` trabajan en radianes (una vuelta completa son `2*PI`). Para pasar de grados: `angulo*PI/180`.",
+        "`ASN`, `ACS` y `ATN` son las inversas (arcoseno, arcocoseno y arcotangente).",
+        "`SQR` es la raíz cuadrada, `LN` el logaritmo natural, `EXP` la potencia de e y `PI` vale 3.14159265.",
+        "Para otras potencias se usa el operador `^`: `2^10` es 1024."
+      ],
+      "examples": [
+        {
+          "title": "Dibujar una onda",
+          "code": "10 FOR x=0 TO 255\n20 PLOT x,88+60*SIN (x/128*PI)\n30 NEXT x"
+        },
+        {
+          "title": "Calculadora",
+          "code": "10 PRINT \"Raiz de 16: \";SQR 16\n20 PRINT \"PI: \";PI\n30 PRINT \"Seno de 30 grados: \";SIN (30*PI/180)\n40 PRINT \"2 elevado a 10: \";2^10"
+        }
+      ],
+      "notes": [ "Estas funciones afectan solo al número que va justo detrás: `SIN x*2` es `(SIN x)*2`. Usa paréntesis." ],
+      "related": [ "expresiones", "draw", "abs-sgn" ],
+      "errors": [ "A", "6" ]
+    },
+    {
+      "id": "bin",
+      "title": "BIN",
+      "names": [ "BIN" ],
+      "category": "Funciones numéricas",
+      "summary": "Escribe un número en binario.",
+      "syntax": [ "BIN unos y ceros" ],
+      "description": [
+        "Permite escribir números en binario: `BIN 1010` es 10 y `BIN 11111111` es 255.",
+        "Es muy cómodo para dibujar gráficos UDG, porque cada 1 es un punto pintado."
+      ],
+      "examples": [
+        {
+          "title": "Números binarios",
+          "code": "10 PRINT BIN 1010,BIN 11111111"
+        },
+        {
+          "title": "Dibujar un gráfico punto a punto",
+          "code": "10 FOR i=0 TO 7: READ b: POKE USR \"a\"+i,b: NEXT i\n20 PRINT \"\\a\"\n30 DATA BIN 00011000,BIN 00111100,BIN 01111110,BIN 11011011\n40 DATA BIN 11111111,BIN 00100100,BIN 01011010,BIN 10100101",
+          "explanation": "Los unos forman la figura. Pruébalo también con Gráficos → Editor de gráficos UDG (F7)."
+        }
+      ],
+      "related": [ "usr", "graficos", "poke" ]
+    },
+    {
+      "id": "logicos",
+      "title": "AND, OR y NOT",
+      "names": [ "AND", "OR", "NOT" ],
+      "category": "Funciones numéricas",
+      "summary": "Combinan condiciones: y, o, no.",
+      "syntax": [ "condición AND condición", "condición OR condición", "NOT condición" ],
+      "description": [
+        "`a AND b` es verdadero si los dos lo son; `a OR b` lo es si lo es al menos uno; `NOT a` invierte el resultado. Verdadero es 1 y falso es 0.",
+        "Una curiosidad del Spectrum: `a$ AND condición` devuelve a$ si la condición es verdadera y una cadena vacía si es falsa, y `n AND condición` devuelve n o 0. Sirve para elegir un valor sin usar IF."
+      ],
+      "examples": [
+        {
+          "title": "Condiciones combinadas",
+          "code": "10 LET e=25\n20 IF e>=18 AND e<65 THEN PRINT \"En edad de trabajar\"\n30 IF e<18 OR e>=65 THEN PRINT \"No trabaja\"\n40 IF NOT e<18 THEN PRINT \"Mayor de edad\""
+        },
+        {
+          "title": "Elegir un texto sin IF",
+          "code": "10 FOR n=1 TO 5\n20 PRINT n;\" es \";(\"par\" AND n/2=INT (n/2));(\"impar\" AND n/2<>INT (n/2))\n30 NEXT n"
+        }
+      ],
+      "notes": [ "`NOT` tiene poca prioridad: `NOT a=b` significa `NOT (a=b)`." ],
+      "related": [ "comparaciones", "if", "expresiones" ]
+    },
+    {
+      "id": "comparaciones",
+      "title": "Comparaciones: = < > <= >= <>",
+      "names": [ "<=", ">=", "<>" ],
+      "category": "Funciones numéricas",
+      "summary": "Comparan números o cadenas y dan 1 (verdadero) o 0 (falso).",
+      "syntax": [ "a = b", "a < b", "a > b", "a <= b", "a >= b", "a <> b" ],
+      "description": [
+        "Igual, menor, mayor, menor o igual, mayor o igual y distinto. Se pueden comparar dos números o dos cadenas, pero no un número con una cadena.",
+        "Las cadenas se comparan por orden alfabético según el código de cada carácter, así que las mayúsculas van antes que las minúsculas.",
+        "En el teclado del Spectrum `<=`, `>=` y `<>` son una sola tecla; en ZX Developer se escriben con dos caracteres."
+      ],
+      "examples": [
+        {
+          "title": "Resultados de comparar",
+          "code": "10 PRINT 3<5,3>5\n20 PRINT \"A\"<\"B\",\"casa\"=\"casa\"\n30 PRINT \"Z\"<\"a\"",
+          "explanation": "Escribe 1 0, luego 1 1 y luego 1: la Z mayúscula va antes que la a minúscula."
+        }
+      ],
+      "related": [ "if", "logicos", "expresiones" ]
+    },
+    {
+      "id": "len",
+      "title": "LEN",
+      "names": [ "LEN" ],
+      "category": "Cadenas",
+      "summary": "Longitud de una cadena.",
+      "syntax": [ "LEN cadena" ],
+      "description": [ "Devuelve el número de caracteres de una cadena. La cadena vacía `\"\"` tiene longitud 0." ],
+      "examples": [
+        {
+          "title": "Escribir una palabra al revés",
+          "code": "10 LET a$=\"SPECTRUM\"\n20 PRINT a$;\" tiene \";LEN a$;\" letras\"\n30 FOR i=LEN a$ TO 1 STEP -1\n40 PRINT a$(i);\n50 NEXT i"
+        }
+      ],
+      "related": [ "cadenas", "code" ]
+    },
+    {
+      "id": "code",
+      "title": "CODE",
+      "names": [ "CODE" ],
+      "category": "Cadenas",
+      "summary": "Código del primer carácter de una cadena (o bloque CODE de la cinta).",
+      "syntax": [ "CODE cadena", "SAVE \"nombre\" CODE inicio,longitud" ],
+      "description": [
+        "Devuelve el número que representa al primer carácter: `CODE \"A\"` es 65. Es lo contrario de `CHR$`.",
+        "En las órdenes de cinta, `CODE` indica que se guarda o carga un bloque de memoria en vez de un programa."
+      ],
+      "examples": [
+        {
+          "title": "Códigos de las letras",
+          "code": "10 PRINT CODE \"A\",CODE \"a\"\n20 INPUT \"Escribe una letra: \";l$\n30 PRINT \"El codigo de \";l$;\" es \";CODE l$"
+        },
+        {
+          "title": "Pasar a mayúsculas",
+          "code": "10 LET a$=\"hola\": LET m$=\"\"\n20 FOR i=1 TO LEN a$\n30 LET m$=m$+CHR$ (CODE a$(i)-32)\n40 NEXT i\n50 PRINT m$",
+          "explanation": "Las minúsculas tienen un código 32 mayor que sus mayúsculas."
+        }
+      ],
+      "related": [ "chr", "cadenas", "cinta" ]
+    },
+    {
+      "id": "chr",
+      "title": "CHR$",
+      "names": [ "CHR$" ],
+      "category": "Cadenas",
+      "summary": "Carácter que corresponde a un código.",
+      "syntax": [ "CHR$ número" ],
+      "description": [
+        "Devuelve el carácter con ese código (0 a 255): `CHR$ 65` es «A».",
+        "Los códigos 128 a 143 son los gráficos de bloque, del 144 al 164 los UDG y del 165 en adelante las palabras clave del BASIC."
+      ],
+      "examples": [
+        {
+          "title": "Todos los caracteres",
+          "code": "10 FOR i=32 TO 164\n20 PRINT CHR$ i;\n30 NEXT i",
+          "explanation": "Primero los caracteres normales, luego los gráficos de bloque y por último los UDG."
+        }
+      ],
+      "related": [ "code", "graficos" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "str",
+      "title": "STR$",
+      "names": [ "STR$" ],
+      "category": "Cadenas",
+      "summary": "Convierte un número en cadena.",
+      "syntax": [ "STR$ número" ],
+      "description": [ "Devuelve el número escrito como texto, tal como lo mostraría PRINT. Así se puede unir a otras cadenas o medir con LEN." ],
+      "examples": [
+        {
+          "title": "Marcador con ceros a la izquierda",
+          "code": "10 LET p=150\n20 LET p$=STR$ p\n30 PRINT \"00000\"( TO 6-LEN p$)+p$",
+          "explanation": "Rellena con ceros hasta tener 6 cifras: 000150."
+        }
+      ],
+      "related": [ "val", "cadenas" ]
+    },
+    {
+      "id": "val",
+      "title": "VAL",
+      "names": [ "VAL" ],
+      "category": "Cadenas",
+      "summary": "Convierte una cadena en número (y calcula lo que contenga).",
+      "syntax": [ "VAL cadena" ],
+      "description": [
+        "Evalúa la cadena como si fuera una expresión numérica: `VAL \"12\"` es 12 y `VAL \"3*4+1\"` es 13. Si la cadena no es una expresión válida, da el error C.",
+        "Como es una expresión de verdad, puede usar variables: con `LET x=5`, `VAL \"x*2\"` es 10. Por eso `VAL \"hola\"` da el error 2: busca una variable llamada hola."
+      ],
+      "examples": [
+        {
+          "title": "Una calculadora en tres líneas",
+          "code": "10 INPUT \"Escribe una cuenta: \";c$\n20 PRINT c$;\" = \";VAL c$\n30 GO TO 10"
+        }
+      ],
+      "related": [ "str", "val-str" ],
+      "errors": [ "C" ]
+    },
+    {
+      "id": "val-str",
+      "title": "VAL$",
+      "names": [ "VAL$" ],
+      "category": "Cadenas",
+      "summary": "Evalúa una expresión de cadena escrita dentro de una cadena.",
+      "syntax": [ "VAL$ cadena" ],
+      "description": [ "Como VAL, pero el resultado es una cadena: `VAL$ \"a$+b$\"` devuelve la unión de a$ y b$." ],
+      "examples": [
+        {
+          "title": "Evaluar una expresión de cadena",
+          "code": "10 LET a$=\"HOLA \"\n20 PRINT VAL$ \"a$+a$\""
+        }
+      ],
+      "related": [ "val", "cadenas" ],
+      "errors": [ "C" ]
+    }
+  ]
+}

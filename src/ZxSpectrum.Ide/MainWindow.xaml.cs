@@ -1,0 +1,1295 @@
+﻿using System.ComponentModel;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using ICSharpCode.AvalonEdit.Rendering;
+using Microsoft.Win32;
+using ZxSpectrum.Core.Asm;
+using ZxSpectrum.Core.Basic;
+using ZxSpectrum.Core.Help;
+using ZxSpectrum.Core.Machine;
+using ZxSpectrum.Core.Snapshots;
+using ZxSpectrum.Ide.Dialogs;
+using ZxSpectrum.Ide.Editor;
+using ZxSpectrum.Ide.Emulation;
+
+namespace ZxSpectrum.Ide;
+
+/// <param name="HelpId">Page of the BASIC reference that explains the problem (null if none).</param>
+public sealed record ProblemItem(string Icon, Brush IconBrush, string BasicLine, string Message,
+    int SourceLine, int Column, int Length, string? HelpId = null)
+{
+    public Visibility HelpVisibility => HelpId == null ? Visibility.Hidden : Visibility.Visible;
+}
+
+public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
+{
+    private const string AppName = "ZX Developer";
+
+    /// <summary>Version from Directory.Build.props, e.g. "1.0.0".</summary>
+    private static readonly string AppVersion =
+        typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
+    private const string FileFilter = "Programas BASIC (*.bas)|*.bas|Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*";
+    private const string OpenFilter = "Programas y snapshots (*.bas;*.z80;*.sna)|*.bas;*.z80;*.sna|Programas BASIC (*.bas)|*.bas|" +
+                                      "Snapshots (*.z80;*.sna)|*.z80;*.sna|Todos los archivos (*.*)|*.*";
+    private const string SnapshotFilter = "Snapshots de Spectrum (*.z80;*.sna)|*.z80;*.sna|Todos los archivos (*.*)|*.*";
+    private const int DefaultRamTop = 65367;
+
+    private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xF0, 0x52, 0x4F)));
+    private static readonly Brush WarningBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xF2, 0xD2, 0x4B)));
+    private static readonly Brush RuntimeErrorLineBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x40, 0xFF, 0x30, 0x30)));
+    private static readonly Brush StoppedLineBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x50, 0xFF, 0xD7, 0x00)));
+    private static readonly Brush TvFocusedBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x4F, 0xA3, 0xFF)));
+    private static readonly Brush TvIdleBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x33, 0x33, 0x3A)));
+
+    private readonly EmulatorHost _emulator;
+    private readonly AudioOutput _audio = new();
+    private readonly WriteableBitmap _tvBitmap;
+    private readonly int[] _pixels = new int[ScreenRenderer.Width * ScreenRenderer.Height];
+    private readonly DispatcherTimer _analysisTimer;
+    private readonly DispatcherTimer _statusTimer;
+    private readonly SquiggleRenderer _squiggles = new();
+    private readonly LineHighlightRenderer _lineHighlight = new();
+    private readonly HashSet<Key> _pressedKeys = [];
+    private readonly ToolTip _editorToolTip = new() { Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
+
+    private int _frameQueued;
+    private BasicCompilation? _analysis;
+    private BasicCompilation? _runningProgram;
+    private ProblemItem? _runtimeProblem;
+    private bool _isRunning;
+    private bool _runningExample; // an example from the help is running, not the user's program
+    private string? _filePath;
+    private string? _suggestedName; // file name proposed when saving an imported program
+    private bool _isDirty;
+    private SnapshotFile? _snapshot;
+
+    private readonly SpectrumGlyphs _glyphs = new();
+    private readonly BasicColorizer _colorizer = new();
+    private FindReplaceWindow? _findWindow;
+    private readonly GraphicCharGenerator _graphicGenerator;
+    private bool _glyphsFromSnapshot; // show the imported snapshot's UDGs until something runs
+    private UdgEditorWindow? _udgWindow;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        Editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+        BuildColorLegend();
+        Editor.Options.ConvertTabsToSpaces = true;
+        Editor.Options.HighlightCurrentLine = true;
+        Editor.Options.EnableHyperlinks = false;
+        ApplyEditorDarkColors();
+        Editor.TextArea.TextView.BackgroundRenderers.Add(_lineHighlight);
+        Editor.TextArea.TextView.BackgroundRenderers.Add(_squiggles);
+        Editor.TextChanged += Editor_TextChanged;
+        Editor.TextArea.Caret.PositionChanged += (_, _) =>
+        {
+            UpdateCaretText();
+            ShowCaretLineAsText();
+        };
+        _graphicGenerator = new GraphicCharGenerator(_glyphs);
+        Editor.TextArea.TextView.ElementGenerators.Add(_graphicGenerator);
+        _glyphs.Changed += () => Editor.TextArea.TextView.Redraw();
+        Editor.MouseHover += Editor_MouseHover;
+        Editor.MouseHoverStopped += (_, _) => _editorToolTip.IsOpen = false;
+
+        _tvBitmap = new WriteableBitmap(ScreenRenderer.Width, ScreenRenderer.Height, 96, 96, PixelFormats.Bgra32, null);
+        TvImage.Source = _tvBitmap;
+        TvImage.Width = ScreenRenderer.Width * 2;
+        TvImage.Height = ScreenRenderer.Height * 2;
+
+        _analysisTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _analysisTimer.Tick += (_, _) => { _analysisTimer.Stop(); Analyze(); };
+        _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _statusTimer.Tick += (_, _) => PollEmulator();
+        _statusTimer.Start();
+
+        _emulator = new EmulatorHost();
+        _emulator.FrameReady += OnFrameReady;
+        _emulator.AudioFrame = _audio.Push;
+        _emulator.Joystick = JoystickType.Kempston; // matches the item checked in the menu
+        _glyphs.SetUdgs(_emulator.DefaultUdgs());
+        if (!_audio.IsAvailable)
+        {
+            SoundItem.IsChecked = false;
+            SoundItem.IsEnabled = false;
+            SoundItem.Header = "Sonido (no hay dispositivo de audio)";
+        }
+
+        SetDocument(Samples.Demo, null);
+        string[] args = Environment.GetCommandLineArgs();
+        if (args.Length > 1 && File.Exists(args[1]))
+            Loaded += (_, _) => OpenPath(Path.GetFullPath(args[1]));
+        Loaded += (_, _) => Editor.Focus();
+        Closing += Window_Closing;
+        Closed += (_, _) =>
+        {
+            _emulator.Dispose();
+            _audio.Dispose();
+        };
+    }
+
+    private static Brush Freeze(Brush brush)
+    {
+        brush.Freeze();
+        return brush;
+    }
+
+    private void ApplyEditorDarkColors()
+    {
+        var area = Editor.TextArea;
+        area.TextView.CurrentLineBackground = Freeze(new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x32)));
+        area.TextView.CurrentLineBorder = new Pen(Brushes.Transparent, 0);
+        area.SelectionBrush = Freeze(new SolidColorBrush(Color.FromArgb(0xB0, 0x26, 0x4F, 0x78)));
+        area.SelectionForeground = null;
+        area.SelectionBorder = null;
+        area.Caret.CaretBrush = Brushes.White;
+        Editor.LineNumbersForeground = new SolidColorBrush(Color.FromRgb(0x85, 0x85, 0x85));
+        _editorToolTip.Background = Freeze(new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x30)));
+        _editorToolTip.Foreground = Brushes.White;
+    }
+
+
+    // ----- TV --------------------------------------------------------------------
+
+    private void OnFrameReady()
+    {
+        // Called on the emulation thread; coalesce so the UI never queues more than one frame.
+        if (Interlocked.Exchange(ref _frameQueued, 1) == 1) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Render, () =>
+        {
+            _emulator.CopyFrame(_pixels);
+            _tvBitmap.WritePixels(new Int32Rect(0, 0, ScreenRenderer.Width, ScreenRenderer.Height),
+                _pixels, ScreenRenderer.Width * 4, 0);
+            Interlocked.Exchange(ref _frameQueued, 0);
+        });
+    }
+
+    private void Tv_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left && e.ClickCount == 2) SetFullScreen(!_isFullScreen);
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+        e.Handled = true;
+    }
+
+    private void Tv_GotFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        TvFrame.BorderBrush = TvFocusedBrush;
+        TvHint.Text = _emulator.Joystick switch
+        {
+            JoystickType.None => "Teclado conectado al Spectrum. Mayús = CAPS SHIFT, Ctrl = SYMBOL SHIFT, flechas = cursores, Esc = BREAK. Mayús+F6 vuelve al editor.",
+            var j => $"Teclado conectado al Spectrum. Flechas + Ctrl izq. = joystick {JoystickName(j)}. Mayús = CAPS SHIFT, Ctrl dcha. = SYMBOL SHIFT, Esc = BREAK. Mayús+F6 vuelve al editor.",
+        };
+    }
+
+    private void Tv_LostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        TvFrame.BorderBrush = TvIdleBrush;
+        TvHint.Text = "Haz clic en la pantalla para usar el teclado del Spectrum (F6). Esc = BREAK.";
+        _pressedKeys.Clear();
+        UpdateSpectrumKeys();
+        _joystickHeld = JoystickInput.None;
+        _emulator.SetJoystickState(_joystickHeld);
+    }
+
+    private void Tv_KeyDown(object sender, KeyEventArgs e)
+    {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (_isFullScreen && key == Key.Escape)
+        {
+            SetFullScreen(false);
+            e.Handled = true;
+            return;
+        }
+        if (key == Key.Enter && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return; // Alt+Enter: full screen
+        if (_emulator.Joystick != JoystickType.None && KeyboardMapper.JoystickInputFor(key) is var input and not JoystickInput.None)
+        {
+            _joystickHeld |= input;
+            _emulator.SetJoystickState(_joystickHeld);
+            e.Handled = true;
+            return;
+        }
+        if (KeyboardMapper.MapKey(key, Keyboard.Modifiers) is null) return;
+        if (_pressedKeys.Add(key)) UpdateSpectrumKeys();
+        e.Handled = true;
+    }
+
+    private void Tv_KeyUp(object sender, KeyEventArgs e)
+    {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (KeyboardMapper.JoystickInputFor(key) is var input and not JoystickInput.None && (_joystickHeld & input) != 0)
+        {
+            _joystickHeld &= ~input;
+            _emulator.SetJoystickState(_joystickHeld);
+            e.Handled = true;
+            return;
+        }
+        if (_pressedKeys.Remove(key))
+        {
+            UpdateSpectrumKeys();
+            e.Handled = true;
+        }
+    }
+
+    private void Tv_TextInput(object sender, TextCompositionEventArgs e)
+    {
+        foreach (char c in e.Text)
+        {
+            if (char.IsAsciiLetterOrDigit(c) || c == ' ') continue; // already sent as key presses
+            if (KeyboardMapper.MapSymbol(c) is { } chord) _emulator.TypeChord(chord);
+        }
+        e.Handled = true;
+    }
+
+    private void UpdateSpectrumKeys() =>
+        _emulator.SetKeys(_pressedKeys.SelectMany(k => KeyboardMapper.MapKey(k, ModifierKeys.None) ?? []).ToList());
+
+    // ----- Run / stop ------------------------------------------------------------
+
+    private void Run_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        _analysisTimer.Stop();
+        var compilation = Analyze();
+        int errors = compilation.Diagnostics.Count(d => d.IsError);
+        if (errors > 0)
+        {
+            StatusText.Text = errors == 1
+                ? "No se puede ejecutar: hay 1 error de sintaxis."
+                : $"No se puede ejecutar: hay {errors} errores de sintaxis.";
+            var first = compilation.Diagnostics.First(d => d.IsError);
+            GoToSource(first.Line, first.Column, first.Length);
+            return;
+        }
+        if (compilation.Lines.Count == 0)
+        {
+            StatusText.Text = "No hay ninguna línea que ejecutar.";
+            return;
+        }
+
+        try
+        {
+            _emulator.RunProgram(compilation.ToProgramBytes(), UseSnapshotMemoryItem.IsChecked);
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusText.Text = ex.Message;
+            return;
+        }
+
+        _runningProgram = compilation;
+        _isRunning = true;
+        _glyphsFromSnapshot = false;
+        SetRuntimeProblem(null);
+        SetLineHighlight(null, null);
+        StatusText.Text = "Ejecutando…";
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
+    private void Break_Executed(object sender, ExecutedRoutedEventArgs e) => _emulator.Break();
+
+    private void Reset_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        _emulator.ResetMachine();
+        _isRunning = false;
+        SetRuntimeProblem(null);
+        SetLineHighlight(null, null);
+        StatusText.Text = "Spectrum reiniciado.";
+        _glyphsFromSnapshot = false;
+    }
+
+    private void FocusTv_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
+    private void FocusEditor_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_isFullScreen) SetFullScreen(false);
+        Editor.Focus();
+    }
+
+    // ----- Edit menu ---------------------------------------------------------------
+
+    private void Find_Executed(object sender, ExecutedRoutedEventArgs e) => OpenFindWindow(replace: false);
+
+    private void Replace_Executed(object sender, ExecutedRoutedEventArgs e) => OpenFindWindow(replace: true);
+
+    private void OpenFindWindow(bool replace)
+    {
+        if (_isFullScreen) SetFullScreen(false);
+        if (_findWindow is not { IsLoaded: true })
+        {
+            _findWindow = new FindReplaceWindow(Editor) { Owner = this };
+            _findWindow.Closed += (_, _) => _findWindow = null;
+        }
+        _findWindow.Open(replace);
+    }
+
+    private void FindNext_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_findWindow is { IsLoaded: true, HasSearch: true }) _findWindow.FindNext();
+        else OpenFindWindow(replace: false);
+    }
+
+    private void FindPrevious_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_findWindow is { IsLoaded: true, HasSearch: true }) _findWindow.FindNext(backwards: true);
+        else OpenFindWindow(replace: false);
+    }
+
+    private void GoToStart_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        Editor.CaretOffset = 0;
+        Editor.ScrollToHome();
+        Editor.Focus();
+    }
+
+    private void GoToEnd_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        Editor.CaretOffset = Editor.Document.TextLength;
+        Editor.ScrollToEnd();
+        Editor.Focus();
+    }
+
+    private void Renumber_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        int lineCount = BasicCompiler.Analyze(Editor.Text).Lines.Select(l => l.Number).Distinct().Count();
+        if (lineCount == 0)
+        {
+            StatusText.Text = "No hay líneas que renumerar.";
+            return;
+        }
+        var dialog = new RenumberDialog(lineCount) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+
+        RenumberResult result;
+        try
+        {
+            result = BasicRenumberer.Renumber(Editor.Text, dialog.Start, dialog.Step);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
+        {
+            DarkMessageBox.Show(this, ex.Message.Split(" (Parameter")[0], "Renumerar líneas", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // One replacement = one undo step (Ctrl+Z restores the old numbers).
+        int caretLine = Editor.TextArea.Caret.Line;
+        Editor.Document.Replace(0, Editor.Document.TextLength, result.Source);
+        Editor.TextArea.Caret.Line = Math.Min(caretLine, Editor.Document.LineCount);
+        Analyze();
+        StatusText.Text = $"Renumeradas {result.LineCount} líneas: desde la {dialog.Start}, de {dialog.Step} en {dialog.Step}. Ctrl+Z para deshacer.";
+
+        if (result.Notes.Count > 0)
+            DarkMessageBox.Show(this, "Renumerado. Revisa estos puntos:\n\n• " + string.Join("\n• ", result.Notes),
+                "Renumerar líneas", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void ColorSyntaxItem_Click(object sender, RoutedEventArgs e)
+    {
+        var transformers = Editor.TextArea.TextView.LineTransformers;
+        if (ColorSyntaxItem.IsChecked && !transformers.Contains(_colorizer)) transformers.Add(_colorizer);
+        else if (!ColorSyntaxItem.IsChecked) transformers.Remove(_colorizer);
+        Editor.TextArea.TextView.Redraw();
+    }
+
+    /// <summary>Tooltip of the "colour syntax" menu item: what each colour means.</summary>
+    private void BuildColorLegend()
+    {
+        var panel = new StackPanel { Margin = new Thickness(2) };
+        panel.Children.Add(new TextBlock { Text = "Colores de la sintaxis", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+        foreach (var (name, brush) in BasicColorizer.Legend)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Margin = new Thickness(0, 1, 0, 1),
+                Inlines =
+                {
+                    new System.Windows.Documents.Run("■ ") { Foreground = brush },
+                    new System.Windows.Documents.Run(name) { Foreground = brush },
+                },
+            });
+        }
+        ColorSyntaxItem.ToolTip = panel;
+    }
+
+    // ----- Joystick ----------------------------------------------------------------
+
+    private JoystickInput _joystickHeld;
+
+    private static string JoystickName(JoystickType type) => type switch
+    {
+        JoystickType.Kempston => "Kempston",
+        JoystickType.Sinclair1 => "Sinclair 1",
+        JoystickType.Sinclair2 => "Sinclair 2",
+        _ => "ninguno",
+    };
+
+    private void Joystick_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string tag }) return;
+        SetJoystick(Enum.Parse<JoystickType>(tag));
+    }
+
+    private void SetJoystick(JoystickType type)
+    {
+        _emulator.Joystick = type;
+        _joystickHeld = JoystickInput.None;
+        foreach (var item in JoystickMenu.Items.OfType<MenuItem>())
+            item.IsChecked = item.Tag is string tag && tag == type.ToString();
+        StatusText.Text = type switch
+        {
+            JoystickType.None => "Sin joystick: las flechas son los cursores del Spectrum y Ctrl izq. es SYMBOL SHIFT.",
+            JoystickType.Kempston => "Joystick Kempston: flechas para moverse y Ctrl izq. para disparar.",
+            JoystickType.Sinclair1 => "Joystick Sinclair 1: flechas y Ctrl izq. pulsan 6 7 8 9 y 0.",
+            _ => "Joystick Sinclair 2: flechas y Ctrl izq. pulsan 1 2 3 4 y 5.",
+        };
+    }
+
+    // ----- CPU speed ---------------------------------------------------------------
+
+    /// <summary>Slider 0-100 on a logarithmic scale: 0 = x0.1, 50 = x1 (real Spectrum), 100 = x10.</summary>
+    private void SpeedSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_emulator == null) return; // raised while the window is being built
+
+        double position = SpeedSlider.Value;
+        if (Math.Abs(position - 50) < 2 && position != 50)
+        {
+            SpeedSlider.Value = 50; // snap to real speed near the centre
+            return;
+        }
+
+        double speed = Math.Pow(10, (position - 50) / 50);
+        _emulator.Speed = speed;
+
+        var culture = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+        string multiplier = "x" + speed.ToString(speed < 1 ? "0.##" : "0.#", culture);
+        string mhz = (3.5 * speed).ToString(speed < 1 ? "0.##" : "0.#", culture) + " MHz";
+        SpeedText.Text = $"{position:0} %  ·  {multiplier}  ·  {mhz}";
+
+        bool normal = position == 50;
+        SpeedStatus.Visibility = normal ? Visibility.Collapsed : Visibility.Visible;
+        SpeedStatusText.Text = $"CPU {multiplier} ({mhz}){(normal ? "" : " · sin sonido")}";
+    }
+
+    private void NormalSpeed_Click(object sender, RoutedEventArgs e) => SpeedSlider.Value = 50;
+
+    // ----- Graphics (UDG) ----------------------------------------------------------
+
+    /// <summary>The caret line shows the escapes as text so they can be edited; other lines show the graphics.</summary>
+    private void ShowCaretLineAsText()
+    {
+        int line = Editor.TextArea.Caret.Line;
+        if (_graphicGenerator.PlainLine == line) return;
+        int? previous = _graphicGenerator.PlainLine;
+        _graphicGenerator.PlainLine = line;
+        var document = Editor.Document;
+        var view = Editor.TextArea.TextView;
+        if (previous is { } p && p <= document.LineCount) view.Redraw(document.GetLineByNumber(p));
+        view.Redraw(document.GetLineByNumber(line));
+    }
+
+    private void ShowGraphicsItem_Click(object sender, RoutedEventArgs e)
+    {
+        _graphicGenerator.Enabled = ShowGraphicsItem.IsChecked;
+        Editor.TextArea.TextView.Redraw();
+    }
+
+    private void UdgEditor_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_udgWindow is { IsLoaded: true })
+        {
+            _udgWindow.Activate();
+            return;
+        }
+        _udgWindow = new UdgEditorWindow(this, _glyphs.Udgs.ToArray()) { Owner = this };
+        _udgWindow.Closed += (_, _) => _udgWindow = null;
+        _udgWindow.Show();
+    }
+
+    byte[] IUdgHost.ReadUdgsFromSpectrum() => _emulator.ReadUdgs();
+
+    byte[] IUdgHost.DefaultUdgs() => _emulator.DefaultUdgs();
+
+    void IUdgHost.ApplyUdgs(byte[] data, int firstIndex)
+    {
+        _emulator.WriteUdgs(data, firstIndex);
+        _glyphsFromSnapshot = false;
+        _glyphs.SetUdgs(_emulator.ReadUdgs());
+    }
+
+    private const string UdgMarker = "Graficos UDG";
+
+    /// <summary>Is this the REM line that starts a block generated by the IDE (UDG or machine code)?</summary>
+    private static bool IsGeneratedMarker(SourceLine line, string marker) =>
+        line.Tokens is [{ Kind: BasicTokenKind.Keyword, Code: BasicKeywords.Rem }, { Kind: BasicTokenKind.RemText } rem]
+        && System.Text.Encoding.ASCII.GetString(rem.Bytes).StartsWith(marker, StringComparison.Ordinal);
+
+    /// <summary>Line of a block generated before (so inserting again replaces it), or a free line after the program.</summary>
+    private int SuggestGeneratedLine(string marker, int preferred)
+    {
+        var analysis = BasicCompiler.Analyze(Editor.Text);
+        var previous = analysis.Lines.FirstOrDefault(l => IsGeneratedMarker(l, marker));
+        if (previous != null) return previous.Number;
+        var used = analysis.Lines.Select(l => l.Number).ToHashSet();
+        int max = used.Count == 0 ? 0 : used.Max();
+        if (max < preferred) return preferred;
+        return Math.Min(9990, (max / 10 + 1) * 10);
+    }
+
+    int IUdgHost.SuggestStartLine() => SuggestGeneratedLine(UdgMarker, 9000);
+
+    string? IUdgHost.InsertCode(IReadOnlyList<GeneratedLine> lines, GeneratedLine? goSub) =>
+        InsertGeneratedCode(lines, goSub, _udgWindow ?? (Window)this, UdgMarker, "Insertar gráficos UDG");
+
+    /// <summary>
+    /// Adds generated BASIC to the program. Lines in the same range (or a whole block generated
+    /// before with the same marker) are replaced after asking. The GO SUB call goes on line 1.
+    /// </summary>
+    private string? InsertGeneratedCode(IReadOnlyList<GeneratedLine> lines, GeneratedLine? goSub,
+        Window dialogOwner, string marker, string title)
+    {
+        var analysis = BasicCompiler.Analyze(Editor.Text);
+        int from = lines[0].Number, to = lines[^1].Number;
+
+        // A block generated before (REM marker, loader and DATA lines) is replaced as a whole,
+        // so no DATA lines of a longer earlier version are left behind.
+        var ordered = analysis.Lines.OrderBy(l => l.Number).ToList();
+        int blockStart = ordered.FindIndex(l => l.Number == from && IsGeneratedMarker(l, marker));
+        if (blockStart >= 0)
+        {
+            for (int i = blockStart + 1; i < ordered.Count; i++)
+            {
+                var first = ordered[i].Tokens.FirstOrDefault();
+                bool belongs = first is { Kind: BasicTokenKind.Keyword, Code: BasicKeywords.Data or BasicKeywords.Restore };
+                if (!belongs) break;
+                to = Math.Max(to, ordered[i].Number);
+            }
+        }
+        var clashing = analysis.Lines.Where(l => l.Number >= from && l.Number <= to).ToList();
+        if (clashing.Count > 0)
+        {
+            var answer = DarkMessageBox.Show(dialogOwner,
+                $"El programa ya tiene {clashing.Count} {(clashing.Count == 1 ? "línea" : "líneas")} entre la {from} y la {to}.\n\n" +
+                "¿Quieres reemplazarlas por el código nuevo?", title,
+                MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) return null;
+        }
+
+        var document = Editor.Document;
+        string? note = null;
+        document.BeginUpdate();
+        try
+        {
+            foreach (var line in clashing.OrderByDescending(l => l.SourceIndex))
+            {
+                var docLine = document.GetLineByNumber(line.SourceIndex + 1);
+                document.Remove(docLine.Offset, docLine.TotalLength);
+            }
+
+            string text = UdgCode.ToText(lines);
+            if (document.TextLength > 0 && !document.Text.EndsWith('\n')) text = "\n" + text;
+            document.Insert(document.TextLength, text);
+
+            if (goSub != null)
+            {
+                // Look for the line again: lines above it may have been removed.
+                var existing = BasicCompiler.Analyze(document.Text).Lines.FirstOrDefault(l => l.Number == goSub.Number);
+                if (existing == null)
+                {
+                    document.Insert(0, goSub + "\n");
+                }
+                else
+                {
+                    var docLine = document.GetLineByNumber(existing.SourceIndex + 1);
+                    if (!document.GetText(docLine).Contains($"GO SUB {from}", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Put the call first on the existing line: "1 GO SUB 8000: <what was there>".
+                        int afterNumber = docLine.Offset + existing.NumberColumn + existing.NumberLength;
+                        document.Insert(afterNumber, " " + goSub.Text + ":");
+                        note = $" Se ha añadido «{goSub.Text}» al principio de la línea {goSub.Number}.";
+                    }
+                }
+            }
+        }
+        finally
+        {
+            document.EndUpdate();
+        }
+
+        Analyze();
+        StatusText.Text = $"Código insertado en las líneas {from}-{lines[^1].Number}.";
+        return $"Código insertado en las líneas {from}-{lines[^1].Number}.{note}";
+    }
+
+    // ----- Z80 assembler -------------------------------------------------------------
+
+    private AssemblerWindow? _asmWindow;
+
+    private void Assembler_Executed(object sender, ExecutedRoutedEventArgs e) => OpenAssembler("editor");
+
+    private void Disassembler_Click(object sender, RoutedEventArgs e) => OpenAssembler("disassembler");
+
+    private void CpuRegisters_Click(object sender, RoutedEventArgs e) => OpenAssembler("cpu");
+
+    private void OpenAssembler(string tab)
+    {
+        if (_isFullScreen) SetFullScreen(false);
+        if (_asmWindow is not { IsLoaded: true })
+        {
+            _asmWindow = new AssemblerWindow(this) { Owner = this };
+            _asmWindow.Closed += (_, _) => _asmWindow = null;
+            _asmWindow.Show();
+        }
+        _asmWindow.Activate();
+        _asmWindow.ShowTab(tab);
+    }
+
+    EmulatorHost IAsmHost.Emulator => _emulator;
+
+    int IAsmHost.SuggestLoaderLine() => SuggestGeneratedLine(MachineCodeLoader.Marker, 8000);
+
+    string? IAsmHost.InsertBasicCode(IReadOnlyList<GeneratedLine> lines, GeneratedLine? goSub) =>
+        InsertGeneratedCode(lines, goSub, _asmWindow ?? (Window)this, MachineCodeLoader.Marker, "Insertar cargador de código máquina");
+
+    void IAsmHost.ShowTv()
+    {
+        Activate();
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
+    // ----- Full screen -------------------------------------------------------------
+
+    private bool _isFullScreen;
+    private WindowState _savedWindowState;
+    private GridLength _savedTvWidth;
+    private DispatcherTimer? _fullScreenHintTimer;
+
+    private void FullScreen_Executed(object sender, ExecutedRoutedEventArgs e) => SetFullScreen(!_isFullScreen);
+
+    /// <summary>Shows only the TV, borderless and covering the whole monitor (taskbar included).</summary>
+    private void SetFullScreen(bool on)
+    {
+        if (on == _isFullScreen) return;
+        _isFullScreen = on;
+        var chrome = on ? Visibility.Collapsed : Visibility.Visible;
+
+        if (on)
+        {
+            _savedWindowState = WindowState;
+            _savedTvWidth = TvColumn.Width;
+            // Borderless + maximized only covers the taskbar if the window is maximized after the style change.
+            if (WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+
+            EditorColumn.MinWidth = 0;
+            EditorColumn.Width = new GridLength(0);
+            SplitterColumn.Width = new GridLength(0);
+            TvColumn.MinWidth = 0;
+            TvColumn.Width = new GridLength(1, GridUnitType.Star);
+        }
+        else
+        {
+            WindowStyle = WindowStyle.SingleBorderWindow;
+            ResizeMode = ResizeMode.CanResize;
+            WindowState = _savedWindowState;
+
+            EditorColumn.MinWidth = 320;
+            EditorColumn.Width = new GridLength(1, GridUnitType.Star);
+            SplitterColumn.Width = new GridLength(5);
+            TvColumn.MinWidth = 340;
+            TvColumn.Width = _savedTvWidth;
+        }
+
+        MainMenu.Visibility = chrome;
+        MainToolBar.Visibility = chrome;
+        MainStatusBar.Visibility = chrome;
+        EditorPanel.Visibility = chrome;
+        MainSplitter.Visibility = chrome;
+        TvHint.Visibility = chrome;
+        TvPanel.Background = on ? Brushes.Black : Freeze(new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x18)));
+        TvDock.Margin = new Thickness(on ? 0 : 12);
+        TvFrame.BorderThickness = new Thickness(on ? 0 : 2);
+        TvFrame.CornerRadius = new CornerRadius(on ? 0 : 4);
+        TvFrame.Cursor = on ? Cursors.None : null;
+
+        ShowFullScreenHint(on);
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
+    private void ShowFullScreenHint(bool show)
+    {
+        _fullScreenHintTimer?.Stop();
+        FullScreenHint.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (!show) return;
+        _fullScreenHintTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _fullScreenHintTimer.Tick += (_, _) =>
+        {
+            _fullScreenHintTimer.Stop();
+            FullScreenHint.Visibility = Visibility.Collapsed;
+        };
+        _fullScreenHintTimer.Start();
+    }
+
+    private int _pollCount;
+
+    private void PollEmulator()
+    {
+        // Keep the UDGs drawn in the editor in step with the Spectrum's memory (twice a second).
+        if (!_glyphsFromSnapshot && ++_pollCount % 5 == 0) _glyphs.SetUdgs(_emulator.ReadUdgs());
+
+        if (!_isRunning) return;
+        var status = _emulator.GetStatus();
+        if (status.Typing) return;
+
+        if (!status.WaitingForCommand)
+        {
+            StatusText.Text = $"Ejecutando… (línea {status.Line})";
+            return;
+        }
+
+        _isRunning = false;
+        int code = status.ReportCode;
+        string report = $"{Reports.RomMessage(code)}, {status.Line}:{status.Statement}";
+
+        if (_runningExample)
+        {
+            // An example from the help: report it, but don't mark lines of the user's program.
+            _runningExample = false;
+            StatusText.Text = $"Ejemplo de la ayuda terminado: {report}" +
+                              (Reports.IsError(code) && code is not (13 or 21) ? $" — {Reports.Explanation(code)}" : "");
+            return;
+        }
+
+        int? sourceLine = _runningProgram?.SourceIndexOf(status.Line);
+
+        if (code is 13 or 21) // BREAK
+        {
+            StatusText.Text = $"Detenido con BREAK en la línea {status.Line}.   [{report}]";
+            SetLineHighlight(sourceLine, StoppedLineBrush);
+        }
+        else if (Reports.IsError(code))
+        {
+            StatusText.Text = $"Error en ejecución: {report} — {Reports.Explanation(code)}";
+            SetLineHighlight(sourceLine, RuntimeErrorLineBrush);
+            SetRuntimeProblem(new ProblemItem("", ErrorBrush, status.Line.ToString(),
+                $"Error en ejecución: {report}. {Reports.Explanation(code)}", sourceLine ?? -1, 0, 0,
+                BasicHelp.Instance.FindError(code)?.Id));
+        }
+        else
+        {
+            StatusText.Text = $"Programa terminado: {report}";
+            SetLineHighlight(null, null);
+        }
+    }
+
+    private void SetLineHighlight(int? sourceLine, Brush? brush)
+    {
+        _lineHighlight.Line = sourceLine is { } l ? l + 1 : null;
+        if (brush != null) _lineHighlight.Brush = brush;
+        Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+    }
+
+    private void SetRuntimeProblem(ProblemItem? problem)
+    {
+        _runtimeProblem = problem;
+        RefreshProblemList();
+    }
+
+    // ----- Analysis & problems ---------------------------------------------------
+
+    private void Editor_TextChanged(object? sender, EventArgs e)
+    {
+        if (!_isDirty)
+        {
+            _isDirty = true;
+            UpdateTitle();
+        }
+        _analysisTimer.Stop();
+        _analysisTimer.Start();
+    }
+
+    private BasicCompilation Analyze()
+    {
+        var compilation = BasicCompiler.Analyze(Editor.Text);
+        _analysis = compilation;
+
+        var document = Editor.Document;
+        var squiggles = new List<Squiggle>();
+        foreach (var d in compilation.Diagnostics)
+        {
+            if (d.Line + 1 > document.LineCount) continue;
+            var line = document.GetLineByNumber(d.Line + 1);
+            int column = Math.Min(d.Column, Math.Max(0, line.Length - 1));
+            int offset = line.Offset + column;
+            int length = Math.Max(1, Math.Min(d.Length, line.EndOffset - offset));
+            squiggles.Add(new Squiggle(offset, length, d.IsError, d.Message));
+        }
+        _squiggles.Squiggles = squiggles;
+        Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
+
+        RefreshProblemList();
+        return compilation;
+    }
+
+    private void RefreshProblemList()
+    {
+        var items = new List<ProblemItem>();
+        if (_runtimeProblem != null) items.Add(_runtimeProblem);
+
+        if (_analysis != null)
+        {
+            foreach (var d in _analysis.Diagnostics)
+            {
+                var line = _analysis.Lines.FirstOrDefault(l => l.SourceIndex == d.Line);
+                items.Add(new ProblemItem(d.IsError ? "" : "", d.IsError ? ErrorBrush : WarningBrush,
+                    line?.Number.ToString() ?? $"(fila {d.Line + 1})", d.Message, d.Line, d.Column, d.Length,
+                    HelpForDiagnostic(d)));
+            }
+        }
+        ProblemList.ItemsSource = items;
+
+        int errors = _analysis?.Diagnostics.Count(d => d.IsError) ?? 0;
+        int warnings = _analysis?.Diagnostics.Count(d => !d.IsError) ?? 0;
+        string header = errors == 0 && warnings == 0
+            ? "Problemas de sintaxis: ninguno ✓"
+            : $"Problemas: {errors} {(errors == 1 ? "error" : "errores")}, {warnings} {(warnings == 1 ? "aviso" : "avisos")}";
+        if (_runtimeProblem != null) header += "   ·   error en la última ejecución";
+        ProblemsHeader.Text = header;
+    }
+
+    private void ProblemList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ProblemList.SelectedItem is ProblemItem { SourceLine: >= 0 } p)
+            GoToSource(p.SourceLine, p.Column, p.Length);
+    }
+
+    private void GoToSource(int sourceLine, int column, int length)
+    {
+        var document = Editor.Document;
+        if (sourceLine + 1 > document.LineCount) return;
+        var line = document.GetLineByNumber(sourceLine + 1);
+        int offset = line.Offset + Math.Min(column, line.Length);
+        Editor.Select(offset, Math.Min(length, line.EndOffset - offset));
+        Editor.ScrollTo(sourceLine + 1, column + 1);
+        Editor.Focus();
+    }
+
+    private void Editor_MouseHover(object sender, MouseEventArgs e)
+    {
+        var position = Editor.GetPositionFromPoint(e.GetPosition(Editor));
+        if (position is null) return;
+        int offset = Editor.Document.GetOffset(position.Value.Location);
+        var hit = _squiggles.Squiggles.FirstOrDefault(s => offset >= s.Offset && offset <= s.Offset + s.Length);
+        if (hit.Message is null) return;
+
+        _editorToolTip.PlacementTarget = Editor;
+        var tip = new StackPanel { MaxWidth = 560 };
+        tip.Children.Add(new TextBlock { Text = (hit.IsError ? "Error: " : "Aviso: ") + hit.Message, TextWrapping = TextWrapping.Wrap });
+        int hitLine = Editor.Document.GetLocation(hit.Offset).Line - 1;
+        var diagnostic = _analysis?.Diagnostics.FirstOrDefault(d => d.Line == hitLine && d.Message == hit.Message);
+        if (diagnostic != null && HelpForDiagnostic(diagnostic) is { } helpId && BasicHelp.Instance.Find(helpId) is { } page)
+        {
+            tip.Children.Add(new TextBlock
+            {
+                Text = $"Ayuda: {page.Title}  ·  F1 con el cursor en la palabra, o el botón ? de la lista de problemas",
+                Foreground = (Brush)FindResource("IconCyan"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap,
+            });
+        }
+        _editorToolTip.Content = tip;
+        _editorToolTip.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private void UpdateCaretText()
+    {
+        var caret = Editor.TextArea.Caret;
+        CaretText.Text = $"Fila {caret.Line}, Col {caret.Column}";
+    }
+
+    // ----- Files -------------------------------------------------------------------
+
+    private void SetDocument(string text, string? path, string? suggestedName = null)
+    {
+        Editor.Text = text;
+        Editor.ScrollToHome();
+        Editor.CaretOffset = 0;
+        _filePath = path;
+        _suggestedName = suggestedName;
+        _isDirty = suggestedName != null; // an imported program has not been saved yet
+        _runtimeProblem = null;
+        SetLineHighlight(null, null);
+        ForgetSnapshot();
+        UpdateTitle();
+        Analyze();
+    }
+
+    private void UpdateTitle()
+    {
+        string name = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? "Sin título.bas";
+        Title = $"{name}{(_isDirty ? " •" : "")} — {AppName}";
+    }
+
+    private void OpenPath(string path)
+    {
+        string extension = Path.GetExtension(path).ToLowerInvariant();
+        if (extension is ".z80" or ".sna")
+        {
+            ImportSnapshot(path);
+            return;
+        }
+        try
+        {
+            SetDocument(File.ReadAllText(path), path);
+            StatusText.Text = $"Abierto {Path.GetFileName(path)}.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DarkMessageBox.Show(this, $"No se pudo abrir el archivo:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    // ----- Snapshots -------------------------------------------------------------
+
+    private void ImportSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (!ConfirmDiscardChanges()) return;
+        var dialog = new OpenFileDialog { Filter = SnapshotFilter, Title = "Importar snapshot de Spectrum" };
+        if (dialog.ShowDialog(this) == true) ImportSnapshot(dialog.FileName);
+    }
+
+    /// <summary>Loads a .z80/.sna, puts its BASIC program in the editor and prepares its memory.</summary>
+    private void ImportSnapshot(string path)
+    {
+        SnapshotFile snapshot;
+        try
+        {
+            snapshot = SnapshotFile.Load(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            DarkMessageBox.Show(this, $"No se pudo leer el snapshot:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        var listing = BasicDetokenizer.Detokenize(snapshot.Memory);
+        string name = Path.GetFileNameWithoutExtension(path);
+        SetDocument(listing.Source.Length > 0 ? listing.Source : "10 ", null, name + ".bas");
+
+        _snapshot = snapshot;
+        _glyphs.SetUdgs(Spectrum48.ReadUdgs(snapshot.Memory));
+        _glyphsFromSnapshot = true;
+        int ramTop = snapshot.Memory[SystemVariables.RamTop] | snapshot.Memory[SystemVariables.RamTop + 1] << 8;
+        bool reservesMemory = ramTop < DefaultRamTop;
+        if (!snapshot.Is128K)
+        {
+            ramTop = _emulator.SetSnapshotMemory(snapshot.Memory) ?? ramTop;
+            UseSnapshotMemoryItem.IsEnabled = true;
+            UseSnapshotMemoryItem.IsChecked = reservesMemory;
+        }
+        CommandManager.InvalidateRequerySuggested();
+
+        var report = new StringBuilder();
+        report.AppendLine($"{Path.GetFileName(path)} ({snapshot.Format}, {snapshot.Hardware}): {listing.LineCount} líneas de BASIC.");
+        if (snapshot.Is128K)
+            report.AppendLine("\nEs un snapshot de 128K: puedes ver, editar y ejecutar su BASIC, pero no reanudarlo tal cual (el emulador es de 48K).");
+        if (reservesMemory)
+            report.AppendLine($"\nRAMTOP = {ramTop}: hay {65535 - ramTop} bytes reservados (código máquina, gráficos o datos). " +
+                              "Al ejecutar con F5 se conservarán, y los LOAD \"\" CODE los tomarán del snapshot " +
+                              "(Ejecutar → Ejecutar con la memoria del snapshot).");
+        if (listing.Notes.Count > 0)
+        {
+            report.AppendLine("\nNotas:");
+            foreach (var note in listing.Notes) report.AppendLine("• " + note);
+        }
+        report.AppendLine("\nF5 ejecuta el código fuente. Ctrl+F5 reanuda el snapshot exactamente como se guardó.");
+
+        StatusText.Text = $"Importado {Path.GetFileName(path)}: {listing.LineCount} líneas de BASIC.";
+        DarkMessageBox.Show(this, report.ToString(), "Snapshot importado", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void ForgetSnapshot()
+    {
+        if (_snapshot == null) return;
+        _snapshot = null;
+        _emulator.SetSnapshotMemory(null);
+        UseSnapshotMemoryItem.IsChecked = false;
+        UseSnapshotMemoryItem.IsEnabled = false;
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void ResumeSnapshot_CanExecute(object sender, CanExecuteRoutedEventArgs e) =>
+        e.CanExecute = _snapshot is { Is128K: false };
+
+    private void ResumeSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_snapshot is not { Is128K: false } snapshot) return;
+        _emulator.ResumeSnapshot(snapshot.State with { Memory = (byte[])snapshot.Memory.Clone() });
+        _isRunning = false;
+        SetRuntimeProblem(null);
+        SetLineHighlight(null, null);
+        StatusText.Text = "Snapshot reanudado tal y como se guardó.";
+        _glyphsFromSnapshot = false;
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
+    private void SoundItem_Click(object sender, RoutedEventArgs e) => _audio.Muted = !SoundItem.IsChecked;
+
+    private bool ConfirmDiscardChanges()
+    {
+        if (!_isDirty) return true;
+        var answer = DarkMessageBox.Show(this, "¿Quieres guardar los cambios del programa actual?", AppName,
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        return answer switch
+        {
+            MessageBoxResult.Yes => Save(_filePath),
+            MessageBoxResult.No => true,
+            _ => false,
+        };
+    }
+
+    private void New_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (!ConfirmDiscardChanges()) return;
+        SetDocument("10 ", null);
+        Editor.CaretOffset = Editor.Document.TextLength;
+        Editor.Focus();
+    }
+
+    private void Open_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (!ConfirmDiscardChanges()) return;
+        var dialog = new OpenFileDialog { Filter = OpenFilter, Title = "Abrir programa BASIC o snapshot" };
+        if (dialog.ShowDialog(this) == true) OpenPath(dialog.FileName);
+    }
+
+    private void Save_Executed(object sender, ExecutedRoutedEventArgs e) => Save(_filePath);
+
+    private void SaveAs_Executed(object sender, ExecutedRoutedEventArgs e) => Save(null);
+
+    private bool Save(string? path)
+    {
+        if (path is null)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = FileFilter,
+                Title = "Guardar programa BASIC",
+                FileName = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? "programa.bas",
+                DefaultExt = ".bas",
+            };
+            if (dialog.ShowDialog(this) != true) return false;
+            path = dialog.FileName;
+        }
+
+        try
+        {
+            File.WriteAllText(path, Editor.Text, new UTF8Encoding(false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DarkMessageBox.Show(this, $"No se pudo guardar el archivo:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+
+        _filePath = path;
+        _isDirty = false;
+        UpdateTitle();
+        StatusText.Text = $"Guardado {Path.GetFileName(path)}.";
+        return true;
+    }
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (!ConfirmDiscardChanges()) e.Cancel = true;
+    }
+
+    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+
+    // ----- Help --------------------------------------------------------------------
+
+    private void HelpKeyboard_Click(object sender, RoutedEventArgs e) =>
+        new KeyboardHelpWindow(EditorHelpText) { Owner = this }.Show();
+
+    private void HelpJoystick_Click(object sender, RoutedEventArgs e) =>
+        new JoystickHelpWindow(_emulator.Joystick) { Owner = this }.Show();
+
+    private const string EditorHelpText = """
+        EDITOR
+        • Cada línea empieza por su número (1-9999). Las palabras clave pueden ir en minúsculas.
+        • GOTO / GO TO y GOSUB / GO SUB son equivalentes.
+        • F5 ejecuta, Mayús+F5 detiene (BREAK), Ctrl+Mayús+F5 reinicia el Spectrum.
+        • Los errores se subrayan mientras escribes; pasa el ratón por encima para ver el detalle.
+
+        CARACTERES ESPECIALES EN CADENAS Y REM
+        • \a … \u   gráficos definidos por el usuario (UDG)
+        • \:: \'' \.. \': …   gráficos de bloque (mitad izquierda y derecha)
+        • \*   ©      £   libra      \{n}   código n (0-255)      \\   barra invertida
+        """;
+
+    // ----- BASIC reference (F1) ---------------------------------------------------------
+
+    private HelpBrowserWindow? _helpWindow;
+
+    /// <summary>F1: help for the word under the caret, or the reference's home page.</summary>
+    private void Help_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        string? target = null;
+        if (Editor.TextArea.IsKeyboardFocusWithin)
+        {
+            var caret = Editor.TextArea.Caret;
+            target = HelpTargetAt(caret.Line - 1, caret.Column - 1);
+        }
+        OpenHelp(target);
+    }
+
+    private void ProblemHelp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ProblemItem { HelpId: { } id } }) OpenHelp(id);
+    }
+
+    private void OpenHelp(string? id)
+    {
+        if (_isFullScreen) SetFullScreen(false);
+        if (_helpWindow is not { IsLoaded: true })
+        {
+            _helpWindow = new HelpBrowserWindow(this) { Owner = this };
+            _helpWindow.Closed += (_, _) => _helpWindow = null;
+            _helpWindow.Show();
+        }
+        _helpWindow.Activate();
+        _helpWindow.ShowPage(id ?? HelpBrowserWindow.HomeId);
+    }
+
+    /// <summary>
+    /// The help page for a position of the source: the keyword there, the statement it belongs to,
+    /// or a concept (line numbers, variables, strings, graphics).
+    /// </summary>
+    /// <param name="statementFirst">Prefer the command of the statement (for problems) over the exact word.</param>
+    private string? HelpTargetAt(int sourceLine, int column, bool statementFirst = false)
+    {
+        if (sourceLine < 0 || sourceLine + 1 > Editor.Document.LineCount) return null;
+        string text = Editor.Document.GetText(Editor.Document.GetLineByNumber(sourceLine + 1));
+        var help = BasicHelp.Instance;
+
+        int i = 0;
+        while (i < text.Length && text[i] is ' ' or '\t') i++;
+        int numberStart = i;
+        while (i < text.Length && char.IsAsciiDigit(text[i])) i++;
+        if (i == numberStart || column < i) return "lineas";
+
+        var tokens = BasicLexer.Lex(text, i, 0, []);
+        if (statementFirst && StatementCommandAt(tokens, column) is { } statementHelp) return statementHelp;
+
+        var token = tokens.FirstOrDefault(t => column >= t.Start && column < t.End)
+                    ?? tokens.LastOrDefault(t => t.End == column && t.Kind != BasicTokenKind.Symbol);
+        switch (token?.Kind)
+        {
+            case BasicTokenKind.Keyword:
+                return help.ForKeyword(BasicKeywords.NameOf(token.Code))?.Id;
+            case BasicTokenKind.Identifier:
+                return token.IsStringIdentifier ? "cadenas" : "variables";
+            case BasicTokenKind.String:
+                return text.IndexOf('\\', token.Start, token.Length) >= 0 ? "graficos" : "cadenas";
+            case BasicTokenKind.RemText:
+                return "rem";
+        }
+
+        // Numbers and symbols: the command of the statement they belong to.
+        return StatementCommandAt(tokens, column);
+    }
+
+    /// <summary>Help page of the command that starts the statement containing <paramref name="column"/>.</summary>
+    private static string? StatementCommandAt(List<BasicToken> tokens, int column)
+    {
+        string? command = null;
+        bool statementStart = true;
+        foreach (var t in tokens)
+        {
+            if (t.Start > column) break;
+            if (t.IsSymbol(':')) { statementStart = true; command = null; continue; }
+            if (statementStart && t.Kind == BasicTokenKind.Keyword) command = BasicKeywords.NameOf(t.Code);
+            statementStart = t.IsKeyword(BasicKeywords.Then);
+        }
+        return command != null ? BasicHelp.Instance.ForKeyword(command)?.Id : null;
+    }
+
+    /// <summary>Help page for a syntax problem: a few messages point to a concept, the rest to the statement.</summary>
+    private string? HelpForDiagnostic(Diagnostic d) => d.Message switch
+    {
+        var m when m.Contains("Falta LET", StringComparison.Ordinal) => "let",
+        var m when m.Contains("THEN GO TO", StringComparison.Ordinal) => "if",
+        var m when m.Contains("número de línea", StringComparison.OrdinalIgnoreCase) => "lineas",
+        var m when m.Contains("Cadena sin cerrar", StringComparison.Ordinal) => "cadenas",
+        var m when m.Contains("escape", StringComparison.OrdinalIgnoreCase) => "graficos",
+        _ => HelpTargetAt(d.Line, d.Column, statementFirst: true),
+    };
+
+    void IHelpHost.RunExample(string code)
+    {
+        var compilation = BasicCompiler.Analyze(code);
+        if (compilation.HasErrors)
+        {
+            StatusText.Text = "El ejemplo tiene errores y no se puede ejecutar.";
+            return;
+        }
+        if (_isFullScreen) SetFullScreen(false);
+        _emulator.RunProgram(compilation.ToProgramBytes());
+        _runningProgram = null;
+        _runningExample = true;
+        _isRunning = true;
+        _glyphsFromSnapshot = false;
+        StatusText.Text = "Ejecutando un ejemplo de la ayuda (tu programa no se ha tocado)…";
+        Activate();
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
+    void IHelpHost.OpenBasicManual() => OpenManualFile("spectrum-48k-basic.pdf");
+
+    /// <summary>Opens a manual from the Manuales folder with the system's PDF viewer.</summary>
+    private void OpenManual_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string fileName }) OpenManualFile(fileName);
+    }
+
+    private void OpenManualFile(string fileName)
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Manuales", fileName);
+        if (!File.Exists(path))
+        {
+            DarkMessageBox.Show(this, $"No se encuentra el manual:\n{path}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            DarkMessageBox.Show(this, $"No se pudo abrir el manual (¿hay un lector de PDF instalado?):\n{ex.Message}",
+                AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void About_Click(object sender, RoutedEventArgs e) => DarkMessageBox.Show(this,
+        $"{AppName} {AppVersion}\nIDE y emulador de ZX Spectrum 48K para programas en Sinclair BASIC.\n\n" +
+        "ROM del Spectrum 48K © Amstrad, distribuida con su permiso para uso en emuladores.",
+        "Acerca de", MessageBoxButton.OK, MessageBoxImage.Information);
+}

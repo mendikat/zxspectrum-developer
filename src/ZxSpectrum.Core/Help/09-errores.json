@@ -1,0 +1,194 @@
+{
+  "errors": [
+    {
+      "code": "0", "message": "OK", "title": "Todo correcto",
+      "description": "No es un error: el programa (o la orden) ha terminado sin problemas.",
+      "related": [ "run" ]
+    },
+    {
+      "code": "1", "message": "NEXT without FOR", "title": "NEXT sin FOR",
+      "description": "Se ha llegado a un NEXT cuya variable no es la de ningún bucle FOR en marcha.",
+      "causes": [ "La variable del NEXT no coincide con la del FOR (`FOR i` ... `NEXT j`).", "Se ha saltado con GO TO al interior de un bucle sin pasar por su FOR.", "La variable existe, pero se creó con LET, no con FOR." ],
+      "fixes": [ "Comprueba que cada NEXT lleva la misma letra que su FOR.", "Entra en los bucles siempre por la línea del FOR." ],
+      "example": { "title": "Provocar el error", "code": "10 LET i=1\n20 NEXT i" },
+      "related": [ "for", "next" ]
+    },
+    {
+      "code": "2", "message": "Variable not found", "title": "Variable no encontrada",
+      "description": "Se usa una variable que todavía no tiene valor. En el Spectrum una variable no existe hasta que se le da uno.",
+      "causes": [ "Falta el LET, INPUT, READ o FOR que la crea.", "El nombre está mal escrito en algún sitio.", "Se usa una matriz sin haber hecho DIM.", "Se ha ejecutado RUN o CLEAR, que borran todas las variables." ],
+      "fixes": [ "Dale un valor inicial al principio del programa: `LET puntos=0`.", "Revisa que el nombre sea igual en todas partes." ],
+      "example": { "title": "Provocar el error", "code": "10 PRINT puntos", "explanation": "La variable puntos no se ha creado con LET." },
+      "related": [ "let", "variables", "dim" ]
+    },
+    {
+      "code": "3", "message": "Subscript wrong", "title": "Índice fuera de rango",
+      "description": "Un índice de matriz o de cadena se sale de su tamaño.",
+      "causes": [ "`a(6)` en una matriz creada con `DIM a(5)`.", "Índice 0 o negativo: las matrices empiezan en 1.", "Un trozo de cadena más allá de su longitud: `a$(10)` con una cadena de 5 letras." ],
+      "fixes": [ "Comprueba los límites antes de usar el índice.", "Usa LEN para saber la longitud de una cadena." ],
+      "example": { "title": "Provocar el error", "code": "10 DIM a(5)\n20 PRINT a(6)" },
+      "related": [ "dim", "cadenas" ]
+    },
+    {
+      "code": "4", "message": "Out of memory", "title": "Memoria agotada",
+      "description": "No queda memoria para el programa, las variables o la pila de GO SUB.",
+      "causes": [ "Matrices demasiado grandes.", "Un GO SUB que se llama a sí mismo sin parar, o subrutinas que no hacen RETURN.", "Un CLEAR con un valor demasiado bajo deja poca memoria al BASIC." ],
+      "fixes": [ "Reduce el tamaño de las matrices.", "Asegúrate de que cada GO SUB termina con su RETURN." ],
+      "example": { "title": "Provocar el error", "code": "10 GO SUB 10", "explanation": "Cada llamada ocupa memoria y nunca se devuelve: tarda unos segundos en llenarse." },
+      "related": [ "gosub", "dim", "clear" ]
+    },
+    {
+      "code": "5", "message": "Out of screen", "title": "Fuera de la pantalla",
+      "description": "Se intenta escribir en una posición que no existe o en las dos líneas de abajo.",
+      "causes": [ "`PRINT AT` con una fila mayor que 21 o una columna mayor que 31.", "Un INPUT con demasiadas líneas de texto." ],
+      "fixes": [ "Mantén las filas entre 0 y 21 y las columnas entre 0 y 31." ],
+      "example": { "title": "Provocar el error", "code": "10 PRINT AT 22,0;\"X\"" },
+      "related": [ "at", "print", "coordenadas" ]
+    },
+    {
+      "code": "6", "message": "Number too big", "title": "Número demasiado grande",
+      "description": "Un cálculo da un resultado mayor de lo que el Spectrum puede guardar (unos 10^38).",
+      "causes": [ "Una división entre cero.", "Potencias o EXP de números grandes." ],
+      "fixes": [ "Comprueba que el divisor no sea cero antes de dividir: `IF d<>0 THEN ...`." ],
+      "example": { "title": "Provocar el error", "code": "10 LET d=0\n20 PRINT 10/d" },
+      "related": [ "expresiones", "matematicas" ]
+    },
+    {
+      "code": "7", "message": "RETURN without GOSUB", "title": "RETURN sin GO SUB",
+      "description": "Se ha llegado a un RETURN sin haber entrado en la subrutina con GO SUB.",
+      "causes": [ "El programa principal sigue de largo y entra en las subrutinas.", "Se ha saltado a una subrutina con GO TO en vez de GO SUB." ],
+      "fixes": [ "Pon STOP (o un GO TO al principio) justo antes de las subrutinas.", "Llama a las subrutinas siempre con GO SUB." ],
+      "example": { "title": "Provocar el error", "code": "10 PRINT \"Programa\"\n100 PRINT \"Subrutina\"\n110 RETURN", "explanation": "Falta un STOP entre la línea 10 y la 100." },
+      "related": [ "gosub", "return", "stop" ]
+    },
+    {
+      "code": "8", "message": "End of file", "title": "Fin de archivo",
+      "description": "Se ha llegado al final de un archivo de Microdrive al leerlo. No ocurre en un 48K sin periféricos.",
+      "related": [ "microdrive" ]
+    },
+    {
+      "code": "9", "message": "STOP statement", "title": "Detenido con STOP",
+      "description": "El programa ha llegado a una orden STOP. No es un fallo: el programa se ha parado donde se le indicó.",
+      "fixes": [ "Si querías seguir, escribe CONTINUE en la pantalla del Spectrum." ],
+      "example": { "title": "Provocar el informe", "code": "10 PRINT \"Hasta aqui\"\n20 STOP" },
+      "related": [ "stop", "continue" ]
+    },
+    {
+      "code": "A", "message": "Invalid argument", "title": "Argumento no válido",
+      "description": "Se ha dado a una función un valor que no admite.",
+      "causes": [ "La raíz cuadrada (SQR) o el logaritmo (LN) de un número negativo.", "ASN o ACS de un número mayor que 1." ],
+      "fixes": [ "Comprueba el valor antes de llamar a la función, o usa ABS." ],
+      "example": { "title": "Provocar el error", "code": "10 PRINT SQR -1" },
+      "related": [ "matematicas", "abs-sgn" ]
+    },
+    {
+      "code": "B", "message": "Integer out of range", "title": "Entero fuera de rango",
+      "description": "Una orden necesita un número entero dentro de unos límites y el valor se sale.",
+      "causes": [ "PLOT o DRAW fuera de la pantalla.", "CHR$ de un número mayor que 255.", "POKE con un valor mayor que 255 o una dirección mayor que 65535.", "BEEP con una duración o un tono demasiado grandes." ],
+      "fixes": [ "Revisa los límites de cada orden en su ficha de ayuda." ],
+      "example": { "title": "Provocar el error", "code": "10 PLOT 300,10" },
+      "related": [ "plot", "chr", "poke", "coordenadas" ]
+    },
+    {
+      "code": "C", "message": "Nonsense in BASIC", "title": "Sin sentido en BASIC",
+      "description": "El texto que se está interpretando no es BASIC válido.",
+      "causes": [ "VAL de un texto que no es una cuenta válida, como `VAL \"2+\"`.", "Una respuesta mal escrita a un INPUT numérico.", "Un READ que intenta meter una cadena en una variable numérica." ],
+      "fixes": [ "Comprueba que el texto contiene solo números y operadores antes de usar VAL.", "Ojo: `VAL \"hola\"` no da este error sino el 2, porque el Spectrum entiende hola como el nombre de una variable." ],
+      "example": { "title": "Provocar el error", "code": "10 PRINT VAL \"2+\"" },
+      "related": [ "val", "input", "read" ]
+    },
+    {
+      "code": "D", "message": "BREAK - CONT repeats", "title": "Interrumpido (CONT repite)",
+      "description": "Se pulsó BREAK durante una operación de cinta o de impresora, o se contestó N a «scroll?». Con CONTINUE se repite la sentencia interrumpida.",
+      "related": [ "continue", "cinta" ]
+    },
+    {
+      "code": "E", "message": "Out of DATA", "title": "No quedan DATA",
+      "description": "Un READ intenta leer y ya no quedan datos en las líneas DATA.",
+      "causes": [ "Hay menos datos de los que el programa lee.", "Un bucle lee más veces de las previstas.", "Falta un RESTORE para volver a leer desde el principio." ],
+      "fixes": [ "Cuenta los datos, o termina la lista con un valor especial (por ejemplo -1) y compruébalo.", "Usa RESTORE antes de volver a leer." ],
+      "example": { "title": "Provocar el error", "code": "10 READ a,b\n20 DATA 1" },
+      "related": [ "read", "data", "restore" ]
+    },
+    {
+      "code": "F", "message": "Invalid file name", "title": "Nombre de archivo no válido",
+      "description": "En SAVE el nombre está vacío o tiene más de 10 caracteres.",
+      "fixes": [ "Usa un nombre de 1 a 10 caracteres: `SAVE \"juego\"`." ],
+      "example": { "title": "Provocar el error", "code": "10 SAVE \"\"" },
+      "related": [ "cinta" ]
+    },
+    {
+      "code": "G", "message": "No room for line", "title": "No cabe la línea",
+      "description": "No queda memoria para añadir una línea nueva al programa en el editor del Spectrum.",
+      "related": [ "clear" ]
+    },
+    {
+      "code": "H", "message": "STOP in INPUT", "title": "STOP en un INPUT",
+      "description": "Se escribió STOP como respuesta a un INPUT (o se pulsó la flecha abajo en un INPUT LINE): el programa se detiene.",
+      "fixes": [ "Si no querías parar, escribe CONTINUE para repetir el INPUT." ],
+      "related": [ "input", "line" ]
+    },
+    {
+      "code": "I", "message": "FOR without NEXT", "title": "FOR sin NEXT",
+      "description": "Un bucle FOR no tenía que ejecutarse ni una vez (el inicio ya pasaba del final) y no se encontró su NEXT para saltar detrás.",
+      "fixes": [ "Añade el NEXT del bucle, con la misma variable." ],
+      "example": { "title": "Provocar el error", "code": "10 FOR i=1 TO 0\n20 PRINT i" },
+      "related": [ "for", "next" ]
+    },
+    {
+      "code": "J", "message": "Invalid I/O device", "title": "Dispositivo no válido",
+      "description": "Se intenta leer de un canal que solo sirve para escribir, o al revés (por ejemplo, un INPUT desde la impresora).",
+      "example": { "title": "Provocar el error", "code": "10 INPUT #3;a" },
+      "related": [ "microdrive", "input" ]
+    },
+    {
+      "code": "K", "message": "Invalid colour", "title": "Color no válido",
+      "description": "Un número de color está fuera de su rango.",
+      "causes": [ "INK o PAPER mayor que 9.", "BORDER mayor que 7.", "BRIGHT, FLASH, INVERSE u OVER distinto de 0, 1 u 8." ],
+      "fixes": [ "Los colores van de 0 a 7; 8 y 9 tienen significados especiales en INK y PAPER." ],
+      "example": { "title": "Provocar el error", "code": "10 INK 10" },
+      "related": [ "ink", "paper", "border", "colores" ]
+    },
+    {
+      "code": "L", "message": "BREAK into program", "title": "Interrumpido con BREAK",
+      "description": "Se pulsó BREAK (Mayús+F5, o Esc en la pantalla del Spectrum) mientras se ejecutaba el programa. Con CONTINUE sigue por donde iba.",
+      "related": [ "continue" ]
+    },
+    {
+      "code": "M", "message": "RAMTOP no good", "title": "RAMTOP no válido",
+      "description": "El número de CLEAR es demasiado bajo (pisaría el programa) o demasiado alto.",
+      "fixes": [ "Usa un valor de CLEAR por encima del final del programa, por ejemplo 24999 o más." ],
+      "example": { "title": "Provocar el error", "code": "10 CLEAR 1000" },
+      "related": [ "clear" ]
+    },
+    {
+      "code": "N", "message": "Statement lost", "title": "Sentencia perdida",
+      "description": "Se ha saltado (con CONTINUE, GO TO o RETURN) a una sentencia que ya no existe, por ejemplo porque se borró la línea.",
+      "related": [ "continue", "goto" ]
+    },
+    {
+      "code": "O", "message": "Invalid stream", "title": "Canal no válido",
+      "description": "Se usa un número de canal fuera de 0 a 15, o uno que no está abierto.",
+      "example": { "title": "Provocar el error", "code": "10 PRINT #20;\"hola\"" },
+      "related": [ "microdrive" ]
+    },
+    {
+      "code": "P", "message": "FN without DEF", "title": "FN sin DEF FN",
+      "description": "Se usa una función FN que no se ha definido con DEF FN en ninguna línea.",
+      "fixes": [ "Añade la línea `DEF FN` con el mismo nombre." ],
+      "example": { "title": "Provocar el error", "code": "10 PRINT FN z(1)" },
+      "related": [ "deffn" ]
+    },
+    {
+      "code": "Q", "message": "Parameter error", "title": "Error en los parámetros",
+      "description": "Una FN se ha usado con un número de valores distinto del de su DEF FN, o con un tipo distinto (número o cadena).",
+      "example": { "title": "Provocar el error", "code": "10 DEF FN f(x)=x*2\n20 PRINT FN f(1,2)" },
+      "related": [ "deffn" ]
+    },
+    {
+      "code": "R", "message": "Tape loading error", "title": "Error de carga de cinta",
+      "description": "Se ha encontrado el archivo en la cinta pero no se ha podido leer bien.",
+      "related": [ "cinta" ]
+    }
+  ]
+}

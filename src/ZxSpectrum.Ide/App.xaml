@@ -1,0 +1,33 @@
+﻿<Application x:Class="ZxSpectrum.Ide.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ThemeMode="Dark"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- Icons are glyphs of the Windows icon font (Segoe Fluent Icons on Windows 11, MDL2 on Windows 10). -->
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Spectrum-inspired accent colours for the icons. -->
+        <SolidColorBrush x:Key="IconGreen" Color="#3DD66B" />
+        <SolidColorBrush x:Key="IconRed" Color="#F0524F" />
+        <SolidColorBrush x:Key="IconYellow" Color="#F2D24B" />
+        <SolidColorBrush x:Key="IconCyan" Color="#3CC8E0" />
+        <SolidColorBrush x:Key="IconMagenta" Color="#D46BE8" />
+        <SolidColorBrush x:Key="IconBlue" Color="#5B9BFF" />
+        <SolidColorBrush x:Key="IconGray" Color="#B8B8C0" />
+
+        <SolidColorBrush x:Key="PanelBackground" Color="#202024" />
+        <SolidColorBrush x:Key="PanelHeader" Color="#2A2A30" />
+        <SolidColorBrush x:Key="PanelBorder" Color="#3A3A42" />
+        <SolidColorBrush x:Key="MutedText" Color="#9A9AA5" />
+
+        <BitmapImage x:Key="AppIcon" UriSource="pack://application:,,,/Assets/zxdeveloper.ico" />
+    </Application.Resources>
+</Application>

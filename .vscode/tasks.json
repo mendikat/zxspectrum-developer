@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "detail": "Compila toda la solución (Debug)",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["build", "${workspaceFolder}/ZxDeveloper.sln", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$msCompile",
+            "presentation": { "reveal": "silent", "clear": true }
+        },
+        {
+            "label": "test",
+            "detail": "Ejecuta los tests del núcleo (Z80, BASIC, snapshots, sonido)",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["test", "${workspaceFolder}/tests/ZxSpectrum.Core.Tests", "/property:GenerateFullPaths=true"],
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": "$msCompile",
+            "presentation": { "reveal": "always", "clear": true }
+        },
+        {
+            "label": "run",
+            "detail": "Arranca ZX Developer sin depurador",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["run", "--project", "${workspaceFolder}/src/ZxSpectrum.Ide"],
+            "problemMatcher": "$msCompile",
+            "presentation": { "reveal": "silent" }
+        },
+        {
+            "label": "clean",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["clean", "${workspaceFolder}/ZxDeveloper.sln"],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "publish",
+            "detail": "Genera un ejecutable para Windows en publish/",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["publish", "${workspaceFolder}/src/ZxSpectrum.Ide", "-c", "Release", "-r", "win-x64", "--self-contained", "false", "-o", "${workspaceFolder}/publish"],
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}

@@ -1,0 +1,157 @@
+{
+  "entries": [
+    {
+      "id": "print",
+      "title": "PRINT",
+      "names": [ "PRINT" ],
+      "category": "Pantalla y texto",
+      "summary": "Escribe textos, números y resultados en la pantalla.",
+      "syntax": [ "PRINT elemento separador elemento ...", "PRINT AT fila,columna; elementos", "PRINT INK color; PAPER color; elementos" ],
+      "description": [
+        "Es la orden más usada del Spectrum. Escribe en la pantalla números, cadenas entre comillas, variables o el resultado de cualquier expresión.",
+        "Entre elemento y elemento se pone un separador, que decide dónde va lo siguiente: `;` lo escribe justo a continuación, `,` salta a la siguiente media línea (columna 0 o 16) y `'` (apóstrofo) pasa a la línea siguiente.",
+        "Si la orden termina en `;` o `,`, el siguiente PRINT sigue en esa posición. Si no, el siguiente PRINT empieza en una línea nueva. Un PRINT solo, sin nada, deja una línea en blanco.",
+        "Dentro de un PRINT puedes colocar el texto con `AT` y `TAB`, y cambiar los colores solo de lo que escribe esa orden con `INK`, `PAPER`, `FLASH`, `BRIGHT`, `INVERSE` y `OVER`."
+      ],
+      "parameters": [
+        { "name": "elemento", "text": "Un número (`2*3`), una cadena (`\"Hola\"`), una variable (`n$`), o un modificador de posición o color (`AT 5,10`, `INK 2`)." },
+        { "name": "separador", "text": "`;` pegado, `,` a la siguiente media línea, `'` a la línea siguiente." }
+      ],
+      "examples": [
+        {
+          "title": "Textos y números",
+          "code": "10 PRINT \"Hola, Spectrum\"\n20 PRINT \"2 + 3 = \";2+3\n30 LET n$=\"Ana\"\n40 PRINT \"Me llamo \";n$",
+          "explanation": "El `;` pega cada elemento al anterior: así se mezclan textos y resultados."
+        },
+        {
+          "title": "Los tres separadores",
+          "code": "10 PRINT \"A\";\"B\";\"C\"\n20 PRINT \"Izquierda\",\"Derecha\"\n30 PRINT \"Linea 1\"'\"Linea 2\"",
+          "explanation": "`;` escribe ABC seguido; `,` lleva «Derecha» a la columna 16; `'` baja a la línea siguiente."
+        },
+        {
+          "title": "Colores solo para un texto",
+          "code": "10 PRINT INK 2;\"Rojo \";INK 4;\"verde \";PAPER 6;INK 0;\"sobre amarillo\"\n20 PRINT \"Y esto vuelve al color normal\"",
+          "explanation": "Los colores dentro de un PRINT solo duran hasta el final de esa orden."
+        }
+      ],
+      "notes": [
+        "La zona de PRINT tiene 22 líneas (0 a 21) de 32 columnas (0 a 31). Las dos líneas de abajo son para los mensajes y para INPUT.",
+        "Cuando la pantalla se llena, el Spectrum pregunta «scroll?»: pulsa cualquier tecla para seguir, o N, ESPACIO o STOP para parar.",
+        "Para leer qué hay escrito en una posición, usa `SCREEN$`."
+      ],
+      "related": [ "at", "tab", "cls", "ink", "paper", "coordenadas", "cadenas" ],
+      "errors": [ "5", "K" ]
+    },
+    {
+      "id": "at",
+      "title": "AT",
+      "names": [ "AT" ],
+      "category": "Pantalla y texto",
+      "summary": "Coloca el texto de PRINT o INPUT en una fila y columna concretas.",
+      "syntax": [ "PRINT AT fila,columna; elementos" ],
+      "description": [
+        "`AT` no es una orden por sí sola: se usa dentro de `PRINT`, `LPRINT` o `INPUT` y lleva la posición de escritura a la fila (0 a 21) y la columna (0 a 31) indicadas.",
+        "La fila 0 es la de arriba y la columna 0 la de la izquierda. Si los números tienen decimales, se redondean.",
+        "Escribir un espacio en la misma posición borra lo que había: así se mueven los personajes en los juegos."
+      ],
+      "parameters": [
+        { "name": "fila", "text": "De 0 (arriba) a 21 (abajo)." },
+        { "name": "columna", "text": "De 0 (izquierda) a 31 (derecha)." }
+      ],
+      "examples": [
+        {
+          "title": "Texto en cualquier sitio",
+          "code": "10 CLS\n20 PRINT AT 10,11;\"CENTRO\"\n30 PRINT AT 0,0;\"Arriba\";AT 21,26;\"Abajo\"",
+          "explanation": "En un mismo PRINT puedes usar varios AT."
+        },
+        {
+          "title": "Mover un asterisco",
+          "code": "10 FOR c=0 TO 31\n20 PRINT AT 10,c;\"*\"\n30 PAUSE 2\n40 PRINT AT 10,c;\" \"\n50 NEXT c",
+          "explanation": "Se escribe el asterisco, se espera un poco y se borra con un espacio antes de dibujarlo en la columna siguiente."
+        }
+      ],
+      "notes": [
+        "Si la fila o la columna se salen de la pantalla se produce el error 5 «Out of screen».",
+        "En `INPUT AT` las filas se cuentan en la zona de abajo de la pantalla."
+      ],
+      "related": [ "print", "tab", "coordenadas" ],
+      "errors": [ "5", "B" ]
+    },
+    {
+      "id": "tab",
+      "title": "TAB",
+      "names": [ "TAB" ],
+      "category": "Pantalla y texto",
+      "summary": "Avanza hasta una columna de la línea actual (para hacer tablas).",
+      "syntax": [ "PRINT TAB columna; elementos" ],
+      "description": [
+        "Mueve la posición de PRINT hasta la columna indicada (0 a 31) rellenando con espacios.",
+        "Si ya se ha pasado de esa columna, salta a la misma columna de la línea siguiente."
+      ],
+      "examples": [
+        {
+          "title": "Una tabla ordenada",
+          "code": "10 PRINT \"Nombre\";TAB 12;\"Puntos\"\n20 PRINT \"Ana\";TAB 12;150\n30 PRINT \"Luis\";TAB 12;90\n40 PRINT \"Marta\";TAB 12;210",
+          "explanation": "Todas las puntuaciones quedan alineadas en la columna 12."
+        }
+      ],
+      "notes": [ "El número se toma módulo 32: `TAB 33` es lo mismo que `TAB 1`." ],
+      "related": [ "print", "at" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "cls",
+      "title": "CLS",
+      "names": [ "CLS" ],
+      "category": "Pantalla y texto",
+      "summary": "Borra la pantalla.",
+      "syntax": [ "CLS" ],
+      "description": [
+        "Borra toda la pantalla (salvo el borde) y la pinta con los colores de `PAPER` e `INK` actuales. La posición de PRINT vuelve a la esquina de arriba a la izquierda.",
+        "Para tener una pantalla de un color, primero cambia `PAPER` y después haz `CLS`."
+      ],
+      "examples": [
+        {
+          "title": "Pantalla azul",
+          "code": "10 BORDER 1: PAPER 1: INK 7\n20 CLS\n30 PRINT \"Pantalla azul con letras blancas\"",
+          "explanation": "Sin el CLS, solo cambiaría el color de lo que se escribiera a partir de ese momento."
+        }
+      ],
+      "related": [ "paper", "ink", "border", "print" ]
+    },
+    {
+      "id": "leer-pantalla",
+      "title": "SCREEN$, ATTR y POINT: leer la pantalla",
+      "names": [ "SCREEN$", "ATTR", "POINT" ],
+      "category": "Pantalla y texto",
+      "summary": "Averiguan qué hay escrito, de qué color es o si está pintado un punto.",
+      "syntax": [ "SCREEN$ (fila,columna)", "ATTR (fila,columna)", "POINT (x,y)" ],
+      "description": [
+        "`SCREEN$ (fila,columna)` devuelve el carácter escrito en esa casilla, o una cadena vacía si no es un carácter normal (por ejemplo, un gráfico UDG).",
+        "`ATTR (fila,columna)` devuelve el número de color de la casilla: INK + 8×PAPER + 64 si tiene BRIGHT + 128 si tiene FLASH.",
+        "`POINT (x,y)` devuelve 1 si el punto está pintado con tinta y 0 si es papel. Usa las mismas coordenadas que `PLOT`.",
+        "Son muy útiles en los juegos para saber si hay una pared, una moneda o un enemigo en una posición."
+      ],
+      "examples": [
+        {
+          "title": "Detectar lo que hay en una casilla",
+          "code": "10 CLS\n20 PRINT AT 5,10;\"X\"\n30 IF SCREEN$ (5,10)=\"X\" THEN PRINT AT 7,0;\"Hay una X en la fila 5\"",
+          "explanation": "Así se comprueba, por ejemplo, si el jugador ha chocado con algo."
+        },
+        {
+          "title": "Leer el color",
+          "code": "10 PRINT AT 0,0; PAPER 2; INK 7;\"A\"\n20 LET a=ATTR (0,0)\n30 PRINT AT 2,0;\"Atributo: \";a\n40 PRINT \"Tinta: \";a-8*INT (a/8)",
+          "explanation": "Papel 2 y tinta 7 dan 7 + 8×2 = 23. La tinta es el resto de dividir entre 8."
+        },
+        {
+          "title": "Comprobar un punto",
+          "code": "10 PLOT 100,100\n20 PRINT POINT (100,100);\" \";POINT (101,100)",
+          "explanation": "Escribe 1 0: el primer punto está pintado y el de al lado no."
+        }
+      ],
+      "notes": [ "Se escriben con paréntesis: `SCREEN$ (5,10)`." ],
+      "related": [ "coordenadas", "colores", "plot", "print" ],
+      "errors": [ "5", "B" ]
+    }
+  ]
+}

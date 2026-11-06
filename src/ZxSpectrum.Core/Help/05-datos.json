@@ -1,0 +1,213 @@
+{
+  "entries": [
+    {
+      "id": "let",
+      "title": "LET",
+      "names": [ "LET" ],
+      "category": "Variables y datos",
+      "summary": "Da un valor a una variable.",
+      "syntax": [ "LET variable=expresión", "LET a$=cadena", "LET matriz(índice)=valor" ],
+      "description": [
+        "Crea la variable si no existía, o cambia su valor si ya existía.",
+        "En Sinclair BASIC la palabra LET es obligatoria: `x=5` a secas es un error. ZX Developer te lo avisa mientras escribes.",
+        "Las variables numéricas pueden tener nombres largos (letras y números, empezando por una letra). Las de cadena son una sola letra seguida de `$`."
+      ],
+      "examples": [
+        {
+          "title": "Números y cadenas",
+          "code": "10 LET vidas=3\n20 LET puntos=vidas*100\n30 LET n$=\"Ana\"\n40 PRINT n$;\" tiene \";puntos;\" puntos\""
+        },
+        {
+          "title": "Un contador",
+          "code": "10 LET c=0\n20 LET c=c+1\n30 PRINT c\n40 IF c<10 THEN GO TO 20",
+          "explanation": "`LET c=c+1` toma el valor actual de c, le suma 1 y lo guarda otra vez en c."
+        }
+      ],
+      "related": [ "variables", "dim", "cadenas" ],
+      "errors": [ "2" ]
+    },
+    {
+      "id": "dim",
+      "title": "DIM",
+      "names": [ "DIM" ],
+      "category": "Variables y datos",
+      "summary": "Crea una matriz: una lista o tabla de valores con un solo nombre.",
+      "syntax": [ "DIM letra(tamaño)", "DIM letra(filas,columnas)", "DIM letra$(cantidad,longitud)" ],
+      "description": [
+        "Reserva una matriz de números (que empiezan valiendo 0) o de cadenas de longitud fija (rellenas de espacios). El nombre es una sola letra.",
+        "Los índices empiezan en 1: `DIM a(10)` crea desde `a(1)` hasta `a(10)`.",
+        "En las matrices de cadenas, la última dimensión es la longitud de cada cadena: `DIM n$(5,10)` son 5 nombres de 10 letras."
+      ],
+      "examples": [
+        {
+          "title": "Lista de cuadrados",
+          "code": "10 DIM p(5)\n20 FOR i=1 TO 5\n30 LET p(i)=i*i\n40 NEXT i\n50 FOR i=1 TO 5: PRINT p(i): NEXT i"
+        },
+        {
+          "title": "Lista de nombres",
+          "code": "10 DIM n$(3,8)\n20 LET n$(1)=\"Ana\"\n30 LET n$(2)=\"Luis\"\n40 LET n$(3)=\"Marta\"\n50 FOR i=1 TO 3: PRINT i;\". \";n$(i): NEXT i",
+          "explanation": "Cada nombre ocupa siempre 8 caracteres: los que faltan son espacios."
+        },
+        {
+          "title": "Un tablero de 3 por 3",
+          "code": "10 DIM t(3,3)\n20 LET t(2,2)=1\n30 FOR f=1 TO 3\n40 FOR c=1 TO 3: PRINT t(f,c);\" \";: NEXT c\n50 PRINT\n60 NEXT f"
+        }
+      ],
+      "notes": [ "Volver a hacer DIM de la misma matriz la borra y la crea de nuevo." ],
+      "related": [ "let", "variables", "cadenas" ],
+      "errors": [ "3", "4" ]
+    },
+    {
+      "id": "data",
+      "title": "DATA",
+      "names": [ "DATA" ],
+      "category": "Variables y datos",
+      "summary": "Guarda datos dentro del programa para leerlos con READ.",
+      "syntax": [ "DATA valor, valor, ..." ],
+      "description": [
+        "Las líneas DATA contienen números y cadenas que el programa lee en orden con `READ`. Cuando el programa pasa por una línea DATA, no hace nada con ella.",
+        "Es la forma habitual de guardar tablas, niveles de un juego, melodías o gráficos."
+      ],
+      "examples": [
+        {
+          "title": "Una pequeña tabla",
+          "code": "10 FOR i=1 TO 3\n20 READ n$,p\n30 PRINT n$;TAB 10;p;\" puntos\"\n40 NEXT i\n50 DATA \"Ana\",120,\"Luis\",95,\"Marta\",150"
+        }
+      ],
+      "related": [ "read", "restore" ],
+      "errors": [ "E" ]
+    },
+    {
+      "id": "read",
+      "title": "READ",
+      "names": [ "READ" ],
+      "category": "Variables y datos",
+      "summary": "Lee el siguiente dato de las líneas DATA.",
+      "syntax": [ "READ variable, variable, ..." ],
+      "description": [
+        "Guarda en cada variable el siguiente valor de las líneas DATA, en el orden en que aparecen en el programa. Un número se lee en una variable numérica y una cadena en una de cadena.",
+        "Si no quedan datos, se produce el error E «Out of DATA»."
+      ],
+      "examples": [
+        {
+          "title": "Leer hasta una marca de fin",
+          "code": "10 READ n\n20 IF n=-1 THEN STOP\n30 PRINT n*2\n40 GO TO 10\n50 DATA 5,10,15,20,-1",
+          "explanation": "El -1 final indica que ya no hay más datos."
+        }
+      ],
+      "related": [ "data", "restore" ],
+      "errors": [ "E", "C" ]
+    },
+    {
+      "id": "restore",
+      "title": "RESTORE",
+      "names": [ "RESTORE" ],
+      "category": "Variables y datos",
+      "summary": "Vuelve a leer los DATA desde el principio o desde una línea.",
+      "syntax": [ "RESTORE", "RESTORE línea" ],
+      "description": [ "El siguiente READ leerá el primer dato del programa, o el primero de la línea indicada (o de la siguiente que tenga DATA)." ],
+      "examples": [
+        {
+          "title": "Leer dos veces los mismos datos",
+          "code": "10 FOR v=1 TO 2\n20 RESTORE 100\n30 READ a,b,c\n40 PRINT a+b+c\n50 NEXT v\n60 STOP\n100 DATA 1,2,3"
+        }
+      ],
+      "related": [ "data", "read" ]
+    },
+    {
+      "id": "deffn",
+      "title": "DEF FN y FN",
+      "names": [ "DEF FN", "FN" ],
+      "category": "Variables y datos",
+      "summary": "Define una función propia y la usa.",
+      "syntax": [ "DEF FN letra(parámetros)=expresión", "FN letra(valores)" ],
+      "description": [
+        "`DEF FN` define una función con nombre de una letra (con `$` si devuelve una cadena) y hasta varios parámetros de una letra. `FN` la usa con los valores que se le pasen.",
+        "La línea DEF FN puede estar en cualquier parte del programa: no hace falta que se ejecute antes."
+      ],
+      "examples": [
+        {
+          "title": "Funciones numéricas",
+          "code": "10 DEF FN c(x)=x*x\n20 DEF FN h(a,b)=SQR (a*a+b*b)\n30 PRINT \"7 al cuadrado: \";FN c(7)\n40 PRINT \"Hipotenusa de 3 y 4: \";FN h(3,4)"
+        },
+        {
+          "title": "Una función de cadena",
+          "code": "10 DEF FN r$(a$,n)=a$( TO n)\n20 PRINT FN r$(\"ESPECTRO\",4)",
+          "explanation": "Devuelve las n primeras letras: ESPE."
+        }
+      ],
+      "related": [ "matematicas", "cadenas" ],
+      "errors": [ "P", "Q" ]
+    },
+    {
+      "id": "input",
+      "title": "INPUT",
+      "names": [ "INPUT" ],
+      "category": "Variables y datos",
+      "summary": "Pide un dato a quien usa el programa.",
+      "syntax": [ "INPUT variable", "INPUT \"pregunta\"; variable", "INPUT LINE variable$" ],
+      "description": [
+        "Detiene el programa y espera a que se escriba un valor y se pulse ENTER. Los textos entre comillas aparecen como pregunta en la parte de abajo de la pantalla.",
+        "Si la variable es numérica, se puede escribir un número o incluso una cuenta (`2*3`). Si es de cadena, el Spectrum muestra unas comillas; con `INPUT LINE` no aparecen.",
+        "En ZX Developer, para escribir la respuesta haz clic en la pantalla del Spectrum (o pulsa F6)."
+      ],
+      "examples": [
+        {
+          "title": "Preguntar el nombre",
+          "code": "10 INPUT \"Como te llamas? \";n$\n20 PRINT \"Hola, \";n$"
+        },
+        {
+          "title": "Varios datos en una orden",
+          "code": "10 INPUT \"Base? \";b;\" Altura? \";h\n20 PRINT \"Area del triangulo: \";b*h/2"
+        }
+      ],
+      "notes": [ "Si a un INPUT de cadena se le escribe STOP, el programa se detiene con el error H." ],
+      "related": [ "line", "inkey", "variables" ],
+      "errors": [ "H", "C" ]
+    },
+    {
+      "id": "line",
+      "title": "LINE",
+      "names": [ "LINE" ],
+      "category": "Variables y datos",
+      "summary": "INPUT sin comillas, o línea de autoarranque al guardar.",
+      "syntax": [ "INPUT LINE variable$", "SAVE \"nombre\" LINE línea" ],
+      "description": [
+        "Con `INPUT LINE`, el texto se escribe sin las comillas que el Spectrum pone normalmente en los INPUT de cadena.",
+        "Con `SAVE \"nombre\" LINE n`, el programa se ejecuta solo desde la línea n al cargarlo."
+      ],
+      "examples": [
+        {
+          "title": "INPUT LINE",
+          "code": "10 INPUT LINE f$\n20 PRINT \"Has escrito: \";f$"
+        }
+      ],
+      "related": [ "input", "cinta" ]
+    },
+    {
+      "id": "inkey",
+      "title": "INKEY$",
+      "names": [ "INKEY$" ],
+      "category": "Variables y datos",
+      "summary": "Devuelve la tecla que se está pulsando, sin esperar.",
+      "syntax": [ "INKEY$" ],
+      "description": [
+        "Devuelve una cadena con la tecla pulsada en ese momento, o una cadena vacía (`\"\"`) si no se pulsa ninguna. No detiene el programa: por eso es la forma de leer el teclado en los juegos.",
+        "Distingue mayúsculas de minúsculas: con BLOQ MAYÚS, «q» y «Q» no son lo mismo."
+      ],
+      "examples": [
+        {
+          "title": "Esperar una respuesta",
+          "code": "10 PRINT \"Pulsa S o N\"\n20 LET k$=INKEY$\n30 IF k$<>\"s\" AND k$<>\"n\" THEN GO TO 20\n40 PRINT \"Has pulsado \";k$"
+        },
+        {
+          "title": "Mover con las teclas O y P",
+          "code": "10 LET x=15\n20 PRINT AT 10,x;\"A\"\n30 LET k$=INKEY$\n40 IF k$=\"o\" AND x>0 THEN PRINT AT 10,x;\" \": LET x=x-1\n50 IF k$=\"p\" AND x<31 THEN PRINT AT 10,x;\" \": LET x=x+1\n60 GO TO 20",
+          "explanation": "Haz clic en la pantalla para darle el teclado al Spectrum. Mayús+F5 lo para."
+        }
+      ],
+      "notes": [ "Un joystick Sinclair se lee con INKEY$ como las teclas 6-0 o 1-5. Uno Kempston se lee con `IN 31`." ],
+      "related": [ "pause", "input", "in-out" ]
+    }
+  ]
+}

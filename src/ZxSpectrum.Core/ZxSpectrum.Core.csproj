@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\roms\48.rom" LogicalName="ZxSpectrum.Core.Roms.48.rom" />
+    <!-- BASIC reference, one JSON file per topic, merged when loaded. -->
+    <EmbeddedResource Include="Help\*.json" LogicalName="ZxSpectrum.Core.Help.%(Filename).json" />
+  </ItemGroup>
+
+</Project>

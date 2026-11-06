@@ -1,0 +1,108 @@
+<Window x:Class="ZxSpectrum.Ide.Dialogs.JoystickHelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Joystick — ZX Developer" Icon="{StaticResource AppIcon}"
+        Width="1100" Height="860" MinWidth="760" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        KeyDown="Window_KeyDown" KeyUp="Window_KeyUp">
+
+    <Window.Resources>
+        <Style x:Key="Para" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock FontSize="20" FontWeight="SemiBold">
+                <Run FontFamily="{StaticResource IconFont}" Foreground="{StaticResource IconGreen}" Text="&#xE7FC;" />
+                <Run Text=" Joystick emulado con el teclado del PC" />
+            </TextBlock>
+            <TextBlock Style="{StaticResource Para}" Margin="0,8,0,0" FontSize="14">
+                No hace falta un joystick de verdad: ZX Developer lo <Bold>emula con las teclas de cursor (flechas)</Bold>
+                para moverse y la tecla <Bold>Ctrl izquierda</Bold> para disparar, mientras la pantalla del Spectrum tiene el
+                teclado (clic en ella o F6). Pulsa ahora las flechas o Ctrl izq. y verás moverse el joystick del dibujo.
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Mapping table and current mode -->
+        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="32" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid TextBlock.FontFamily="Consolas" TextBlock.FontSize="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="54" />
+                    <ColumnDefinition Width="54" />
+                    <ColumnDefinition Width="54" />
+                    <ColumnDefinition Width="54" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Margin" Value="0,0,14,5" />
+                    </Style>
+                </Grid.Resources>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Tecla del PC →" Foreground="{StaticResource MutedText}" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="←" FontWeight="Bold" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="→" FontWeight="Bold" />
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="↓" FontWeight="Bold" />
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="↑" FontWeight="Bold" />
+                <TextBlock Grid.Row="0" Grid.Column="5" Text="Ctrl izq." FontWeight="Bold" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Kempston (IN 31)" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="2" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="1" />
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="4" />
+                <TextBlock Grid.Row="1" Grid.Column="4" Text="8" />
+                <TextBlock Grid.Row="1" Grid.Column="5" Text="16" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Sinclair 1 (teclas)" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="6" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="7" />
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="8" />
+                <TextBlock Grid.Row="2" Grid.Column="4" Text="9" />
+                <TextBlock Grid.Row="2" Grid.Column="5" Text="0" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Sinclair 2 (teclas)" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="1" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="2" />
+                <TextBlock Grid.Row="3" Grid.Column="3" Text="3" />
+                <TextBlock Grid.Row="3" Grid.Column="4" Text="4" />
+                <TextBlock Grid.Row="3" Grid.Column="5" Text="5" />
+            </Grid>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock x:Name="CurrentMode" Style="{StaticResource Para}" FontWeight="SemiBold" FontSize="14" />
+                <TextBlock Style="{StaticResource Para}">
+                    <Bold>Kempston</Bold>: interfaz que se lee con <Run FontFamily="Consolas" Text="IN 31" />. Devuelve la suma de lo pulsado:
+                    por ejemplo, izquierda + disparo = 2 + 16 = 18.
+                </TextBlock>
+                <TextBlock Style="{StaticResource Para}">
+                    <Bold>Sinclair 1 y 2</Bold> (Interface 2): el joystick «pulsa» teclas numéricas, así que el programa lo lee como
+                    el teclado, con <Run FontFamily="Consolas" Text="INKEY$" /> o <Run FontFamily="Consolas" Text="IN" />.
+                </TextBlock>
+                <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}">
+                    Elige el tipo en Ejecutar → Joystick (el que indique el juego). Con joystick activo, SYMBOL SHIFT es Ctrl dcha.
+                    o Mayús dcha.; con «Ninguno», las flechas vuelven a ser los cursores del Spectrum.
+                </TextBlock>
+            </StackPanel>
+        </Grid>
+
+        <Viewbox Stretch="Uniform">
+            <Canvas x:Name="Drawing" Width="1000" Height="520" />
+        </Viewbox>
+    </DockPanel>
+</Window>

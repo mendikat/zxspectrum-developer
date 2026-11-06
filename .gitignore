@@ -1,0 +1,71 @@
+# Visual Studio / Rider
+.vs/
+.idea/
+_ReSharper*/
+*.DotSettings.user
+
+# Carpetas de compilación (cualquier nivel)
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+[Ww]in32/
+[Ll]og/
+[Ll]ogs/
+
+# Resultados de compilación, tests y publicación
+artifacts/
+[Tt]est[Rr]esults/
+publish/
+PublishOutput/
+*.trx
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# Archivos generados por la compilación
+*.dll
+*.exe
+*.pdb
+*.cache
+*.obj
+*.ilk
+*.iobj
+*.ipdb
+*.ipch
+*.pch
+*.tmp
+*.log
+*.tlog
+*.g.cs
+*.g.i.cs
+*_wpftmp.csproj
+project.lock.json
+project.fragment.lock.json
+
+# Archivos de usuario de Visual Studio
+*.suo
+*.user
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Node
+node_modules/

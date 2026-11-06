@@ -1,0 +1,39 @@
+* text=auto
+
+# Source and project files
+*.cs     text diff=csharp
+*.csproj text
+*.sln    text
+*.props  text
+*.targets text
+*.xaml   text
+*.json   text
+*.md     text
+*.yml    text
+*.yaml   text
+*.xml    text
+*.txt    text
+*.bas    text
+*.asm    text
+*.z80asm text
+*.ps1    text
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+*.sh     text eol=lf
+
+# Binaries
+*.rom    binary
+*.sna    binary
+*.z80    binary
+*.tap    binary
+*.tzx    binary
+*.ico    binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.bmp    binary
+*.pdf    binary
+*.dll    binary
+*.exe    binary
+*.pdb    binary

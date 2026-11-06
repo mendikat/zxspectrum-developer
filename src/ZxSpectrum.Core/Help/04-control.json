@@ -1,0 +1,297 @@
+{
+  "entries": [
+    {
+      "id": "if",
+      "title": "IF ... THEN",
+      "names": [ "IF", "THEN" ],
+      "category": "Control del programa",
+      "summary": "Ejecuta una parte de la línea solo si se cumple una condición.",
+      "syntax": [ "IF condición THEN sentencias" ],
+      "description": [
+        "Si la condición es verdadera, se ejecutan todas las sentencias que siguen a THEN en esa misma línea. Si es falsa, el programa salta directamente a la línea siguiente: se ignora todo el resto de la línea.",
+        "Una condición es una comparación (`=`, `<`, `>`, `<=`, `>=`, `<>`) que se puede combinar con `AND`, `OR` y `NOT`.",
+        "En el Spectrum no existe ELSE: se resuelve con un `GO TO` al final de la parte del THEN, o con dos IF con condiciones contrarias."
+      ],
+      "examples": [
+        {
+          "title": "Adivina el número",
+          "code": "10 LET s=INT (RND*10)+1\n20 INPUT \"Numero del 1 al 10? \";n\n30 IF n<s THEN PRINT n;\" es poco\": GO TO 20\n40 IF n>s THEN PRINT n;\" es mucho\": GO TO 20\n50 PRINT \"Acertaste! Era el \";s",
+          "explanation": "Las sentencias después de THEN (PRINT y GO TO) solo se ejecutan si la condición se cumple."
+        },
+        {
+          "title": "Cómo hacer un «si no»",
+          "code": "10 INPUT \"Edad? \";e\n20 IF e>=18 THEN PRINT \"Mayor de edad\": GO TO 40\n30 PRINT \"Menor de edad\"\n40 PRINT \"Fin\"",
+          "explanation": "El GO TO 40 evita que se ejecute la línea 30 cuando la condición es verdadera."
+        }
+      ],
+      "notes": [
+        "No se puede escribir `THEN 100` como en otros BASIC: hay que poner `THEN GO TO 100`.",
+        "Una condición es en realidad un número: 1 si es verdadera y 0 si es falsa. Cualquier valor distinto de 0 cuenta como verdadero, así que `IF v THEN` significa «si v no es cero»."
+      ],
+      "related": [ "comparaciones", "logicos", "goto" ]
+    },
+    {
+      "id": "for",
+      "title": "FOR ... TO ... STEP",
+      "names": [ "FOR", "TO", "STEP" ],
+      "category": "Control del programa",
+      "summary": "Repite un grupo de líneas un número determinado de veces.",
+      "syntax": [ "FOR variable=inicio TO fin", "FOR variable=inicio TO fin STEP paso", "NEXT variable" ],
+      "description": [
+        "Repite lo que hay entre FOR y NEXT. La variable de control empieza valiendo el inicio y, cada vez que se llega a NEXT, se le suma el paso (1 si no se pone STEP). Cuando pasa del valor final, el programa sigue después del NEXT.",
+        "La variable de control tiene que ser de una sola letra. Con un STEP negativo se cuenta hacia atrás.",
+        "Se pueden meter unos bucles dentro de otros, siempre que cada uno tenga su propia variable.",
+        "`TO` también sirve para sacar trozos de una cadena: `a$(2 TO 5)` (ver «Cadenas y subcadenas»)."
+      ],
+      "examples": [
+        {
+          "title": "Contar del 1 al 10",
+          "code": "10 FOR n=1 TO 10\n20 PRINT n\n30 NEXT n"
+        },
+        {
+          "title": "Cuenta atrás",
+          "code": "10 FOR n=10 TO 0 STEP -1\n20 PRINT AT 10,15;n;\" \"\n30 PAUSE 50\n40 NEXT n\n50 PRINT AT 12,11;\"Despegue!\"",
+          "explanation": "El espacio detrás del número borra la segunda cifra al pasar del 10 al 9."
+        },
+        {
+          "title": "Tabla de multiplicar (bucles anidados)",
+          "code": "10 FOR a=1 TO 5\n20 FOR b=1 TO 5\n30 PRINT TAB (b-1)*6;a*b;\n40 NEXT b\n50 PRINT\n60 NEXT a",
+          "explanation": "El bucle de b se repite entero por cada valor de a."
+        }
+      ],
+      "notes": [ "Si el bucle no se ejecuta ni una vez (por ejemplo `FOR n=5 TO 1`), el Spectrum busca el NEXT correspondiente para seguir después de él." ],
+      "related": [ "next", "variables", "cadenas" ],
+      "errors": [ "1", "I" ]
+    },
+    {
+      "id": "next",
+      "title": "NEXT",
+      "names": [ "NEXT" ],
+      "category": "Control del programa",
+      "summary": "Cierra un bucle FOR: suma el paso y vuelve a empezar si no ha terminado.",
+      "syntax": [ "NEXT variable" ],
+      "description": [ "Suma el paso a la variable de control y, si todavía no ha pasado del valor final, vuelve a la sentencia siguiente al FOR. Siempre hay que indicar la variable: `NEXT n`." ],
+      "examples": [
+        {
+          "title": "Dos bucles seguidos",
+          "code": "10 FOR i=1 TO 3: PRINT \"i=\";i: NEXT i\n20 FOR j=10 TO 30 STEP 10: PRINT \"j=\";j: NEXT j",
+          "explanation": "Un bucle completo puede caber en una sola línea."
+        }
+      ],
+      "related": [ "for" ],
+      "errors": [ "1" ]
+    },
+    {
+      "id": "goto",
+      "title": "GO TO",
+      "names": [ "GO TO" ],
+      "category": "Control del programa",
+      "summary": "Salta a otra línea del programa.",
+      "syntax": [ "GO TO línea", "GOTO línea" ],
+      "description": [
+        "Continúa la ejecución en la línea indicada. Si esa línea no existe, sigue en la siguiente que exista.",
+        "El número puede ser una expresión, como `GO TO 100*opcion`, muy útil para menús. Pero ten en cuenta que así Edición → Renumerar no puede actualizarlo.",
+        "En ZX Developer puedes escribir `GOTO` junto: se convierte en GO TO."
+      ],
+      "examples": [
+        {
+          "title": "Bucle sin fin",
+          "code": "10 PRINT \"Hola \";\n20 GO TO 10",
+          "explanation": "Se repite para siempre: para pararlo, pulsa Mayús+F5 (BREAK)."
+        },
+        {
+          "title": "Menú con salto calculado",
+          "code": "10 INPUT \"Opcion (1-3)? \";o\n20 IF o<1 OR o>3 THEN GO TO 10\n30 GO TO 100*o\n100 PRINT \"Has elegido uno\": STOP\n200 PRINT \"Has elegido dos\": STOP\n300 PRINT \"Has elegido tres\"",
+          "explanation": "La opción 2 salta a la línea 200, la 3 a la 300."
+        }
+      ],
+      "related": [ "gosub", "if", "lineas" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "gosub",
+      "title": "GO SUB",
+      "names": [ "GO SUB" ],
+      "category": "Control del programa",
+      "summary": "Llama a una subrutina, que vuelve con RETURN.",
+      "syntax": [ "GO SUB línea", "GOSUB línea", "... RETURN" ],
+      "description": [
+        "Salta a la línea indicada igual que GO TO, pero recuerda desde dónde se llamó. Cuando llega a `RETURN`, el programa vuelve a la sentencia que sigue al GO SUB.",
+        "Sirve para no repetir código: una misma subrutina se puede usar desde muchos sitios, y unas subrutinas pueden llamar a otras."
+      ],
+      "examples": [
+        {
+          "title": "Una subrutina usada dos veces",
+          "code": "10 GO SUB 100: PRINT \"primera vez\"\n20 GO SUB 100: PRINT \"segunda vez\"\n30 STOP\n100 BEEP 0.1,12: PRINT \"Pitido y \";\n110 RETURN",
+          "explanation": "El STOP de la línea 30 evita que el programa entre en la subrutina sin haberla llamado."
+        }
+      ],
+      "notes": [ "Pon STOP (o un GO TO) antes de las subrutinas. Si el programa entra en ellas por accidente, al llegar a RETURN da el error 7 «RETURN without GOSUB»." ],
+      "related": [ "return", "goto", "stop" ],
+      "errors": [ "7", "4" ]
+    },
+    {
+      "id": "return",
+      "title": "RETURN",
+      "names": [ "RETURN" ],
+      "category": "Control del programa",
+      "summary": "Termina una subrutina y vuelve a donde se llamó con GO SUB.",
+      "syntax": [ "RETURN" ],
+      "description": [ "Vuelve a la sentencia siguiente al último GO SUB que se ejecutó. Cada GO SUB necesita su RETURN." ],
+      "examples": [
+        {
+          "title": "Subrutina que dibuja una caja",
+          "code": "10 LET x=20: LET y=20: GO SUB 100\n20 LET x=120: LET y=60: GO SUB 100\n30 STOP\n100 PLOT x,y: DRAW 40,0: DRAW 0,40: DRAW -40,0: DRAW 0,-40\n110 RETURN",
+          "explanation": "Las variables x e y le dicen a la subrutina dónde dibujar."
+        }
+      ],
+      "related": [ "gosub" ],
+      "errors": [ "7" ]
+    },
+    {
+      "id": "stop",
+      "title": "STOP",
+      "names": [ "STOP" ],
+      "category": "Control del programa",
+      "summary": "Detiene el programa.",
+      "syntax": [ "STOP" ],
+      "description": [ "Para el programa con el informe «9 STOP statement». Las variables se conservan y se puede seguir con `CONTINUE`." ],
+      "examples": [
+        {
+          "title": "Separar el programa de sus subrutinas",
+          "code": "10 PRINT \"Programa principal\"\n20 GO SUB 100\n30 STOP\n100 PRINT \"Subrutina\"\n110 RETURN"
+        }
+      ],
+      "related": [ "continue", "gosub" ],
+      "errors": [ "9" ]
+    },
+    {
+      "id": "run",
+      "title": "RUN",
+      "names": [ "RUN" ],
+      "category": "Control del programa",
+      "summary": "Ejecuta el programa desde el principio o desde una línea.",
+      "syntax": [ "RUN", "RUN línea" ],
+      "description": [
+        "Borra todas las variables y la pantalla (como `CLEAR`) y ejecuta el programa desde el principio, o desde la línea indicada.",
+        "En ZX Developer no hace falta escribirlo: F5 lo hace por ti. Dentro de un programa, RUN lo reinicia todo."
+      ],
+      "examples": [
+        {
+          "title": "Volver a empezar",
+          "code": "10 LET p=INT (RND*100)\n20 PRINT \"Puntos: \";p\n30 PRINT \"Pulsa una tecla para jugar otra vez\"\n40 PAUSE 0\n50 RUN"
+        }
+      ],
+      "related": [ "clear", "goto" ]
+    },
+    {
+      "id": "pause",
+      "title": "PAUSE",
+      "names": [ "PAUSE" ],
+      "category": "Control del programa",
+      "summary": "Espera un tiempo o hasta que se pulse una tecla.",
+      "syntax": [ "PAUSE cincuentavos", "PAUSE 0" ],
+      "description": [
+        "Detiene el programa durante el número indicado de cincuentavos de segundo: `PAUSE 50` espera un segundo. Si se pulsa una tecla, la espera termina antes.",
+        "`PAUSE 0` espera sin límite hasta que se pulse una tecla."
+      ],
+      "examples": [
+        {
+          "title": "Esperas",
+          "code": "10 PRINT \"Espera dos segundos...\"\n20 PAUSE 100\n30 PRINT \"Ahora pulsa una tecla\"\n40 PAUSE 0\n50 PRINT \"Gracias\""
+        }
+      ],
+      "notes": [ "El valor máximo es 65535 (unos 22 minutos). Para saber qué tecla se pulsó, usa INKEY$ justo después." ],
+      "related": [ "inkey", "beep" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "rem",
+      "title": "REM",
+      "names": [ "REM" ],
+      "category": "Control del programa",
+      "summary": "Comentario: el Spectrum ignora el resto de la línea.",
+      "syntax": [ "REM texto" ],
+      "description": [
+        "Sirve para escribir notas en el programa. Todo lo que hay detrás de REM, hasta el final de la línea, se ignora (incluidos los `:` y las órdenes)."
+      ],
+      "examples": [
+        {
+          "title": "Comentar un programa",
+          "code": "10 REM Juego de la serpiente\n20 REM version 1.0\n30 LET v=3: REM numero de vidas\n40 PRINT \"Vidas: \";v"
+        }
+      ],
+      "notes": [ "En los programas comerciales, las líneas REM a veces esconden código máquina." ],
+      "related": [ "lineas" ]
+    },
+    {
+      "id": "continue",
+      "title": "CONTINUE",
+      "names": [ "CONTINUE" ],
+      "category": "Control del programa",
+      "summary": "Sigue un programa detenido con STOP o BREAK.",
+      "syntax": [ "CONTINUE" ],
+      "description": [
+        "Continúa en la sentencia en la que se detuvo el programa. En el teclado del Spectrum aparece como CONT (tecla C).",
+        "Se escribe en la pantalla del Spectrum (clic en ella o F6), no en el editor."
+      ],
+      "examples": [
+        {
+          "title": "Probar CONTINUE",
+          "code": "10 PRINT \"Antes del STOP\"\n20 STOP\n30 PRINT \"Despues de CONTINUE\"",
+          "explanation": "Cuando se detenga, haz clic en la pantalla, pulsa C (CONTINUE) y ENTER."
+        }
+      ],
+      "related": [ "stop" ],
+      "errors": [ "N" ]
+    },
+    {
+      "id": "clear",
+      "title": "CLEAR",
+      "names": [ "CLEAR" ],
+      "category": "Control del programa",
+      "summary": "Borra las variables y, si se indica, reserva memoria.",
+      "syntax": [ "CLEAR", "CLEAR dirección" ],
+      "description": [
+        "Borra todas las variables, la pantalla y la pila de GO SUB, y hace `RESTORE`.",
+        "Con un número, además fija RAMTOP: la memoria por encima de esa dirección queda reservada y el BASIC no la usará. Ahí se guarda el código máquina o los datos."
+      ],
+      "examples": [
+        {
+          "title": "Reservar memoria para código máquina",
+          "code": "10 CLEAR 59999\n20 PRINT \"Memoria reservada desde 60000\"",
+          "explanation": "A partir de 60000 puedes meter código con POKE sin que el BASIC lo pise."
+        }
+      ],
+      "notes": [ "No uses CLEAR dentro de una subrutina: borra la pila de GO SUB y el RETURN fallaría." ],
+      "related": [ "usr", "poke", "run" ],
+      "errors": [ "M" ]
+    },
+    {
+      "id": "new",
+      "title": "NEW",
+      "names": [ "NEW" ],
+      "category": "Control del programa",
+      "summary": "Borra el programa y las variables del Spectrum.",
+      "syntax": [ "NEW" ],
+      "description": [ "Deja el Spectrum como recién encendido, salvo la memoria por encima de RAMTOP. En ZX Developer tu programa sigue a salvo en el editor: NEW solo borra la copia que hay dentro del Spectrum." ],
+      "related": [ "clear", "run" ]
+    },
+    {
+      "id": "list",
+      "title": "LIST",
+      "names": [ "LIST" ],
+      "category": "Control del programa",
+      "summary": "Muestra el listado del programa en la pantalla del Spectrum.",
+      "syntax": [ "LIST", "LIST línea" ],
+      "description": [ "Escribe las líneas del programa en la pantalla, desde el principio o desde la línea indicada. En ZX Developer el programa ya está en el editor, pero LIST muestra cómo lo ve el Spectrum." ],
+      "examples": [
+        {
+          "title": "Un programa que se lista a sí mismo",
+          "code": "10 REM Hola\n20 PRINT \"Este es mi listado:\"\n30 LIST"
+        }
+      ],
+      "related": [ "impresora" ]
+    }
+  ]
+}

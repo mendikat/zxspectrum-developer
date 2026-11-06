@@ -1,0 +1,33 @@
+<Window x:Class="ZxSpectrum.Ide.Dialogs.RenumberDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Renumerar líneas" Icon="{StaticResource AppIcon}"
+        SizeToContent="Height" Width="460" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="20,18">
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,14">
+            Da números nuevos a todas las líneas, en orden, y actualiza los
+            <Run FontFamily="Consolas" Text="GO TO" />, <Run FontFamily="Consolas" Text="GO SUB" />,
+            <Run FontFamily="Consolas" Text="RUN" />, <Run FontFamily="Consolas" Text="RESTORE" />,
+            <Run FontFamily="Consolas" Text="LIST" /> y <Run FontFamily="Consolas" Text="SAVE … LINE" /> que usan un número.
+        </TextBlock>
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Empezar en" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox x:Name="StartBox" Grid.Column="1" Text="10" TextChanged="Values_Changed" />
+            <TextBlock Grid.Column="2" Text="de" VerticalAlignment="Center" Margin="16,0,10,0" />
+            <TextBox x:Name="StepBox" Grid.Column="3" Text="10" TextChanged="Values_Changed" />
+        </Grid>
+        <TextBlock x:Name="PreviewText" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,16" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="OkButton" Content="Renumerar" MinWidth="110" IsDefault="True" Click="Ok_Click"
+                    Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="Cancelar" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

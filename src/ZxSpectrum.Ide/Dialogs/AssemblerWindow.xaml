@@ -1,0 +1,203 @@
+<Window x:Class="ZxSpectrum.Ide.Dialogs.AssemblerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+        Title="Ensamblador Z80 — ZX Developer" Icon="{StaticResource AppIcon}"
+        Width="1360" Height="840" MinWidth="980" MinHeight="560"
+        WindowStartupLocation="CenterOwner" PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.Resources>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ToolGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style x:Key="Mono" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="#1E1E1E" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar>
+                <Button Style="{StaticResource ToolButton}" Click="New_Click" ToolTip="Nuevo programa en ensamblador">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8A5;" Foreground="{StaticResource IconGray}" />
+                        <TextBlock Text="Nuevo" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Open_Click" ToolTip="Abrir un archivo .asm">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8E5;" Foreground="{StaticResource IconYellow}" />
+                        <TextBlock Text="Abrir" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Save_Click" ToolTip="Guardar (Ctrl+S)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE74E;" Foreground="{StaticResource IconBlue}" />
+                        <TextBlock Text="Guardar" />
+                    </StackPanel>
+                </Button>
+                <Separator />
+                <Button Style="{StaticResource ToolButton}" Click="Assemble_Click" ToolTip="Ensamblar (F7)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE943;" Foreground="{StaticResource IconCyan}" />
+                        <TextBlock Text="Ensamblar" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Run_Click" ToolTip="Ensamblar, cargar en el Spectrum y ejecutar con RANDOMIZE USR (F5)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE768;" Foreground="{StaticResource IconGreen}" />
+                        <TextBlock Text="Ejecutar" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Load_Click" ToolTip="Escribir el código en la memoria del Spectrum sin ejecutarlo">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE896;" Foreground="{StaticResource IconMagenta}" />
+                        <TextBlock Text="Cargar en memoria" />
+                    </StackPanel>
+                </Button>
+                <Separator />
+                <Button Style="{StaticResource ToolButton}" Click="ShowTv_Click" ToolTip="Ir a la pantalla del Spectrum (F6)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE7F4;" Foreground="{StaticResource IconMagenta}" />
+                        <TextBlock Text="Ver la TV" />
+                    </StackPanel>
+                </Button>
+            </ToolBar>
+        </ToolBarTray>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Escribe tu programa y pulsa F7 para ensamblar o F5 para ejecutarlo en el Spectrum." />
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock x:Name="CaretText" Foreground="{StaticResource MutedText}" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="360" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="560" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="140" MinHeight="50" />
+                </Grid.RowDefinitions>
+                <avalon:TextEditor x:Name="Editor" FontFamily="Consolas" FontSize="15"
+                                   Background="#1E1E1E" Foreground="#D4D4D4" ShowLineNumbers="True"
+                                   LineNumbersForeground="#5A5A64" Padding="4,4,0,0"
+                                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="{StaticResource PanelBorder}" />
+                <DockPanel Grid.Row="2" Background="{StaticResource PanelBackground}">
+                    <Border DockPanel.Dock="Top" Background="{StaticResource PanelHeader}" Padding="8,4">
+                        <TextBlock x:Name="ProblemsHeader" Text="Problemas" FontWeight="SemiBold" />
+                    </Border>
+                    <ListView x:Name="ProblemList" BorderThickness="0" Background="Transparent"
+                              MouseDoubleClick="ProblemList_MouseDoubleClick">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Fila" Width="60" DisplayMemberBinding="{Binding Row}" />
+                                <GridViewColumn Header="Descripción" Width="720" DisplayMemberBinding="{Binding Message}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource PanelBorder}" />
+
+            <TabControl x:Name="Tabs" Grid.Column="2" SelectionChanged="Tabs_SelectionChanged">
+                <TabItem Header="Listado">
+                    <TextBox x:Name="ListingBox" Style="{StaticResource Mono}" />
+                </TabItem>
+
+                <TabItem Header="Símbolos">
+                    <ListView x:Name="SymbolList" BorderThickness="0" Background="Transparent" FontFamily="Consolas">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Etiqueta" Width="220" DisplayMemberBinding="{Binding Name}" />
+                                <GridViewColumn Header="Hex" Width="90" DisplayMemberBinding="{Binding Hex}" />
+                                <GridViewColumn Header="Decimal" Width="90" DisplayMemberBinding="{Binding Decimal}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </TabItem>
+
+                <TabItem x:Name="DisassemblyTab" Header="Desensamblador">
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="6">
+                            <TextBlock Text="Desde" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="DisasmAddress" Width="110" Text="$0000" FontFamily="Consolas" KeyDown="DisasmAddress_KeyDown"
+                                     ToolTip="Dirección: número, $hex o una etiqueta del programa" />
+                            <TextBlock Text="instrucciones" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <TextBox x:Name="DisasmCount" Width="56" Text="64" />
+                            <Button Content="Desensamblar" Margin="8,0,0,0" Click="Disassemble_Click" />
+                            <Button Content="Siguiente ↓" Margin="6,0,0,0" Click="DisassembleNext_Click" />
+                            <Button Content="Desde PC" Margin="6,0,0,0" Click="DisassembleFromPc_Click" />
+                            <Button Content="Copiar al editor" Margin="6,0,0,0" Click="DisassemblyToEditor_Click"
+                                    ToolTip="Añade el desensamblado al final del editor como código fuente" />
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Margin="6" Foreground="{StaticResource MutedText}" TextWrapping="Wrap"
+                                   Text="Lee la memoria del Spectrum en este momento: la ROM (0-16383), la pantalla, el BASIC o tu código." />
+                        <TextBox x:Name="DisasmBox" Style="{StaticResource Mono}" />
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem x:Name="CpuTab" Header="CPU">
+                    <DockPanel Margin="8">
+                        <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Foreground="{StaticResource MutedText}" TextWrapping="Wrap"
+                                   Text="Registros del Z80 en tiempo real. Cuando el Spectrum espera en el editor de BASIC, el PC está en la ROM." />
+                        <TextBox x:Name="CpuBox" Style="{StaticResource Mono}" FontSize="15" Background="Transparent" />
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem Header="Cargador BASIC">
+                    <DockPanel Margin="8">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                                       Text="Genera líneas BASIC que cargan el código con POKE desde DATA (y opcionalmente lo ejecutan), para que el programa BASIC funcione por sí solo." />
+                            <WrapPanel Margin="0,0,0,8">
+                                <TextBlock Text="Línea" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox x:Name="LoaderLine" Width="70" Text="8000" TextChanged="LoaderOptions_Changed" />
+                                <TextBlock Text="paso" VerticalAlignment="Center" Margin="12,0,6,0" />
+                                <TextBox x:Name="LoaderStep" Width="50" Text="10" TextChanged="LoaderOptions_Changed" />
+                                <CheckBox x:Name="LoaderRun" Content="Ejecutarlo (RANDOMIZE USR)" IsChecked="True" Margin="16,0,0,0"
+                                          Checked="LoaderOptions_Changed" Unchecked="LoaderOptions_Changed" />
+                            </WrapPanel>
+                            <WrapPanel Margin="0,0,0,8">
+                                <Button Click="InsertLoader_Click" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,8,0" />
+                                        <TextBlock Text="Insertar en el programa BASIC" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="Copiar" Click="CopyLoader_Click" />
+                            </WrapPanel>
+                            <TextBlock x:Name="LoaderResult" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        </StackPanel>
+                        <TextBox x:Name="LoaderBox" Style="{StaticResource Mono}" />
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>

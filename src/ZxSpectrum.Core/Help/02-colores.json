@@ -1,0 +1,160 @@
+{
+  "entries": [
+    {
+      "id": "ink",
+      "title": "INK",
+      "names": [ "INK" ],
+      "category": "Colores",
+      "summary": "Elige el color de la tinta: el de las letras y los dibujos.",
+      "syntax": [ "INK color", "PRINT INK color; elementos", "PLOT INK color; x,y" ],
+      "description": [
+        "Como orden, cambia la tinta de todo lo que se escriba o dibuje después. Dentro de `PRINT`, `PLOT`, `DRAW` o `CIRCLE` solo afecta a esa orden.",
+        "Colores: 0 negro, 1 azul, 2 rojo, 3 magenta, 4 verde, 5 cian, 6 amarillo y 7 blanco.",
+        "Dos valores especiales: 8 deja la tinta que ya tuviera cada casilla (transparente) y 9 elige negro o blanco automáticamente para que contraste con el papel."
+      ],
+      "examples": [
+        {
+          "title": "Los ocho colores",
+          "code": "10 PAPER 0: CLS\n20 FOR c=1 TO 7\n30 INK c: PRINT \"Tinta de color \";c\n40 NEXT c\n50 INK 7",
+          "explanation": "Sobre papel negro se ven todos los colores de tinta."
+        },
+        {
+          "title": "Contraste automático con INK 9",
+          "code": "10 FOR p=0 TO 7\n20 PRINT PAPER p; INK 9;\" Papel \";p;\" \"\n30 NEXT p",
+          "explanation": "INK 9 escribe en blanco sobre los papeles oscuros y en negro sobre los claros."
+        }
+      ],
+      "notes": [ "Cada casilla de 8×8 puntos solo puede tener una tinta y un papel. Si dibujas encima con otro color, cambia el de toda la casilla: es el famoso «colour clash» del Spectrum." ],
+      "related": [ "paper", "bright", "flash", "colores", "border" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "paper",
+      "title": "PAPER",
+      "names": [ "PAPER" ],
+      "category": "Colores",
+      "summary": "Elige el color del fondo (papel) de las casillas.",
+      "syntax": [ "PAPER color", "PRINT PAPER color; elementos" ],
+      "description": [
+        "Cambia el color de fondo de lo que se escriba a partir de ahora. Para pintar toda la pantalla, usa `PAPER` y después `CLS`.",
+        "Usa los mismos colores que INK (0 a 7), además de 8 (transparente) y 9 (contraste)."
+      ],
+      "examples": [
+        {
+          "title": "Franjas de colores",
+          "code": "10 FOR p=0 TO 7\n20 PRINT PAPER p;\"                                \"\n30 NEXT p",
+          "explanation": "Cada línea de 32 espacios queda pintada con un color de papel."
+        },
+        {
+          "title": "Pantalla entera de un color",
+          "code": "10 PAPER 6: INK 1: CLS\n20 PRINT \"Fondo amarillo, letras azules\"",
+          "explanation": "CLS pinta toda la pantalla con el papel actual."
+        }
+      ],
+      "related": [ "ink", "cls", "border", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "border",
+      "title": "BORDER",
+      "names": [ "BORDER" ],
+      "category": "Colores",
+      "summary": "Cambia el color del borde de la pantalla.",
+      "syntax": [ "BORDER color" ],
+      "description": [
+        "El borde es el marco que rodea la zona de dibujo de 256×192 puntos. Admite los colores 0 a 7.",
+        "También cambia el papel de las dos líneas de abajo, donde aparecen los mensajes y el INPUT."
+      ],
+      "examples": [
+        {
+          "title": "Todos los colores del borde",
+          "code": "10 FOR b=0 TO 7\n20 BORDER b: PAUSE 25\n30 NEXT b",
+          "explanation": "Cambia el borde cada medio segundo."
+        }
+      ],
+      "notes": [ "El borde no tiene brillo ni parpadeo: solo valores de 0 a 7." ],
+      "related": [ "paper", "ink", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "bright",
+      "title": "BRIGHT",
+      "names": [ "BRIGHT" ],
+      "category": "Colores",
+      "summary": "Activa el brillo: colores más intensos.",
+      "syntax": [ "BRIGHT 0", "BRIGHT 1", "PRINT BRIGHT 1; elementos" ],
+      "description": [ "`BRIGHT 1` hace más intensos la tinta y el papel de las casillas que se escriban; `BRIGHT 0` vuelve al color normal y `BRIGHT 8` deja el que hubiera." ],
+      "examples": [
+        {
+          "title": "Normal y brillante",
+          "code": "10 PRINT PAPER 2; INK 7; BRIGHT 0;\" Normal \"; BRIGHT 1;\" Brillante \"",
+          "explanation": "El mismo rojo se ve más vivo con brillo."
+        }
+      ],
+      "related": [ "ink", "paper", "flash", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "flash",
+      "title": "FLASH",
+      "names": [ "FLASH" ],
+      "category": "Colores",
+      "summary": "Hace parpadear las casillas, intercambiando tinta y papel.",
+      "syntax": [ "FLASH 0", "FLASH 1", "PRINT FLASH 1; elementos" ],
+      "description": [ "Con `FLASH 1`, las casillas que se escriban alternan su tinta y su papel unas tres veces por segundo. `FLASH 0` lo desactiva y `FLASH 8` deja lo que hubiera." ],
+      "examples": [
+        {
+          "title": "Un aviso que parpadea",
+          "code": "10 PRINT AT 10,10; FLASH 1; INK 2;\"PELIGRO\"; FLASH 0;\" normal\"",
+          "explanation": "Solo parpadea la palabra PELIGRO."
+        }
+      ],
+      "related": [ "bright", "inverse", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "inverse",
+      "title": "INVERSE",
+      "names": [ "INVERSE" ],
+      "category": "Colores",
+      "summary": "Escribe en vídeo inverso (tinta y papel intercambiados).",
+      "syntax": [ "INVERSE 0", "INVERSE 1", "PRINT INVERSE 1; elementos" ],
+      "description": [ "Con `INVERSE 1`, los caracteres se escriben con los puntos de tinta y papel cambiados, sin tocar los colores de la casilla." ],
+      "examples": [
+        {
+          "title": "Resaltar una opción de menú",
+          "code": "10 PRINT INVERSE 1;\" 1 Jugar \"\n20 PRINT \" 2 Opciones \"\n30 PRINT \" 3 Salir \"",
+          "explanation": "La opción seleccionada se ve destacada."
+        }
+      ],
+      "related": [ "over", "flash", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "over",
+      "title": "OVER",
+      "names": [ "OVER" ],
+      "category": "Colores",
+      "summary": "Mezcla lo que se escribe o dibuja con lo que ya había.",
+      "syntax": [ "OVER 0", "OVER 1", "PRINT OVER 1; elementos" ],
+      "description": [
+        "Normalmente lo nuevo tapa lo viejo. Con `OVER 1`, cada punto de tinta invierte el que hay debajo (un O exclusivo): si estaba vacío se pinta y si estaba pintado se borra.",
+        "Por eso, dibujar dos veces lo mismo con `OVER 1` lo borra sin estropear el fondo. También sirve para poner acentos sobre las letras."
+      ],
+      "examples": [
+        {
+          "title": "Poner un acento",
+          "code": "10 PRINT AT 0,0;\"Cancion\"\n20 PRINT AT 0,5; OVER 1;\"'\"",
+          "explanation": "El apóstrofo se superpone a la «o» sin borrarla y se lee «Canción»."
+        },
+        {
+          "title": "Dibujar y borrar",
+          "code": "10 OVER 1\n20 FOR n=1 TO 2\n30 CIRCLE 128,88,40\n40 PAUSE 50\n50 NEXT n\n60 OVER 0",
+          "explanation": "La segunda vez el círculo se borra a sí mismo."
+        }
+      ],
+      "related": [ "inverse", "plot", "draw" ],
+      "errors": [ "K" ]
+    }
+  ]
+}

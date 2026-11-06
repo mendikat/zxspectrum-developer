@@ -1,0 +1,37 @@
+{
+    // "coreclr" works with the Microsoft C# extension (VS Code, vsdbg) and with the
+    // open-source C# extension used by Antigravity and other VS Code forks (netcoredbg).
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "ZX Developer",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/src/ZxSpectrum.Ide/bin/Debug/net10.0-windows/ZxDeveloper.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "justMyCode": true
+        },
+        {
+            "name": "ZX Developer: abrir el archivo actual (.bas / .z80 / .sna)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/src/ZxSpectrum.Ide/bin/Debug/net10.0-windows/ZxDeveloper.dll",
+            "args": ["${file}"],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "justMyCode": true
+        },
+        {
+            "name": "Adjuntar a ZX Developer",
+            "type": "coreclr",
+            "request": "attach",
+            "processId": "${command:pickProcess}"
+        }
+    ]
+}

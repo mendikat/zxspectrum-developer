@@ -1,0 +1,118 @@
+{
+  "entries": [
+    {
+      "id": "plot",
+      "title": "PLOT",
+      "names": [ "PLOT" ],
+      "category": "Gráficos y sonido",
+      "summary": "Pinta un punto en la pantalla.",
+      "syntax": [ "PLOT x,y", "PLOT INK color; x,y" ],
+      "description": [
+        "Pinta el punto (x,y) con el color de tinta. `x` va de 0 a 255, de izquierda a derecha, e `y` de 0 a 175, de abajo arriba: el punto (0,0) está abajo a la izquierda.",
+        "Después de PLOT, la posición gráfica queda en ese punto: es donde empezará el siguiente `DRAW`."
+      ],
+      "parameters": [
+        { "name": "x", "text": "Columna de puntos, de 0 a 255." },
+        { "name": "y", "text": "Fila de puntos, de 0 (abajo) a 175 (arriba)." }
+      ],
+      "examples": [
+        {
+          "title": "Una diagonal",
+          "code": "10 FOR n=0 TO 175\n20 PLOT n,n\n30 NEXT n",
+          "explanation": "Cada punto está una posición más a la derecha y más arriba que el anterior."
+        },
+        {
+          "title": "Cielo estrellado",
+          "code": "10 PAPER 0: INK 7: CLS\n20 FOR n=1 TO 300\n30 PLOT RND*255,RND*175\n40 NEXT n",
+          "explanation": "Puntos al azar por toda la pantalla."
+        }
+      ],
+      "notes": [ "Las coordenadas de PLOT no son las de PRINT AT: aquí se cuentan puntos, no casillas, y desde abajo." ],
+      "related": [ "draw", "circle", "coordenadas", "leer-pantalla", "over" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "draw",
+      "title": "DRAW",
+      "names": [ "DRAW" ],
+      "category": "Gráficos y sonido",
+      "summary": "Dibuja una línea o un arco desde la última posición gráfica.",
+      "syntax": [ "DRAW dx,dy", "DRAW dx,dy,ángulo", "DRAW INK color; dx,dy" ],
+      "description": [
+        "Los números son desplazamientos, no coordenadas: `DRAW 50,0` traza 50 puntos hacia la derecha desde donde terminó el último PLOT o DRAW. Los valores negativos van a la izquierda o hacia abajo.",
+        "Con un tercer número dibuja un arco: es el ángulo que gira la línea, en radianes. `PI` es media vuelta y `2*PI` una vuelta entera."
+      ],
+      "examples": [
+        {
+          "title": "Un cuadrado",
+          "code": "10 PLOT 100,50\n20 DRAW 60,0: DRAW 0,60: DRAW -60,0: DRAW 0,-60",
+          "explanation": "Cada DRAW parte de donde acabó el anterior."
+        },
+        {
+          "title": "Un arco",
+          "code": "10 PLOT 50,80\n20 DRAW 150,0,PI",
+          "explanation": "En vez de una línea recta, dibuja media circunferencia."
+        },
+        {
+          "title": "Rayos desde el centro",
+          "code": "10 FOR a=0 TO 2*PI STEP PI/12\n20 PLOT 128,88\n30 DRAW 80*COS a,80*SIN a\n40 NEXT a",
+          "explanation": "Con SIN y COS se calcula la dirección de cada rayo."
+        }
+      ],
+      "related": [ "plot", "circle", "matematicas", "coordenadas" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "circle",
+      "title": "CIRCLE",
+      "names": [ "CIRCLE" ],
+      "category": "Gráficos y sonido",
+      "summary": "Dibuja una circunferencia.",
+      "syntax": [ "CIRCLE x,y,radio", "CIRCLE INK color; x,y,radio" ],
+      "description": [ "Dibuja una circunferencia con centro en (x,y) y el radio indicado, en puntos. Todo el círculo tiene que caber en la pantalla." ],
+      "examples": [
+        {
+          "title": "Círculos concéntricos",
+          "code": "10 FOR r=10 TO 80 STEP 10\n20 CIRCLE 128,88,r\n30 NEXT r"
+        },
+        {
+          "title": "Pompas de colores",
+          "code": "10 FOR n=1 TO 20\n20 CIRCLE INK RND*6+1; 40+RND*170,40+RND*90,5+RND*30\n30 NEXT n",
+          "explanation": "Los números se eligen para que cada círculo quepa en la pantalla."
+        }
+      ],
+      "related": [ "plot", "draw", "coordenadas" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "beep",
+      "title": "BEEP",
+      "names": [ "BEEP" ],
+      "category": "Gráficos y sonido",
+      "summary": "Toca una nota por el altavoz.",
+      "syntax": [ "BEEP duración,tono" ],
+      "description": [
+        "La duración va en segundos: 0.5 es medio segundo. El tono se cuenta en semitonos desde el do central: 0 do, 2 re, 4 mi, 5 fa, 7 sol, 9 la, 11 si y 12 el do siguiente. Los números negativos son notas más graves.",
+        "Mientras suena la nota, el programa espera."
+      ],
+      "parameters": [
+        { "name": "duración", "text": "En segundos, hasta 10." },
+        { "name": "tono", "text": "Semitonos respecto al do central, aproximadamente de -60 a 69." }
+      ],
+      "examples": [
+        {
+          "title": "Escala de do mayor",
+          "code": "10 FOR n=1 TO 8\n20 READ t: BEEP 0.3,t\n30 NEXT n\n40 DATA 0,2,4,5,7,9,11,12"
+        },
+        {
+          "title": "Sirena",
+          "code": "10 FOR v=1 TO 3\n20 FOR n=0 TO 20: BEEP 0.02,n: NEXT n\n30 FOR n=20 TO 0 STEP -1: BEEP 0.02,n: NEXT n\n40 NEXT v",
+          "explanation": "Notas muy cortas que suben y bajan."
+        }
+      ],
+      "notes": [ "En ZX Developer el sonido solo se oye con la CPU a velocidad normal (x1)." ],
+      "related": [ "pause", "read" ],
+      "errors": [ "B" ]
+    }
+  ]
+}

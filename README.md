@@ -1,1 +1,78 @@
-"# zxspectrum-developer" 
+# ZX Developer
+
+Entorno de desarrollo para **ZX Spectrum 48K** escrito en C# / .NET 10. El proyecto combina una librería de emulación y herramientas para Sinclair BASIC/Z80 con una interfaz gráfica (WPF) orientada a editar, compilar y ejecutar programas de Spectrum.
+
+## Características
+
+- **Emulación Spectrum 48K**: CPU Z80, bus/memoria, ULA básica, renderizado de pantalla, beeper, joystick e inyección de teclado.
+- **Sinclair BASIC**: lexer, tokenizador/detokenizador, compilador, comprobación sintáctica, renumeración y utilidades de números/UDG.
+- **Z80 / código máquina**: ensamblador, desensamblador y cargador de código máquina.
+- **Snapshots**: carga/gestión de formatos `.SNA` y `.Z80`.
+- **Ayuda integrada**: referencia de BASIC embebida como recursos JSON en la librería.
+- **IDE Windows (WPF)**: aplicación `ZxDeveloper` con editor AvalonEdit, reproducción de audio mediante NAudio y apertura de manuales PDF desde el menú de ayuda.
+- **Pruebas automatizadas**: proyecto de tests con xUnit para `ZxSpectrum.Core`.
+
+## Estructura del repositorio
+
+```text
+.
+├── Directory.Build.props          # Metadatos compartidos (versión, producto, copyright)
+├── ZxDeveloper.sln                # Solución .NET
+├── roms/                          # ROM(s) del Spectrum (la ROM 48K se embebe en Core)
+├── samples/                       # Programas de ejemplo (p. ej. RATON.BAS)
+├── manuals/ o src/ZxSpectrum.Ide/Manuales/  # Manuales PDF copiados junto al IDE
+├── src/
+│   ├── ZxSpectrum.Core/           # Librería principal (.NET 10)
+│   │   ├── Asm/                   # Ensamblador, desensamblador, carga de código máquina
+│   │   ├── Basic/                 # Compilador, tokenizer, lexer, sintaxis, renumeración
+│   │   ├── Cpu/                   # Implementación Z80 e interfaz de bus
+│   │   ├── Help/                  # Referencia BASIC en JSON (recursos embebidos)
+│   │   ├── Machine/               # Spectrum 48K, pantalla, teclado, beeper, joystick
+│   │   └── Snapshots/             # Soporte SNA/Z80
+│   └── ZxSpectrum.Ide/            # IDE WPF para Windows (.NET 10, WinExe)
+└── tests/
+    └── ZxSpectrum.Core.Tests/     # Tests xUnit
+```
+
+## Requisitos
+
+- [SDK de .NET 10](https://dotnet.microsoft.com/)
+- **Windows** para compilar/ejecutar `ZxSpectrum.Ide` (proyecto `net10.0-windows`, WPF).
+- `ZxSpectrum.Core` es una librería `net10.0` y puede compilarse en entornos compatibles con .NET 10, aunque la aplicación gráfica es específica de Windows.
+
+## Compilación
+
+Desde la raíz del repositorio:
+
+```bash
+dotnet restore
+dotnet build ZxDeveloper.sln
+```
+
+Para ejecutar el IDE en Windows:
+
+```bash
+dotnet run --project src/ZxSpectrum.Ide/ZxSpectrum.Ide.csproj
+```
+
+## Pruebas
+
+```bash
+dotnet test ZxDeveloper.sln
+```
+
+## Dependencias principales
+
+- **ZxSpectrum.Core**: sin paquetes NuGet externos; embebe `roms/48.rom` y los JSON de ayuda.
+- **ZxSpectrum.Ide**:
+  - [AvalonEdit](https://github.com/icsharpcode/AvalonEdit) — editor de texto.
+  - [NAudio.Core](https://github.com/naudio/NAudio) / [NAudio.WinMM](https://github.com/naudio/NAudio) — audio.
+- **ZxSpectrum.Core.Tests**: xUnit, Microsoft.NET.Test.Sdk, coverlet.collector.
+
+## Estado
+
+Proyecto en desarrollo activo (versión actual definida en `Directory.Build.props`: `1.0.0`).
+
+## Licencia
+
+No se incluye un archivo de licencia en el repositorio en este momento. Si se va a publicar o distribuir, conviene añadir una licencia explícita.

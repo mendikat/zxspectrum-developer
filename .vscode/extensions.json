@@ -1,0 +1,9 @@
+{
+    // VS Code: Microsoft C# extension (Marketplace).
+    // Antigravity, Cursor, VSCodium...: open-source C# extension with netcoredbg (Open VSX).
+    // Each editor only offers the one available in its marketplace.
+    "recommendations": [
+        "ms-dotnettools.csharp",
+        "muhammad-sammy.csharp"
+    ]
+}

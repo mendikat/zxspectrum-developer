@@ -1,0 +1,223 @@
+<Window x:Class="ZxSpectrum.Ide.Dialogs.UdgEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:ZxSpectrum.Ide.Dialogs"
+        Title="Editor de gráficos UDG — ZX Developer" Icon="{StaticResource AppIcon}"
+        Width="1180" Height="720" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="MinWidth" Value="40" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Z" Modifiers="Control" Command="ApplicationCommands.Undo" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Undo" Executed="Undo_Executed" />
+    </Window.CommandBindings>
+
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+
+        <!-- UDG list -->
+        <DockPanel Grid.Column="0" Margin="0,0,16,0">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="Gráficos A – U" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <Button HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="ReadFromSpectrum_Click"
+                        ToolTip="Carga los UDG que hay ahora en la memoria del Spectrum (por ejemplo, después de ejecutar el programa).">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" Margin="0,0,8,0" Foreground="{StaticResource IconCyan}" />
+                        <TextBlock Text="Leer del Spectrum" />
+                    </StackPanel>
+                </Button>
+                <Button HorizontalAlignment="Stretch" Click="Defaults_Click"
+                        ToolTip="Vuelve a los UDG de un Spectrum recién encendido (copias de las letras A-U).">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" Margin="0,0,8,0" Foreground="{StaticResource IconYellow}" />
+                        <TextBlock Text="Restaurar originales" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <ListBox x:Name="UdgList" SelectionChanged="UdgList_SelectionChanged"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="Padding" Value="4" />
+                        <Setter Property="Margin" Value="2" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Width="40">
+                            <Image Source="{Binding Image}" Width="32" Height="32" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center" Margin="0,3,0,0" FontSize="12" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Pixel editor -->
+        <DockPanel Grid.Column="1" Margin="0,0,16,0">
+            <TextBlock DockPanel.Dock="Top" x:Name="EditorTitle" Style="{StaticResource SectionTitle}" />
+
+            <WrapPanel DockPanel.Dock="Top">
+                <Button Style="{StaticResource ToolButton}" Click="Clear_Click" ToolTip="Borrar todo">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" Foreground="{StaticResource IconRed}" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Fill_Click" ToolTip="Rellenar todo">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE91F;" Foreground="{StaticResource IconGray}" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Invert_Click" ToolTip="Invertir (vídeo inverso)">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Foreground="{StaticResource IconMagenta}" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="MirrorH_Click" ToolTip="Espejo horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE8AB;" Foreground="{StaticResource IconCyan}" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="MirrorV_Click" ToolTip="Espejo vertical">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE8AB;" Foreground="{StaticResource IconCyan}">
+                        <TextBlock.LayoutTransform><RotateTransform Angle="90" /></TextBlock.LayoutTransform>
+                    </TextBlock>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Rotate_Click" ToolTip="Girar 90°">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7AD;" Foreground="{StaticResource IconYellow}" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="ShiftLeft_Click" ToolTip="Desplazar a la izquierda">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE76B;" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="ShiftRight_Click" ToolTip="Desplazar a la derecha">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE76C;" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="ShiftUp_Click" ToolTip="Desplazar arriba">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE70E;" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="ShiftDown_Click" ToolTip="Desplazar abajo">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Undo" ToolTip="Deshacer (Ctrl+Z)">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7A7;" Foreground="{StaticResource IconBlue}" />
+                </Button>
+            </WrapPanel>
+
+            <TextBlock DockPanel.Dock="Bottom" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="Clic izquierdo: pintar (o borrar si el punto ya estaba pintado) · Clic derecho: borrar · Arrastra para seguir pintando." />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <dialogs:PixelGrid x:Name="Pixels" Margin="0,4,16,0" VerticalAlignment="Top" HorizontalAlignment="Left" />
+
+                <StackPanel Grid.Column="1" Margin="0,4,0,0">
+                    <ItemsControl x:Name="RowBytes" FontFamily="Consolas" FontSize="14">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Margin="0,0,0,5" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Vista previa" Margin="0,16,0,6" Foreground="{StaticResource MutedText}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Border BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" Margin="0,0,10,0" VerticalAlignment="Top">
+                            <Image x:Name="Preview2" Width="16" Height="16" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        </Border>
+                        <Border BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" Margin="0,0,10,0" VerticalAlignment="Top">
+                            <Image x:Name="Preview4" Width="32" Height="32" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        </Border>
+                        <Border BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" VerticalAlignment="Top">
+                            <Image x:Name="PreviewTiled" Width="64" Height="64" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+
+        <!-- Code generation -->
+        <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="Generar código BASIC" />
+
+            <Grid DockPanel.Dock="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Desde" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <ComboBox x:Name="FirstCombo" Grid.Column="1" Margin="0,0,12,8" SelectionChanged="Options_Changed" />
+                <TextBlock Grid.Column="2" Text="hasta" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <ComboBox x:Name="LastCombo" Grid.Column="3" Margin="0,0,0,8" SelectionChanged="Options_Changed" />
+
+                <TextBlock Grid.Row="1" Text="Línea" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <TextBox x:Name="StartLineBox" Grid.Row="1" Grid.Column="1" Margin="0,0,12,8" Text="9000" TextChanged="Options_Changed" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="paso" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <TextBox x:Name="StepBox" Grid.Row="1" Grid.Column="3" Margin="0,0,0,8" Text="10" TextChanged="Options_Changed" />
+
+                <StackPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="0,0,0,8">
+                    <RadioButton x:Name="SubroutineRadio" Content="Subrutina (RESTORE/READ/POKE + DATA)" IsChecked="True" Checked="Options_Changed" />
+                    <RadioButton x:Name="DataOnlyRadio" Content="Solo líneas DATA" Checked="Options_Changed" />
+                    <CheckBox x:Name="BinaryCheck" Content="Números en BIN (si no, en decimal)" IsChecked="True" Margin="0,4,0,0"
+                              Checked="Options_Changed" Unchecked="Options_Changed" />
+                    <CheckBox x:Name="GoSubCheck" Content="Añadir la llamada GO SUB al principio del programa" IsChecked="True" Margin="0,4,0,0"
+                              Checked="Options_Changed" Unchecked="Options_Changed" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <TextBlock x:Name="ResultText" TextWrapping="Wrap" Foreground="{StaticResource MutedText}" Margin="0,0,0,10" />
+                <WrapPanel>
+                    <Button Margin="0,0,8,8" Click="Insert_Click" Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,8,0" />
+                            <TextBlock Text="Insertar en el programa" />
+                        </StackPanel>
+                    </Button>
+                    <Button Margin="0,0,8,8" Click="Copy_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" Margin="0,0,8,0" Foreground="{StaticResource IconBlue}" />
+                            <TextBlock Text="Copiar" />
+                        </StackPanel>
+                    </Button>
+                    <Button Margin="0,0,8,8" Click="Apply_Click"
+                            ToolTip="Escribe los UDG en la memoria del Spectrum ahora mismo (como hacer los POKE).">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,8,0" Foreground="{StaticResource IconMagenta}" />
+                            <TextBlock Text="Aplicar al Spectrum" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+
+            <TextBox x:Name="CodePreview" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
+                     TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                     AcceptsReturn="True" />
+        </DockPanel>
+    </Grid>
+</Window>

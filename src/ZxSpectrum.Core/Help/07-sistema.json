@@ -1,0 +1,163 @@
+{
+  "entries": [
+    {
+      "id": "poke",
+      "title": "POKE",
+      "names": [ "POKE" ],
+      "category": "Memoria y código máquina",
+      "summary": "Escribe un byte en una dirección de memoria.",
+      "syntax": [ "POKE dirección,valor" ],
+      "description": [
+        "Guarda un valor de 0 a 255 en una dirección de memoria (0 a 65535). Por debajo de 16384 está la ROM, que no se puede cambiar.",
+        "Se usa para cambiar variables del sistema, definir gráficos UDG, cambiar los colores de la pantalla directamente o meter código máquina.",
+        "Algunas direcciones útiles: 16384-22527 pantalla (dibujo), 22528-23295 atributos (colores), 23560 última tecla, 23609 duración del clic del teclado, 23672 contador de frames, 23675 dirección de los UDG."
+      ],
+      "examples": [
+        {
+          "title": "Colores al azar en toda la pantalla",
+          "code": "10 FOR a=22528 TO 23295\n20 POKE a,8*INT (RND*8)\n30 NEXT a",
+          "explanation": "Cada byte de atributos es el color de una casilla; 8×color cambia el papel."
+        },
+        {
+          "title": "Clic del teclado más largo",
+          "code": "10 POKE 23609,100\n20 PRINT \"Ahora el clic de las teclas suena mas\"",
+          "explanation": "Pulsa unas teclas en la pantalla del Spectrum para oírlo."
+        }
+      ],
+      "related": [ "peek", "usr", "graficos", "clear" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "peek",
+      "title": "PEEK",
+      "names": [ "PEEK" ],
+      "category": "Memoria y código máquina",
+      "summary": "Lee el byte que hay en una dirección de memoria.",
+      "syntax": [ "PEEK dirección" ],
+      "description": [ "Devuelve el valor (0 a 255) guardado en esa dirección. Los números de dos bytes se leen así: `PEEK n+256*PEEK (n+1)`." ],
+      "examples": [
+        {
+          "title": "Leer variables del sistema",
+          "code": "10 PRINT \"Frames desde el arranque: \";PEEK 23672+256*PEEK 23673\n20 PRINT \"Primer byte de la ROM: \";PEEK 0\n30 PRINT \"RAMTOP: \";PEEK 23730+256*PEEK 23731"
+        }
+      ],
+      "related": [ "poke", "usr" ]
+    },
+    {
+      "id": "usr",
+      "title": "USR",
+      "names": [ "USR" ],
+      "category": "Memoria y código máquina",
+      "summary": "Ejecuta código máquina, o da la dirección de un gráfico UDG.",
+      "syntax": [ "USR dirección", "USR \"letra\"" ],
+      "description": [
+        "`USR n` ejecuta la rutina de código máquina que empieza en n. Cuando termina (con RET), devuelve el valor del registro BC. Se suele escribir `RANDOMIZE USR n` o `PRINT USR n`.",
+        "`USR \"a\"` devuelve la dirección de los 8 bytes del gráfico definido por el usuario A (hasta la U). Con POKE en esas direcciones se dibujan los UDG.",
+        "Para escribir código máquina cómodamente usa el menú Z80 → Ensamblador (F8)."
+      ],
+      "examples": [
+        {
+          "title": "Definir un gráfico UDG",
+          "code": "10 FOR i=0 TO 7\n20 READ b: POKE USR \"a\"+i,b\n30 NEXT i\n40 PRINT \"\\a\\a\\a\"\n50 DATA 60,66,165,129,165,153,66,60",
+          "explanation": "Cada número es una fila de 8 puntos. El resultado es una cara sonriente."
+        },
+        {
+          "title": "Una rutina de código máquina",
+          "code": "10 POKE 32000,1: POKE 32001,57: POKE 32002,48: POKE 32003,201\n20 PRINT USR 32000",
+          "explanation": "Los bytes son LD BC,12345 y RET: USR devuelve 12345."
+        }
+      ],
+      "notes": [ "Un código máquina con errores puede colgar el Spectrum: en ZX Developer basta con Reiniciar (Ctrl+Mayús+F5)." ],
+      "related": [ "poke", "clear", "graficos", "randomize" ]
+    },
+    {
+      "id": "in-out",
+      "title": "IN y OUT: los puertos",
+      "names": [ "IN", "OUT" ],
+      "category": "Memoria y código máquina",
+      "summary": "Leen y escriben en los puertos de entrada y salida.",
+      "syntax": [ "IN puerto", "OUT puerto,valor" ],
+      "description": [
+        "`IN` lee un byte de un puerto y `OUT` lo escribe. Los puertos conectan la CPU con el teclado, el altavoz, el borde y los periféricos.",
+        "Los puertos pares (como 254) leen el teclado y, al escribir, cambian el borde (bits 0-2) y el altavoz (bit 4).",
+        "`IN 31` lee el joystick Kempston: 1 derecha, 2 izquierda, 4 abajo, 8 arriba y 16 disparo (se suman)."
+      ],
+      "examples": [
+        {
+          "title": "Joystick Kempston",
+          "code": "10 PRINT AT 0,0;\"Joystick: \";IN 31;\"   \"\n20 GO TO 10",
+          "explanation": "Haz clic en la pantalla y usa las flechas y Ctrl izquierdo (Ayuda → Joystick)."
+        },
+        {
+          "title": "Borde de colores con OUT",
+          "code": "10 FOR n=1 TO 300\n20 OUT 254,n-8*INT (n/8)\n30 NEXT n"
+        }
+      ],
+      "related": [ "inkey", "border" ]
+    },
+    {
+      "id": "cinta",
+      "title": "LOAD, SAVE, VERIFY y MERGE: la cinta",
+      "names": [ "LOAD", "SAVE", "VERIFY", "MERGE" ],
+      "category": "Cinta y periféricos",
+      "summary": "Guardan y cargan programas, datos y pantallas en cinta.",
+      "syntax": [
+        "SAVE \"nombre\"", "SAVE \"nombre\" LINE línea", "SAVE \"nombre\" CODE inicio,longitud", "SAVE \"nombre\" SCREEN$",
+        "SAVE \"nombre\" DATA a()", "LOAD \"nombre\"", "LOAD \"\" CODE", "VERIFY \"nombre\"", "MERGE \"nombre\""
+      ],
+      "description": [
+        "`SAVE` graba en cinta el programa (con `LINE n` se ejecuta solo al cargarlo), un bloque de memoria (`CODE`), la pantalla (`SCREEN$`) o una matriz (`DATA`).",
+        "`LOAD` carga lo que se grabó; con un nombre vacío `\"\"` carga lo primero que encuentre. `VERIFY` comprueba que la grabación sea correcta y `MERGE` mezcla un programa de la cinta con el que hay en memoria.",
+        "En ZX Developer no hay cinta: los programas se guardan como archivos .bas con Archivo → Guardar. Si importas un snapshot .z80, los `LOAD \"\" CODE` toman el código de ese snapshot (Ejecutar → Ejecutar con la memoria del snapshot)."
+      ],
+      "examples": [
+        {
+          "title": "Un cargador típico",
+          "code": "10 CLEAR 29999\n20 LOAD \"\" CODE\n30 RANDOMIZE USR 30000",
+          "explanation": "Reserva memoria, carga el código máquina y lo ejecuta."
+        }
+      ],
+      "related": [ "clear", "usr", "line" ],
+      "errors": [ "R", "F" ]
+    },
+    {
+      "id": "microdrive",
+      "title": "Canales y Microdrive",
+      "names": [ "OPEN #", "CLOSE #", "CAT", "FORMAT", "MOVE", "ERASE" ],
+      "category": "Cinta y periféricos",
+      "summary": "Canales de salida y órdenes del Interface 1 y los Microdrives.",
+      "syntax": [ "OPEN #canal,\"tipo\"", "CLOSE #canal", "PRINT #canal; elementos", "CAT", "FORMAT", "MOVE", "ERASE" ],
+      "description": [
+        "`OPEN #` y `CLOSE #` asocian un número de canal (4 a 15) a un dispositivo. Sin periféricos solo existen \"k\" (parte de abajo de la pantalla), \"s\" (pantalla) y \"p\" (impresora).",
+        "`CAT`, `FORMAT`, `MOVE` y `ERASE` necesitan el Interface 1 con Microdrives: en un 48K sin ellos dan error."
+      ],
+      "examples": [
+        {
+          "title": "Escribir por un canal",
+          "code": "10 OPEN #4,\"s\"\n20 PRINT #4;\"Escrito por el canal 4\"\n30 CLOSE #4\n40 PRINT #1;\"Y esto en la parte de abajo\": PAUSE 0"
+        }
+      ],
+      "related": [ "print", "impresora" ],
+      "errors": [ "O", "J" ]
+    },
+    {
+      "id": "impresora",
+      "title": "LPRINT, LLIST y COPY: la impresora",
+      "names": [ "LPRINT", "LLIST", "COPY" ],
+      "category": "Cinta y periféricos",
+      "summary": "Mandan texto, el listado o la pantalla a la impresora ZX Printer.",
+      "syntax": [ "LPRINT elementos", "LLIST", "LLIST línea", "COPY" ],
+      "description": [
+        "`LPRINT` funciona como PRINT pero escribe en la impresora; `LLIST` imprime el listado del programa y `COPY` hace una copia de la pantalla.",
+        "ZX Developer no emula la impresora: estas órdenes funcionan, pero el resultado no se ve en ningún sitio."
+      ],
+      "examples": [
+        {
+          "title": "Imprimir un resultado",
+          "code": "10 LPRINT \"Resultado: \";2+2\n20 PRINT \"Enviado a la impresora\""
+        }
+      ],
+      "related": [ "print", "list" ]
+    }
+  ]
+}
