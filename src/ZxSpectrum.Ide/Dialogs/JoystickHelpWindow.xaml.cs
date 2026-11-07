@@ -40,6 +40,7 @@ public partial class JoystickHelpWindow : Window
             JoystickType.None => "Ahora mismo no hay joystick conectado (Ejecutar → Joystick → Ninguno): las flechas son los cursores del Spectrum.",
             JoystickType.Kempston => "Joystick conectado ahora: Kempston.",
             JoystickType.Sinclair1 => "Joystick conectado ahora: Sinclair 1 (teclas 6 7 8 9 0).",
+            JoystickType.Cursor => "Joystick conectado ahora: Cursor (teclas 5 6 7 8 0).",
             _ => "Joystick conectado ahora: Sinclair 2 (teclas 1 2 3 4 5).",
         };
         DrawInterface();

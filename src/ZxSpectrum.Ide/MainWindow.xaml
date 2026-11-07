@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
         xmlns:local="clr-namespace:ZxSpectrum.Ide"
+        xmlns:assistant="clr-namespace:ZxSpectrum.Ide.Assistant"
         Title="ZX Developer" Height="860" Width="1440" MinWidth="900" MinHeight="600"
         Icon="{StaticResource AppIcon}"
         WindowStartupLocation="CenterScreen">
@@ -26,6 +27,7 @@
         <CommandBinding Command="local:IdeCommands.GoToEnd" Executed="GoToEnd_Executed" />
         <CommandBinding Command="local:IdeCommands.Renumber" Executed="Renumber_Executed" />
         <CommandBinding Command="local:IdeCommands.Assembler" Executed="Assembler_Executed" />
+        <CommandBinding Command="local:IdeCommands.Assistant" Executed="Assistant_Executed" />
         <CommandBinding Command="ApplicationCommands.Help" Executed="Help_Executed" />
         <CommandBinding Command="local:IdeCommands.UdgEditor" Executed="UdgEditor_Executed" />
         <CommandBinding Command="local:IdeCommands.FocusTv" Executed="FocusTv_Executed" />
@@ -60,9 +62,17 @@
                 <MenuItem Header="Guardar _como..." Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Mayús+S">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE792;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem x:Name="RecentMenu" Header="Archivos _recientes" SubmenuOpened="RecentMenu_SubmenuOpened">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
+                    <MenuItem Header="(ninguno)" IsEnabled="False" />
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="_Importar snapshot (.z80, .sna)..." Command="local:IdeCommands.ImportSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Configuración..." Click="Settings_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="_Salir" Click="Exit_Click" InputGestureText="Alt+F4">
@@ -110,6 +120,10 @@
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74B;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
+                <MenuItem Header="_Asistente LLM" Command="local:IdeCommands.Assistant" InputGestureText="Ctrl+Mayús+A">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8F2;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
                 <MenuItem Header="Re_numerar líneas (RENUM)..." Command="local:IdeCommands.Renumber" InputGestureText="Ctrl+R">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8EF;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
@@ -154,8 +168,9 @@
                 <Separator />
                 <MenuItem x:Name="JoystickMenu" Header="_Joystick (flechas + Ctrl izq.)">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7FC;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
-                    <MenuItem Header="_Ninguno (flechas = cursores del Spectrum)" Tag="None" Click="Joystick_Click" />
-                    <MenuItem Header="_Kempston (IN 31)" Tag="Kempston" IsChecked="True" Click="Joystick_Click" />
+                    <MenuItem Header="_Ninguno (flechas = CAPS SHIFT + 5 6 7 8, para editar)" Tag="None" Click="Joystick_Click" />
+                    <MenuItem Header="_Cursor (teclas 5 6 7 8 y 0)" Tag="Cursor" IsChecked="True" Click="Joystick_Click" />
+                    <MenuItem Header="_Kempston (IN 31)" Tag="Kempston" Click="Joystick_Click" />
                     <MenuItem Header="Sinclair _1 (teclas 6 7 8 9 0)" Tag="Sinclair1" Click="Joystick_Click" />
                     <MenuItem Header="Sinclair _2 (teclas 1 2 3 4 5)" Tag="Sinclair2" Click="Joystick_Click" />
                 </MenuItem>
@@ -279,6 +294,12 @@
                         <TextBlock Text="Z80" />
                     </StackPanel>
                 </Button>
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Assistant" ToolTip="Asistente LLM (Ctrl+Mayús+A)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8F2;" Foreground="{StaticResource IconMagenta}" />
+                        <TextBlock Text="Asistente" />
+                    </StackPanel>
+                </Button>
                 <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.FullScreen" ToolTip="Pantalla completa (F11 o Alt+Intro)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE740;" Foreground="{StaticResource IconGreen}" />
@@ -312,6 +333,8 @@
                 <ColumnDefinition x:Name="EditorColumn" Width="*" MinWidth="320" />
                 <ColumnDefinition x:Name="SplitterColumn" Width="5" />
                 <ColumnDefinition x:Name="TvColumn" Width="680" MinWidth="340" />
+                <ColumnDefinition x:Name="ChatSplitterColumn" Width="0" />
+                <ColumnDefinition x:Name="ChatColumn" Width="0" />
             </Grid.ColumnDefinitions>
 
             <!-- Editor + problem list -->
@@ -402,6 +425,11 @@
                     </Border>
                 </Grid>
             </Border>
+
+            <!-- LLM assistant (hidden until Ctrl+Shift+A) -->
+            <GridSplitter x:Name="ChatSplitter" Grid.Column="3" HorizontalAlignment="Stretch" Background="{StaticResource PanelBorder}"
+                          Visibility="Collapsed" />
+            <assistant:ChatPanel x:Name="Chat" Grid.Column="4" Visibility="Collapsed" />
         </Grid>
     </DockPanel>
 </Window>

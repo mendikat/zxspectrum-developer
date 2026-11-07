@@ -169,11 +169,11 @@ public sealed class Spectrum48 : IZ80Bus
         return (byte)(result | 0xA0);
     }
 
-    /// <summary>Keys of a half-row held by a Sinclair joystick (bit = 1: pressed).</summary>
+    /// <summary>Keys of a half-row held by a Sinclair or Cursor joystick (bit = 1: pressed).</summary>
     private int SinclairJoystickRow(int row)
     {
         var state = JoystickState;
-        if (state == JoystickInput.None || Joystick is not (JoystickType.Sinclair1 or JoystickType.Sinclair2)) return 0;
+        if (state == JoystickInput.None || !Joysticks.PressesKeys(Joystick)) return 0;
         int mask = 0;
         foreach (var (input, key) in Joysticks.SinclairKeys(Joystick))
             if ((state & input) != 0 && key.Row() == row) mask |= key.Mask();

@@ -153,6 +153,9 @@ public sealed class EmulatorHost : IDisposable
         lock (_sync) return _machine.ReadUdgs();
     }
 
+    /// <summary>State of a freshly booted Spectrum waiting in the editor (its memory must not be modified).</summary>
+    public MachineSnapshot BootState => _bootState;
+
     /// <summary>UDG shapes of a freshly booted Spectrum (copies of the letters A-U).</summary>
     public byte[] DefaultUdgs() => Spectrum48.ReadUdgs(_bootState.Memory);
 

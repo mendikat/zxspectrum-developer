@@ -13,6 +13,9 @@ public enum JoystickType
 
     /// <summary>Sinclair Interface 2, port 2: keys 1 (left), 2 (right), 3 (down), 4 (up), 5 (fire).</summary>
     Sinclair2,
+
+    /// <summary>Cursor joystick (Protek, AGF...): the cursor keys 5 (left), 6 (down), 7 (up), 8 (right) and 0 (fire).</summary>
+    Cursor,
 }
 
 /// <summary>Joystick directions and fire. Values match the Kempston port bits.</summary>
@@ -29,7 +32,11 @@ public enum JoystickInput : byte
 
 public static class Joysticks
 {
-    /// <summary>Keys pressed by a Sinclair joystick for each input, in the order right, left, down, up, fire.</summary>
+    /// <summary>True for the joysticks that press keys of the keyboard instead of having their own port.</summary>
+    public static bool PressesKeys(JoystickType type) =>
+        type is JoystickType.Sinclair1 or JoystickType.Sinclair2 or JoystickType.Cursor;
+
+    /// <summary>Keys pressed by a Sinclair or Cursor joystick for each input, in the order right, left, down, up, fire.</summary>
     public static IReadOnlyList<(JoystickInput Input, SpectrumKey Key)> SinclairKeys(JoystickType type) => type switch
     {
         JoystickType.Sinclair1 =>
@@ -43,6 +50,12 @@ public static class Joysticks
             (JoystickInput.Right, SpectrumKey.D2), (JoystickInput.Left, SpectrumKey.D1),
             (JoystickInput.Down, SpectrumKey.D3), (JoystickInput.Up, SpectrumKey.D4),
             (JoystickInput.Fire, SpectrumKey.D5),
+        ],
+        JoystickType.Cursor =>
+        [
+            (JoystickInput.Right, SpectrumKey.D8), (JoystickInput.Left, SpectrumKey.D5),
+            (JoystickInput.Down, SpectrumKey.D6), (JoystickInput.Up, SpectrumKey.D7),
+            (JoystickInput.Fire, SpectrumKey.D0),
         ],
         _ => [],
     };

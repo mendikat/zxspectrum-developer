@@ -48,6 +48,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.Resources>
                     <Style TargetType="TextBlock">
@@ -82,6 +83,13 @@
                 <TextBlock Grid.Row="3" Grid.Column="3" Text="3" />
                 <TextBlock Grid.Row="3" Grid.Column="4" Text="4" />
                 <TextBlock Grid.Row="3" Grid.Column="5" Text="5" />
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Cursor (teclas)" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="5" />
+                <TextBlock Grid.Row="4" Grid.Column="2" Text="8" />
+                <TextBlock Grid.Row="4" Grid.Column="3" Text="6" />
+                <TextBlock Grid.Row="4" Grid.Column="4" Text="7" />
+                <TextBlock Grid.Row="4" Grid.Column="5" Text="0" />
             </Grid>
 
             <StackPanel Grid.Column="2">
@@ -91,12 +99,13 @@
                     por ejemplo, izquierda + disparo = 2 + 16 = 18.
                 </TextBlock>
                 <TextBlock Style="{StaticResource Para}">
-                    <Bold>Sinclair 1 y 2</Bold> (Interface 2): el joystick «pulsa» teclas numéricas, así que el programa lo lee como
+                    <Bold>Sinclair 1 y 2</Bold> (Interface 2) y <Bold>Cursor</Bold> (5 6 7 8, las flechas dibujadas en esas teclas):
+                    el joystick «pulsa» teclas numéricas, así que el programa lo lee como
                     el teclado, con <Run FontFamily="Consolas" Text="INKEY$" /> o <Run FontFamily="Consolas" Text="IN" />.
                 </TextBlock>
                 <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}">
                     Elige el tipo en Ejecutar → Joystick (el que indique el juego). Con joystick activo, SYMBOL SHIFT es Ctrl dcha.
-                    o Mayús dcha.; con «Ninguno», las flechas vuelven a ser los cursores del Spectrum.
+                    o Mayús dcha.; con «Ninguno», las flechas son CAPS SHIFT + 5 6 7 8, para mover el cursor del editor del Spectrum.
                 </TextBlock>
             </StackPanel>
         </Grid>

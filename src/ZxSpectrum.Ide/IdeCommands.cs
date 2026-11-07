@@ -49,6 +49,9 @@ public static class IdeCommands
     public static readonly RoutedUICommand Assembler = new("Ensamblador Z80", nameof(Assembler), typeof(IdeCommands),
         [new KeyGesture(Key.F8)]);
 
+    public static readonly RoutedUICommand Assistant = new("Asistente LLM", nameof(Assistant), typeof(IdeCommands),
+        [new KeyGesture(Key.A, ModifierKeys.Control | ModifierKeys.Shift)]);
+
     public static readonly RoutedUICommand FocusTv = new("Pantalla", nameof(FocusTv), typeof(IdeCommands),
         [new KeyGesture(Key.F6)]);
 

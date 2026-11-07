@@ -51,6 +51,11 @@ public class JoystickTests
     [InlineData(JoystickType.Sinclair2, JoystickInput.Down, "3")]
     [InlineData(JoystickType.Sinclair2, JoystickInput.Up, "4")]
     [InlineData(JoystickType.Sinclair2, JoystickInput.Fire, "5")]
+    [InlineData(JoystickType.Cursor, JoystickInput.Left, "5")]
+    [InlineData(JoystickType.Cursor, JoystickInput.Down, "6")]
+    [InlineData(JoystickType.Cursor, JoystickInput.Up, "7")]
+    [InlineData(JoystickType.Cursor, JoystickInput.Right, "8")]
+    [InlineData(JoystickType.Cursor, JoystickInput.Fire, "0")]
     public void Sinclair_PressesNumberKeys(JoystickType type, JoystickInput held, string key) =>
         Assert.Equal(key, RunWithJoystick("10 IF INKEY$=\"\" THEN GO TO 10\n20 PRINT INKEY$", type, held));
 }

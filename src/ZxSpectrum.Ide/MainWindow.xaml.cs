@@ -14,6 +14,7 @@ using ZxSpectrum.Core.Basic;
 using ZxSpectrum.Core.Help;
 using ZxSpectrum.Core.Machine;
 using ZxSpectrum.Core.Snapshots;
+using ZxSpectrum.Ide.Assistant;
 using ZxSpectrum.Ide.Dialogs;
 using ZxSpectrum.Ide.Editor;
 using ZxSpectrum.Ide.Emulation;
@@ -27,7 +28,7 @@ public sealed record ProblemItem(string Icon, Brush IconBrush, string BasicLine,
     public Visibility HelpVisibility => HelpId == null ? Visibility.Hidden : Visibility.Visible;
 }
 
-public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
+public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssistantHost
 {
     private const string AppName = "ZX Developer";
 
@@ -73,8 +74,12 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
     private readonly BasicColorizer _colorizer = new();
     private FindReplaceWindow? _findWindow;
     private readonly GraphicCharGenerator _graphicGenerator;
-    private bool _glyphsFromSnapshot; // show the imported snapshot's UDGs until something runs
+    private enum GlyphSource { Memory, Snapshot, Source }
+    // Where the UDGs drawn in the editor come from: the Spectrum's memory, the imported snapshot,
+    // or (until the program runs) the DATA/POKE USR lines of the source itself.
+    private GlyphSource _glyphSource = GlyphSource.Source;
     private UdgEditorWindow? _udgWindow;
+    private readonly RecentFiles _recent = RecentFiles.Load();
 
     public MainWindow()
     {
@@ -94,6 +99,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
             UpdateCaretText();
             ShowCaretLineAsText();
         };
+        Editor.TextArea.SelectionChanged += (_, _) => { if (_assistantVisible) Chat.RefreshContext(); };
+        Chat.Attach(this);
         _graphicGenerator = new GraphicCharGenerator(_glyphs);
         Editor.TextArea.TextView.ElementGenerators.Add(_graphicGenerator);
         _glyphs.Changed += () => Editor.TextArea.TextView.Redraw();
@@ -114,7 +121,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         _emulator = new EmulatorHost();
         _emulator.FrameReady += OnFrameReady;
         _emulator.AudioFrame = _audio.Push;
-        _emulator.Joystick = JoystickType.Kempston; // matches the item checked in the menu
+        _emulator.Joystick = JoystickType.Cursor; // matches the item checked in the menu
         _glyphs.SetUdgs(_emulator.DefaultUdgs());
         if (!_audio.IsAvailable)
         {
@@ -127,6 +134,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         string[] args = Environment.GetCommandLineArgs();
         if (args.Length > 1 && File.Exists(args[1]))
             Loaded += (_, _) => OpenPath(Path.GetFullPath(args[1]));
+        else if (RecentFiles.LoadSessionFile() is { } lastFile)
+            Loaded += (_, _) => OpenPath(lastFile);
         Loaded += (_, _) => Editor.Focus();
         Closing += Window_Closing;
         Closed += (_, _) =>
@@ -286,7 +295,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
 
         _runningProgram = compilation;
         _isRunning = true;
-        _glyphsFromSnapshot = false;
+        _glyphSource = GlyphSource.Memory;
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
         StatusText.Text = "Ejecutando…";
@@ -303,7 +312,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
         StatusText.Text = "Spectrum reiniciado.";
-        _glyphsFromSnapshot = false;
+        _glyphSource = GlyphSource.Source;
+        RefreshSourceGlyphs();
     }
 
     private void FocusTv_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -432,6 +442,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         JoystickType.Kempston => "Kempston",
         JoystickType.Sinclair1 => "Sinclair 1",
         JoystickType.Sinclair2 => "Sinclair 2",
+        JoystickType.Cursor => "Cursor (5 6 7 8 0)",
         _ => "ninguno",
     };
 
@@ -449,7 +460,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
             item.IsChecked = item.Tag is string tag && tag == type.ToString();
         StatusText.Text = type switch
         {
-            JoystickType.None => "Sin joystick: las flechas son los cursores del Spectrum y Ctrl izq. es SYMBOL SHIFT.",
+            JoystickType.None => "Sin joystick: las flechas mueven el cursor del editor del Spectrum (CAPS SHIFT + 5 6 7 8) y Ctrl izq. es SYMBOL SHIFT.",
+            JoystickType.Cursor => "Joystick Cursor: flechas pulsan 5 6 7 8 y Ctrl izq. pulsa 0.",
             JoystickType.Kempston => "Joystick Kempston: flechas para moverse y Ctrl izq. para disparar.",
             JoystickType.Sinclair1 => "Joystick Sinclair 1: flechas y Ctrl izq. pulsan 6 7 8 9 y 0.",
             _ => "Joystick Sinclair 2: flechas y Ctrl izq. pulsan 1 2 3 4 y 5.",
@@ -525,7 +537,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
     void IUdgHost.ApplyUdgs(byte[] data, int firstIndex)
     {
         _emulator.WriteUdgs(data, firstIndex);
-        _glyphsFromSnapshot = false;
+        _glyphSource = GlyphSource.Memory;
         _glyphs.SetUdgs(_emulator.ReadUdgs());
     }
 
@@ -714,6 +726,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
             TvColumn.MinWidth = 340;
             TvColumn.Width = _savedTvWidth;
         }
+        LayoutAssistant(_assistantVisible && !on);
 
         MainMenu.Visibility = chrome;
         MainToolBar.Visibility = chrome;
@@ -751,7 +764,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
     private void PollEmulator()
     {
         // Keep the UDGs drawn in the editor in step with the Spectrum's memory (twice a second).
-        if (!_glyphsFromSnapshot && ++_pollCount % 5 == 0) _glyphs.SetUdgs(_emulator.ReadUdgs());
+        if (_glyphSource == GlyphSource.Memory && ++_pollCount % 5 == 0) _glyphs.SetUdgs(_emulator.ReadUdgs());
 
         if (!_isRunning) return;
         var status = _emulator.GetStatus();
@@ -844,8 +857,32 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
 
         RefreshProblemList();
+        RefreshSourceGlyphs();
         return compilation;
     }
+
+    /// <summary>Until the program runs, draws the UDGs that its DATA / POKE USR lines will define.</summary>
+    private void RefreshSourceGlyphs()
+    {
+        if (_glyphSource != GlyphSource.Source || _analysis == null) return;
+        var defaults = _emulator.DefaultUdgs();
+        _glyphs.SetUdgs(UdgPreview.FromSource(_analysis, defaults) ?? defaults); // instant guess
+
+        // Then run the program on a hidden Spectrum to get exactly what it defines.
+        _udgPreviewCancel?.Cancel();
+        if (_analysis.HasErrors || _analysis.Lines.Count == 0) return;
+        var cancel = new CancellationTokenSource();
+        _udgPreviewCancel = cancel;
+        byte[] program = _analysis.ToProgramBytes();
+        var boot = _emulator.BootState;
+        Task.Run(() => UdgPreview.ByRunning(program, boot, cancel.Token), cancel.Token).ContinueWith(t =>
+        {
+            if (cancel.IsCancellationRequested || _glyphSource != GlyphSource.Source) return;
+            if (t.Status == TaskStatus.RanToCompletion && t.Result is { } udgs) _glyphs.SetUdgs(udgs);
+        }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    private CancellationTokenSource? _udgPreviewCancel;
 
     private void RefreshProblemList()
     {
@@ -935,6 +972,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         _runtimeProblem = null;
         SetLineHighlight(null, null);
         ForgetSnapshot();
+        _glyphSource = GlyphSource.Source;
         UpdateTitle();
         Analyze();
     }
@@ -957,6 +995,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         {
             SetDocument(File.ReadAllText(path), path);
             StatusText.Text = $"Abierto {Path.GetFileName(path)}.";
+            _recent.Add(path);
+            RecentFiles.SaveSessionFile(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -987,13 +1027,26 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
             return;
         }
 
+        _recent.Add(path);
         var listing = BasicDetokenizer.Detokenize(snapshot.Memory);
         string name = Path.GetFileNameWithoutExtension(path);
         SetDocument(listing.Source.Length > 0 ? listing.Source : "10 ", null, name + ".bas");
+        RecentFiles.SaveSessionFile(null);
 
         _snapshot = snapshot;
-        _glyphs.SetUdgs(Spectrum48.ReadUdgs(snapshot.Memory));
-        _glyphsFromSnapshot = true;
+        // If the snapshot was saved before its program defined the UDGs (they are still the letters A-U),
+        // work them out from the program like with a .bas file; otherwise show the snapshot's own.
+        var snapshotUdgs = Spectrum48.ReadUdgs(snapshot.Memory);
+        if (snapshotUdgs.AsSpan().SequenceEqual(_emulator.DefaultUdgs()))
+        {
+            _glyphSource = GlyphSource.Source;
+            RefreshSourceGlyphs();
+        }
+        else
+        {
+            _glyphs.SetUdgs(snapshotUdgs);
+            _glyphSource = GlyphSource.Snapshot;
+        }
         int ramTop = snapshot.Memory[SystemVariables.RamTop] | snapshot.Memory[SystemVariables.RamTop + 1] << 8;
         bool reservesMemory = ramTop < DefaultRamTop;
         if (!snapshot.Is128K)
@@ -1044,7 +1097,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
         StatusText.Text = "Snapshot reanudado tal y como se guardó.";
-        _glyphsFromSnapshot = false;
+        _glyphSource = GlyphSource.Memory;
         TvFrame.Focus();
         Keyboard.Focus(TvFrame);
     }
@@ -1068,6 +1121,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
     {
         if (!ConfirmDiscardChanges()) return;
         SetDocument("10 ", null);
+        RecentFiles.SaveSessionFile(null);
         Editor.CaretOffset = Editor.Document.TextLength;
         Editor.Focus();
     }
@@ -1112,15 +1166,150 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         _isDirty = false;
         UpdateTitle();
         StatusText.Text = $"Guardado {Path.GetFileName(path)}.";
+        _recent.Add(path);
+        RecentFiles.SaveSessionFile(path);
         return true;
     }
 
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
         if (!ConfirmDiscardChanges()) e.Cancel = true;
+        else RecentFiles.SaveSessionFile(_filePath);
     }
 
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+
+    // ----- Settings and LLM assistant --------------------------------------------------
+
+    private bool _assistantVisible;
+    private const double AssistantWidth = 420;
+
+    private void Settings_Click(object sender, RoutedEventArgs e) => ((IAssistantHost)this).OpenSettings();
+
+    private void Assistant_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_isFullScreen) SetFullScreen(false);
+        // Ctrl+Shift+A: opens the panel, or goes to its input box; from the input box it closes it.
+        if (_assistantVisible && Chat.IsKeyboardFocusWithin) ShowAssistant(false);
+        else ShowAssistant(true);
+    }
+
+    private void ShowAssistant(bool show)
+    {
+        _assistantVisible = show;
+        LayoutAssistant(show);
+        if (show)
+        {
+            Chat.RefreshConfig();
+            Dispatcher.BeginInvoke(Chat.FocusInput, DispatcherPriority.Input);
+        }
+        else Editor.Focus();
+    }
+
+    private void LayoutAssistant(bool show)
+    {
+        var visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show && ChatColumn.Width.Value == 0)
+        {
+            // Make room: the TV gives up width first, the editor keeps at least its minimum.
+            if (TvColumn.Width.IsAbsolute && TvColumn.Width.Value > 460)
+                TvColumn.Width = new GridLength(Math.Max(460, TvColumn.Width.Value - AssistantWidth / 2));
+            ChatColumn.Width = new GridLength(AssistantWidth);
+            ChatColumn.MinWidth = 300;
+            ChatSplitterColumn.Width = new GridLength(5);
+        }
+        else if (!show)
+        {
+            ChatColumn.MinWidth = 0;
+            ChatColumn.Width = new GridLength(0);
+            ChatSplitterColumn.Width = new GridLength(0);
+        }
+        Chat.Visibility = visibility;
+        ChatSplitter.Visibility = visibility;
+    }
+
+    string IAssistantHost.Source => Editor.Text;
+
+    string? IAssistantHost.Selection => Editor.SelectionLength > 0 ? Editor.SelectedText : null;
+
+    string? IAssistantHost.LastRuntimeError =>
+        _runtimeProblem is { } p ? $"línea {p.BasicLine}: {p.Message}" : null;
+
+    void IAssistantHost.ApplySource(string newSource, int changeCount)
+    {
+        var document = Editor.Document;
+        int caret = Editor.CaretOffset;
+        double scroll = Editor.VerticalOffset;
+        // One replacement = one step of Ctrl+Z.
+        document.Replace(0, document.TextLength, newSource);
+        Editor.CaretOffset = Math.Min(caret, document.TextLength);
+        Editor.ScrollToVerticalOffset(scroll);
+        StatusText.Text = changeCount == 1
+            ? "El asistente ha cambiado 1 línea (Ctrl+Z en el editor lo deshace)."
+            : $"El asistente ha cambiado {changeCount} líneas (Ctrl+Z en el editor lo deshace).";
+    }
+
+    bool IAssistantHost.OpenSettings()
+    {
+        var window = new SettingsWindow { Owner = this };
+        bool saved = window.ShowDialog() == true;
+        if (saved)
+        {
+            Chat.RefreshConfig();
+            StatusText.Text = "Configuración guardada.";
+        }
+        return saved;
+    }
+
+    void IAssistantHost.CloseAssistant() => ShowAssistant(false);
+
+    // ----- Recent files ------------------------------------------------------------
+
+    private void RecentMenu_SubmenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource != RecentMenu) return; // ignore events bubbling from child items
+        RecentMenu.Items.Clear();
+        if (_recent.Paths.Count == 0)
+        {
+            RecentMenu.Items.Add(new MenuItem { Header = "(ninguno)", IsEnabled = false });
+            return;
+        }
+
+        for (int i = 0; i < _recent.Paths.Count; i++)
+        {
+            string path = _recent.Paths[i];
+            // "_1" gives each entry an access key; underscores in names are doubled so they show.
+            string number = i < 9 ? $"_{i + 1}" : "1_0";
+            var item = new MenuItem
+            {
+                Header = $"{number}  {Path.GetFileName(path).Replace("_", "__")}",
+                ToolTip = path,
+                InputGestureText = ShortenDirectory(Path.GetDirectoryName(path) ?? ""),
+                IsEnabled = File.Exists(path),
+            };
+            item.Click += (_, _) => OpenRecent(path);
+            RecentMenu.Items.Add(item);
+        }
+        RecentMenu.Items.Add(new Separator());
+        var clear = new MenuItem { Header = "_Borrar la lista" };
+        clear.Click += (_, _) => _recent.Clear();
+        RecentMenu.Items.Add(clear);
+    }
+
+    private void OpenRecent(string path)
+    {
+        if (!File.Exists(path))
+        {
+            _recent.Remove(path);
+            DarkMessageBox.Show(this, $"El archivo ya no existe:\n{path}", AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!ConfirmDiscardChanges()) return;
+        OpenPath(path);
+    }
+
+    private static string ShortenDirectory(string directory) =>
+        directory.Length <= 40 ? directory : "…" + directory[^39..];
 
     // ----- Help --------------------------------------------------------------------
 
@@ -1254,7 +1443,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost
         _runningProgram = null;
         _runningExample = true;
         _isRunning = true;
-        _glyphsFromSnapshot = false;
+        _glyphSource = GlyphSource.Memory;
         StatusText.Text = "Ejecutando un ejemplo de la ayuda (tu programa no se ha tocado)…";
         Activate();
         TvFrame.Focus();

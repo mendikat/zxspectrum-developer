@@ -12,4 +12,8 @@
     <EmbeddedResource Include="Help\*.json" LogicalName="ZxSpectrum.Core.Help.%(Filename).json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.6.0" />
+  </ItemGroup>
+
 </Project>
