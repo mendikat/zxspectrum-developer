@@ -2,6 +2,8 @@
 
 Entorno de desarrollo para **ZX Spectrum 48K** escrito en C# / .NET 10. El proyecto combina una librería de emulación y herramientas para Sinclair BASIC/Z80 con una interfaz gráfica (WPF) orientada a editar, compilar y ejecutar programas de Spectrum.
 
+![IDE de ZX Developer: editor de Sinclair BASIC a la izquierda y el Spectrum emulado ejecutando RATON.BAS a la derecha](docs/screenshot-01.png)
+
 ## Características
 
 - **Emulación Spectrum 48K**: CPU Z80, bus/memoria, ULA básica, renderizado de pantalla, beeper, joystick e inyección de teclado.
@@ -11,6 +13,32 @@ Entorno de desarrollo para **ZX Spectrum 48K** escrito en C# / .NET 10. El proye
 - **Ayuda integrada**: referencia de BASIC embebida como recursos JSON en la librería.
 - **IDE Windows (WPF)**: aplicación `ZxDeveloper` con editor AvalonEdit, reproducción de audio mediante NAudio y apertura de manuales PDF desde el menú de ayuda.
 - **Pruebas automatizadas**: proyecto de tests con xUnit para `ZxSpectrum.Core`.
+
+## Capturas
+
+### Editor de gráficos UDG
+
+Dibuja los gráficos definidos por el usuario (A–U), léelos del Spectrum y genera las líneas `DATA`/`POKE` en BASIC.
+
+![Editor de gráficos UDG](docs/screenshot-02.png)
+
+### Ensamblador Z80
+
+Editor de ensamblador con listado, tabla de símbolos, desensamblador, estado de la CPU y generación de cargador BASIC.
+
+![Ensamblador Z80](docs/screenshot-03.png)
+
+### Teclado del Spectrum
+
+Mapa del teclado del ZX Spectrum 48K con su equivalencia en el teclado del PC.
+
+![Teclado del ZX Spectrum y su equivalencia en el PC](docs/screenshot-04.png)
+
+### Referencia de BASIC
+
+Ayuda integrada con sintaxis, descripción y ejemplos que se pueden probar directamente en el Spectrum.
+
+![Referencia de Sinclair BASIC integrada](docs/screenshot-05.png)
 
 ## Estructura del repositorio
 
