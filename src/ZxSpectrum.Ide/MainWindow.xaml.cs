@@ -267,6 +267,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     {
         _analysisTimer.Stop();
         var compilation = Analyze();
+        if (SnapshotHasNoBasic(compilation))
+        {
+            // A machine-code snapshot (most commercial games): F5 starts it, as Ctrl+F5 does.
+            ResumeImportedSnapshot();
+            StatusText.Text = "El snapshot no tiene BASIC: se ha vuelto a poner en marcha tal y como se guardó.";
+            return;
+        }
         int errors = compilation.Diagnostics.Count(d => d.IsError);
         if (errors > 0)
         {
@@ -1057,24 +1064,36 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         CommandManager.InvalidateRequerySuggested();
 
+        string basic = listing.LineCount == 0 ? "sin BASIC (código máquina)" : $"{listing.LineCount} líneas de BASIC en el editor";
+        if (!snapshot.Is128K)
+        {
+            // Like any emulator: a 48K snapshot starts running straight away (games, machine code...).
+            // Its BASIC stays in the editor; F5 runs that source, Ctrl+F5 restarts the snapshot.
+            ResumeImportedSnapshot();
+            StatusText.Text = $"{Path.GetFileName(path)} en marcha ({snapshot.Format}, {basic}). " +
+                              (listing.LineCount == 0 ? "F5 o Ctrl+F5 lo vuelven a empezar." : "F5 ejecuta el BASIC del editor; Ctrl+F5 vuelve a empezar el snapshot.");
+            return;
+        }
+
         var report = new StringBuilder();
-        report.AppendLine($"{Path.GetFileName(path)} ({snapshot.Format}, {snapshot.Hardware}): {listing.LineCount} líneas de BASIC.");
-        if (snapshot.Is128K)
-            report.AppendLine("\nEs un snapshot de 128K: puedes ver, editar y ejecutar su BASIC, pero no reanudarlo tal cual (el emulador es de 48K).");
+        report.AppendLine($"{Path.GetFileName(path)} ({snapshot.Format}, {snapshot.Hardware}): {basic}.");
+        report.AppendLine("\nEs un snapshot de 128K y este emulador es de 48K: no se puede poner en marcha tal cual. " +
+                          "Puedes ver, editar y ejecutar su BASIC (si lo tiene), pero los juegos en código máquina de 128K no funcionarán.");
         if (reservesMemory)
-            report.AppendLine($"\nRAMTOP = {ramTop}: hay {65535 - ramTop} bytes reservados (código máquina, gráficos o datos). " +
-                              "Al ejecutar con F5 se conservarán, y los LOAD \"\" CODE los tomarán del snapshot " +
-                              "(Ejecutar → Ejecutar con la memoria del snapshot).");
+            report.AppendLine($"\nRAMTOP = {ramTop}: hay {65535 - ramTop} bytes reservados (código máquina, gráficos o datos).");
         if (listing.Notes.Count > 0)
         {
             report.AppendLine("\nNotas:");
             foreach (var note in listing.Notes) report.AppendLine("• " + note);
         }
-        report.AppendLine("\nF5 ejecuta el código fuente. Ctrl+F5 reanuda el snapshot exactamente como se guardó.");
 
-        StatusText.Text = $"Importado {Path.GetFileName(path)}: {listing.LineCount} líneas de BASIC.";
-        DarkMessageBox.Show(this, report.ToString(), "Snapshot importado", MessageBoxButton.OK, MessageBoxImage.Information);
+        StatusText.Text = $"Importado {Path.GetFileName(path)} (128K): {basic}.";
+        DarkMessageBox.Show(this, report.ToString(), "Snapshot de 128K", MessageBoxButton.OK, MessageBoxImage.Information);
     }
+
+    /// <summary>The imported 48K snapshot has no BASIC to run from the editor (only blank lines like "10 ").</summary>
+    private bool SnapshotHasNoBasic(BasicCompilation compilation) =>
+        _snapshot is { Is128K: false } && compilation.Lines.All(l => l.Tokens.Count == 0);
 
     private void ForgetSnapshot()
     {
@@ -1091,15 +1110,24 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private void ResumeSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        if (_snapshot is not { Is128K: false } snapshot) return;
-        _emulator.ResumeSnapshot(snapshot.State with { Memory = (byte[])snapshot.Memory.Clone() });
-        _isRunning = false;
-        SetRuntimeProblem(null);
-        SetLineHighlight(null, null);
+        if (!ResumeImportedSnapshot()) return;
         StatusText.Text = "Snapshot reanudado tal y como se guardó.";
         _glyphSource = GlyphSource.Memory;
+    }
+
+    /// <summary>Starts the imported 48K snapshot exactly as it was saved, with the keyboard on the TV.</summary>
+    private bool ResumeImportedSnapshot()
+    {
+        if (_snapshot is not { Is128K: false } snapshot) return false;
+        if (_isFullScreen) SetFullScreen(false);
+        _emulator.ResumeSnapshot(snapshot.State with { Memory = (byte[])snapshot.Memory.Clone() });
+        _isRunning = false;
+        _runningProgram = null;
+        SetRuntimeProblem(null);
+        SetLineHighlight(null, null);
         TvFrame.Focus();
         Keyboard.Focus(TvFrame);
+        return true;
     }
 
     private void SoundItem_Click(object sender, RoutedEventArgs e) => _audio.Muted = !SoundItem.IsChecked;
