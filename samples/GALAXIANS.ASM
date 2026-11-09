@@ -29,6 +29,7 @@ NBOMB   EQU 4
 NFX     EQU 4
 SHIPY   EQU 176
 VMAX    EQU $0180       ; velocidad lateral maxima en picado (8.8)
+CALMT   EQU 160         ; fotogramas de calma tras derribar un capitan en vuelo
 
 ; Registro de un atacante (DREC bytes, apuntado por IX)
 DST     EQU 0           ; estado: 0 libre, 1 despega, 2 picado, 3 vuelve
@@ -943,6 +944,7 @@ game:   ld hl,0
         xor a
         ld (extra),a
         ld (sfxt),a
+        ld (esc),a
 gm1:    call wavestart
 gm2:    call lifestart
 gm3:    halt
@@ -1016,6 +1018,23 @@ wsa2:   ld (hl),71
         ldir
         ld a,46
         ld (alive),a
+        ; los capitanes que escaparon en la oleada anterior vuelven (como mucho 4 en total)
+        ld hl,alive
+        ld a,(esc)
+        or a
+        jr z,wsx
+        ld a,1
+        ld (form+4),a
+        inc (hl)
+        ld a,(esc)
+        cp 2
+        jr c,wsx
+        ld a,1
+        ld (form+5),a
+        inc (hl)
+wsx:    xor a
+        ld (esc),a
+        call newtgt
         ld a,48
         ld (fx),a
         ld a,1
@@ -1162,6 +1181,7 @@ dq4:    ld de,DREC
         ld (ndivs),a
         ld (gl),a
         ld (dead),a
+        ld (calm),a
         ld b,0
 dq5:    push bc
         ld a,b
@@ -1617,7 +1637,9 @@ hd1:    ld e,(ix+DT)
         ld a,(hl)
         call addscore
         jp killed
-hd2:    ld a,(gl)
+hd2:    ld a,CALMT          ; el enjambre se desconcierta: ni ataques ni bombas
+        ld (calm),a
+        ld a,(gl)
         cp (ix+DIX)
         ld a,15
         jr nz,hd4
@@ -1795,7 +1817,13 @@ ft2:    ld de,8
 ; ---------------------------------------------------------------------
 ;  Lanzamiento de ataques
 ; ---------------------------------------------------------------------
-launch: ld hl,ltimer
+launch: ld a,(calm)
+        or a
+        jr z,la0
+        dec a
+        ld (calm),a
+        ret
+la0:    ld hl,ltimer
         dec (hl)
         ret nz
         ld a,(lrate)
@@ -1825,23 +1853,8 @@ la1:    ld (hl),a
         cp 3
         jp c,single
         ; un capitan con su escolta (si queda alguno en la formacion)
-        call rnd
-        and 1
-        ld c,3
-        jr z,la2
-        ld c,6
-la2:    ld a,c
-        call formaddr
-        ld a,(hl)
-        cp 1
-        jr z,group
-        ld a,9
-        sub c
-        ld c,a
-        call formaddr
-        ld a,(hl)
-        cp 1
-        jp nz,single
+        call pickflag
+        jp nc,single
 
 group:  ld a,c
         ld (sgs),a
@@ -1943,19 +1956,9 @@ sg7:    djnz sg2
         ld a,(gl)
         or a
         ret nz
-        ld c,3
+        call pickflag
+        ret nc
         ld a,c
-        call formaddr
-        ld a,(hl)
-        cp 1
-        jr z,sg9
-        ld c,6
-        ld a,c
-        call formaddr
-        ld a,(hl)
-        cp 1
-        ret nz
-sg9:    ld a,c
         ld (sgs),a
         xor a
         ld (sgr),a
@@ -1968,6 +1971,52 @@ sg9:    ld a,c
         ret
 sg8:    pop bc
         jp launchone
+
+; C = columna de un capitan que esta en la formacion (empezando al azar); acarreo si hay
+pickflag: call rnd
+        and 15
+        cp 10
+        jr c,pf1
+        sub 6
+pf1:    ld c,a
+        ld b,10
+pf2:    ld a,c
+        call formaddr
+        ld a,(hl)
+        cp 1
+        scf
+        ret z
+        inc c
+        ld a,c
+        cp 10
+        jr c,pf3
+        ld c,0
+pf3:    djnz pf2
+        or a
+        ret
+
+; Z si todos los que quedan son capitanes
+onlyflags: ld hl,form
+        ld bc,10*256
+of1:    ld a,(hl)
+        or a
+        jr z,of2
+        inc c
+of2:    inc hl
+        djnz of1
+        ld a,(alive)
+        cp c
+        ret
+
+; Pasadas (1-3 al azar) que hace un capitan solo antes de escapar
+newtgt: call rnd
+        and 3
+        jr nz,nt1
+        ld a,2
+nt1:    ld (ftgt),a
+        xor a
+        ld (fpass),a
+        ret
 
 ; Saca de la formacion el hueco (sgs), fila (sgr), columna C.
 ; (lwl) = su capitan, (lwo) = su lado. Devuelve IX y acarreo si sale
@@ -2182,9 +2231,39 @@ dive:   ld a,(vyl)
         ld (ix+DY),a
         cp 178
         jr c,dvv1
-        ; sale por abajo: vuelve desde arriba
-        ld (ix+DST),3
+        ; sale por abajo: si es un capitan y solo quedan capitanes, tras 1-3
+        ; pasadas escapa y vuelve en la oleada siguiente
+        ld a,(ix+DT)
+        or a
+        jr nz,dvb1
+        call onlyflags
+        jr nz,dvb1
+        ld hl,fpass
+        inc (hl)
+        ld a,(ftgt)
+        cp (hl)
+        jr z,flee
+dvb1:   ld (ix+DST),3
         ld (ix+DY),8
+        ld a,(ix+DIX)
+        jp release
+; El capitan se va: deja su hueco vacio y cuenta para la oleada siguiente
+flee:   ld (ix+DST),0
+        ld hl,ndivs
+        dec (hl)
+        ld a,(ix+DSL)
+        call formaddr
+        ld (hl),0
+        ld a,(gl)
+        cp (ix+DIX)
+        jr nz,fl1
+        xor a
+        ld (gl),a
+fl1:    ld hl,esc
+        inc (hl)
+        ld hl,alive
+        dec (hl)
+        call newtgt
         ld a,(ix+DIX)
         jp release
 dvv1:   ld l,(ix+DVL)
@@ -2220,7 +2299,10 @@ dvv4:   ld (ix+DVL),l
         adc a,h
         ld (ix+DXH),a
         call clampx
-        ; bomba
+        ; bomba (no durante la calma)
+        ld a,(calm)
+        or a
+        ret nz
         ld a,(ix+DY)
         cp 40
         ret c
@@ -2565,6 +2647,8 @@ ship_dr: db 0
 pop_t:  db 0
 pop_r:  db 0
 pop_c:  db 0
+esc:    db 0            ; capitanes que han escapado en esta oleada
+ftgt:   db 0            ; pasadas que hace el capitan solo antes de escapar
 popt:   db "000",0
 numbuf: ds 8
 rowframe: ds 6
@@ -2577,6 +2661,8 @@ ndivs:   db 0
 gl:     db 0
 ge:     db 0
 gk:     db 0
+calm:   db 0            ; calma tras derribar un capitan en vuelo
+fpass:  db 0
 bul_on: db 0
 bul_x:  db 0
 bul_y:  db 0
