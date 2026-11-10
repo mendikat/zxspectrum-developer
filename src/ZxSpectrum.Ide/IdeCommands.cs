@@ -19,6 +19,9 @@ public static class IdeCommands
     public static readonly RoutedUICommand ResumeSnapshot = new("Reanudar snapshot", nameof(ResumeSnapshot), typeof(IdeCommands),
         [new KeyGesture(Key.F5, ModifierKeys.Control)]);
 
+    public static readonly RoutedUICommand BrowseTape = new("Contenido de la cinta", nameof(BrowseTape), typeof(IdeCommands),
+        [new KeyGesture(Key.T, ModifierKeys.Control)]);
+
     public static readonly RoutedUICommand FullScreen = new("Pantalla completa", nameof(FullScreen), typeof(IdeCommands),
         [new KeyGesture(Key.F11), new KeyGesture(Key.Enter, ModifierKeys.Alt)]);
 

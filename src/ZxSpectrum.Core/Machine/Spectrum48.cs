@@ -1,5 +1,6 @@
 using System.Reflection;
 using ZxSpectrum.Core.Cpu;
+using ZxSpectrum.Core.Tapes;
 
 namespace ZxSpectrum.Core.Machine;
 
@@ -85,7 +86,11 @@ public sealed class Spectrum48 : IZ80Bus
         {
             if (!interruptTaken && Cpu.TStates - _frameStart < 32)
                 interruptTaken = Cpu.Interrupt();
-            if (Cpu.PC == LdBytes && TapeSource != null && TryTrapTapeLoad()) continue;
+            if (Cpu.PC == LdBytes)
+            {
+                if (Tape != null && TryTrapTapeBlock()) continue;
+                if (TapeSource != null && TryTrapTapeLoad()) continue;
+            }
             Cpu.Step();
         }
         Beeper.EndFrame(TStatesPerFrame);
@@ -166,7 +171,88 @@ public sealed class Spectrum48 : IZ80Bus
             if (!injectedOnly) rowState &= _keyRows[row] & ~_heldRows[row] & ~SinclairJoystickRow(row);
             result &= rowState;
         }
-        return (byte)(result | 0xA0);
+        return (byte)(result | (ReadEar() ? 0xE0 : 0xA0));
+    }
+
+    // ----- Tape (.tap / .tzx) ---------------------------------------------------
+
+    private const int LoaderMaxGap = 2000; // T-states between two port reads of a loader
+    private const int LoaderMinReads = 24;
+
+    private long _lastEarRead;
+    private int _earReads;
+
+    /// <summary>
+    /// Tape in the cassette player. Blocks asked for through the ROM's LD-BYTES load instantly;
+    /// loaders with their own routine get the EAR signal, which only moves while they listen.
+    /// </summary>
+    public TapePlayer? Tape { get; set; }
+
+    /// <summary>True while a loader is reading the tape signal (not the instant ROM loads).</summary>
+    public bool IsTapeLoading =>
+        Tape is { AtEnd: false } && _earReads >= LoaderMinReads && Cpu.TStates - _lastEarRead < TStatesPerFrame;
+
+    /// <summary>
+    /// EAR bit. There is no play button: the tape runs while the program reads the port in a tight
+    /// loop, as loaders do, and waits otherwise (a keyboard scan is not enough to move it).
+    /// </summary>
+    private bool ReadEar()
+    {
+        var tape = Tape;
+        if (tape == null) return false;
+        if (Cpu.PC is >= 0x028E and < 0x02C0) return tape.Level; // the ROM's KEY-SCAN
+
+        long now = Cpu.TStates, gap = now - _lastEarRead;
+        _lastEarRead = now;
+        if (gap > LoaderMaxGap)
+        {
+            _earReads = 0;
+            return tape.Level;
+        }
+        if (_earReads < LoaderMinReads)
+        {
+            if (++_earReads < LoaderMinReads) return tape.Level;
+            tape.Start();
+        }
+        tape.Advance(gap);
+        return tape.Level;
+    }
+
+    /// <summary>
+    /// Called at LD-BYTES: A = flag, IX = destination, DE = length, carry set to load (reset to verify).
+    /// Does what the ROM would do with the next block of the tape, without waiting for it.
+    /// </summary>
+    private bool TryTrapTapeBlock()
+    {
+        var block = Tape!.TakeRomBlock();
+        if (block == null) return false; // end of tape or a block for a custom loader: let the ROM listen
+
+        bool load = (Cpu.F & Z80.FlagC) != 0, ok = false;
+        if (block.Length > 0 && block[0] == Cpu.A)
+        {
+            int length = Cpu.DE, available = Math.Min(length, block.Length - 1);
+            ushort ix = Cpu.IX;
+            byte parity = block[0];
+            ok = true;
+            for (int i = 0; i < available; i++, ix++)
+            {
+                byte value = block[1 + i];
+                parity ^= value;
+                if (load) WriteMemory(ix, value);
+                else if (Memory[ix] != value) { ok = false; available = i; break; }
+            }
+            // The byte after the contents is the checksum; a block of another size fails like on tape.
+            ok = ok && available == length && block.Length > length + 1 && (parity ^ block[length + 1]) == 0;
+            Cpu.IX = ix;
+            Cpu.DE = (ushort)(length - available);
+        }
+        // A block with another flag (data when a header was expected...) is skipped with an error.
+
+        if (ok) Cpu.F |= Z80.FlagC;
+        else Cpu.F &= unchecked((byte)~Z80.FlagC);
+        Cpu.IFF1 = Cpu.IFF2 = true; // the ROM leaves through SA/LD-RET, which enables interrupts
+        Cpu.ForceReturn();
+        return true;
     }
 
     /// <summary>Keys of a half-row held by a Sinclair or Cursor joystick (bit = 1: pressed).</summary>
@@ -308,6 +394,15 @@ public sealed class Spectrum48 : IZ80Bus
         Injector.Enqueue(SpectrumKey.Enter);
     }
 
+    /// <summary>Types LOAD "" + ENTER (in K mode the J key produces LOAD).</summary>
+    public void TypeLoad()
+    {
+        Injector.Enqueue(SpectrumKey.J);
+        Injector.Enqueue(SpectrumKey.SymbolShift, SpectrumKey.P);
+        Injector.Enqueue(SpectrumKey.SymbolShift, SpectrumKey.P);
+        Injector.Enqueue(SpectrumKey.Enter);
+    }
+
     /// <summary>Presses CAPS SHIFT + SPACE (BREAK).</summary>
     public void TypeBreak()
     {
@@ -371,6 +466,7 @@ public sealed class Spectrum48 : IZ80Bus
         Cpu.InterruptMode = s.InterruptMode; Cpu.Halted = s.Halted;
         BorderColor = s.BorderColor;
         _frameStart = Cpu.TStates;
+        _earReads = 0;
         Injector.Clear();
     }
 

@@ -108,7 +108,7 @@
       "description": [
         "`SAVE` graba en cinta el programa (con `LINE n` se ejecuta solo al cargarlo), un bloque de memoria (`CODE`), la pantalla (`SCREEN$`) o una matriz (`DATA`).",
         "`LOAD` carga lo que se grabó; con un nombre vacío `\"\"` carga lo primero que encuentre. `VERIFY` comprueba que la grabación sea correcta y `MERGE` mezcla un programa de la cinta con el que hay en memoria.",
-        "En ZX Developer no hay cinta: los programas se guardan como archivos .bas con Archivo → Guardar. Si importas un snapshot .z80, los `LOAD \"\" CODE` toman el código de ese snapshot (Ejecutar → Ejecutar con la memoria del snapshot)."
+        "En ZX Developer los programas se guardan como archivos .bas con Archivo → Guardar (`SAVE` no graba nada). Para cargar, abre una cinta .tap o .tzx con Archivo → Abrir: se carga sola con `LOAD \"\"`, su programa BASIC aparece en el editor y los `LOAD` leen de ella. Si importas un snapshot .z80, los `LOAD \"\" CODE` toman el código de ese snapshot (Ejecutar → Ejecutar con la memoria del snapshot)."
       ],
       "examples": [
         {

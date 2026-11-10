@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using ZxSpectrum.Core.Basic;
 using ZxSpectrum.Core.Machine;
+using ZxSpectrum.Core.Tapes;
 
 namespace ZxSpectrum.Ide.Emulation;
 
@@ -26,6 +27,9 @@ public sealed class EmulatorHost : IDisposable
     private volatile bool _running = true;
     private MachineSnapshot? _snapshotBase; // booted editor + RAMTOP and memory of an imported snapshot
     private byte[]? _snapshotImage;
+    private TapeFile? _tape;
+    private int _tapeStart;      // block the tape head was put at
+    private int _tapeProgramEnd; // block after the BASIC program shown in the editor
 
     public EmulatorHost()
     {
@@ -41,6 +45,7 @@ public sealed class EmulatorHost : IDisposable
     public const double MinSpeed = 0.1;
     public const double MaxSpeed = 10;
     private const int MaxFramesPerTick = 12;
+    private const double TapeBurstMilliseconds = 12; // of every 20 ms tick, while a tape is loading
     private double _speed = 1;
 
     /// <summary>CPU speed multiplier: 1 = real Spectrum (3.5 MHz, 50 frames per second).</summary>
@@ -69,6 +74,8 @@ public sealed class EmulatorHost : IDisposable
             bool withSnapshot = useSnapshotMemory && _snapshotBase != null;
             _machine.RestoreSnapshot(withSnapshot ? _snapshotBase! : _bootState);
             _machine.TapeSource = withSnapshot ? _snapshotImage : null;
+            // The editor holds the tape's first program: its LOADs go on from the block after it.
+            MountTape(_tapeProgramEnd);
             _machine.LoadBasicProgram(program);
             _machine.TypeRun();
             // Type RUN at full speed so the user doesn't watch the keystrokes.
@@ -93,11 +100,50 @@ public sealed class EmulatorHost : IDisposable
         }
     }
 
+    /// <summary>
+    /// Puts a tape in the cassette player (or with null, takes it out), with its head at the block
+    /// <paramref name="start"/>. <paramref name="programEnd"/> is the block after the BASIC program
+    /// that <see cref="RunProgram"/> replaces.
+    /// </summary>
+    public void SetTape(TapeFile? tape, int start = 0, int programEnd = 0)
+    {
+        lock (_sync)
+        {
+            _tape = tape;
+            _tapeStart = start;
+            _tapeProgramEnd = programEnd;
+            MountTape();
+        }
+    }
+
+    /// <summary>Restarts, takes the tape back to where its head was put and types LOAD "".</summary>
+    public void LoadTape()
+    {
+        lock (_sync)
+        {
+            _machine.TapeSource = null;
+            _machine.RestoreSnapshot(_bootState);
+            MountTape();
+            _machine.TypeLoad();
+            while (_machine.Injector.IsBusy) _machine.RunFrame();
+        }
+    }
+
+    /// <summary>True while a loader is reading the tape signal (it is wound at full speed meanwhile).</summary>
+    public bool IsTapeLoading
+    {
+        get { lock (_sync) return _machine.IsTapeLoading; }
+    }
+
+    private void MountTape(int? block = null) =>
+        _machine.Tape = _tape != null ? new TapePlayer(_tape, block ?? _tapeStart) : null;
+
     /// <summary>Continues a snapshot exactly where it was saved.</summary>
     public void ResumeSnapshot(MachineSnapshot state)
     {
         lock (_sync)
         {
+            MountTape();
             _machine.TapeSource = null;
             _machine.RestoreSnapshot(state);
         }
@@ -127,6 +173,7 @@ public sealed class EmulatorHost : IDisposable
         lock (_sync)
         {
             _machine.TapeSource = null;
+            MountTape();
             _machine.RestoreSnapshot(_bootState);
             int ramTop = lowestAddress is >= 0x5D00 and < 0xFF58 ? _machine.SetRamTop(lowestAddress - 1) : _machine.ReadWord(SystemVariables.RamTop);
             foreach (var (address, bytes) in blocks) _machine.Poke(address, bytes);
@@ -174,6 +221,7 @@ public sealed class EmulatorHost : IDisposable
         lock (_sync)
         {
             _machine.TapeSource = null;
+            MountTape(); // rewound, so LOAD "" can be typed by hand
             _machine.RestoreSnapshot(_bootState);
         }
     }
@@ -247,6 +295,12 @@ public sealed class EmulatorHost : IDisposable
                             _machine.RunFrame();
                             // Sound only makes sense at real speed; otherwise it would be chopped up.
                             if (realTime) AudioFrame?.Invoke(_machine.Beeper.Samples);
+                        }
+                        // A loader reading the tape signal: wind it as fast as this PC allows, in silence.
+                        if (_machine.IsTapeLoading)
+                        {
+                            double until = clock.Elapsed.TotalMilliseconds + TapeBurstMilliseconds;
+                            while (_machine.IsTapeLoading && clock.Elapsed.TotalMilliseconds < until) _machine.RunFrame();
                         }
                         bool flash = (_machine.FrameCount & 16) != 0;
                         ScreenRenderer.Render(_machine.Memory, _machine.BorderColor, flash, _backBuffer);

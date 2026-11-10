@@ -18,6 +18,7 @@
         <CommandBinding Command="local:IdeCommands.Reset" Executed="Reset_Executed" />
         <CommandBinding Command="local:IdeCommands.ImportSnapshot" Executed="ImportSnapshot_Executed" />
         <CommandBinding Command="local:IdeCommands.ResumeSnapshot" Executed="ResumeSnapshot_Executed" CanExecute="ResumeSnapshot_CanExecute" />
+        <CommandBinding Command="local:IdeCommands.BrowseTape" Executed="BrowseTape_Executed" CanExecute="BrowseTape_CanExecute" />
         <CommandBinding Command="local:IdeCommands.FullScreen" Executed="FullScreen_Executed" />
         <CommandBinding Command="local:IdeCommands.Find" Executed="Find_Executed" />
         <CommandBinding Command="local:IdeCommands.Replace" Executed="Replace_Executed" />
@@ -67,7 +68,7 @@
                     <MenuItem Header="(ninguno)" IsEnabled="False" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Importar snapshot (.z80, .sna)..." Command="local:IdeCommands.ImportSnapshot">
+                <MenuItem Header="_Importar snapshot o cinta (.z80, .sna, .tap, .tzx)..." Command="local:IdeCommands.ImportSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
@@ -175,8 +176,11 @@
                     <MenuItem Header="Sinclair _2 (teclas 1 2 3 4 5)" Tag="Sinclair2" Click="Joystick_Click" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="Reanudar el _snapshot importado tal cual" Command="local:IdeCommands.ResumeSnapshot">
+                <MenuItem Header="Reanudar el _snapshot importado tal cual / volver a cargar la cinta" Command="local:IdeCommands.ResumeSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Con_tenido de la cinta: elegir programa..." Command="local:IdeCommands.BrowseTape">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem x:Name="UseSnapshotMemoryItem" Header="Ejecutar con la _memoria del snapshot (código máquina, UDG, LOAD &quot;&quot; CODE)"
                           IsCheckable="True" IsEnabled="False" />
@@ -244,7 +248,7 @@
                         <TextBlock Text="Nuevo" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Open" ToolTip="Abrir programa o snapshot">
+                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Open" ToolTip="Abrir programa, snapshot o cinta">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8E5;" Foreground="{StaticResource IconYellow}" />
                         <TextBlock Text="Abrir" />
@@ -256,7 +260,7 @@
                         <TextBlock Text="Guardar" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.ImportSnapshot" ToolTip="Importar snapshot .z80 / .sna (Ctrl+I)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.ImportSnapshot" ToolTip="Importar snapshot .z80 / .sna o cinta .tap / .tzx (Ctrl+I)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" />
                         <TextBlock Text="Importar .z80" />

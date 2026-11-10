@@ -14,6 +14,7 @@ using ZxSpectrum.Core.Basic;
 using ZxSpectrum.Core.Help;
 using ZxSpectrum.Core.Machine;
 using ZxSpectrum.Core.Snapshots;
+using ZxSpectrum.Core.Tapes;
 using ZxSpectrum.Ide.Assistant;
 using ZxSpectrum.Ide.Dialogs;
 using ZxSpectrum.Ide.Editor;
@@ -36,9 +37,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private static readonly string AppVersion =
         typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
     private const string FileFilter = "Programas BASIC (*.bas)|*.bas|Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*";
-    private const string OpenFilter = "Programas y snapshots (*.bas;*.z80;*.sna)|*.bas;*.z80;*.sna|Programas BASIC (*.bas)|*.bas|" +
-                                      "Snapshots (*.z80;*.sna)|*.z80;*.sna|Todos los archivos (*.*)|*.*";
-    private const string SnapshotFilter = "Snapshots de Spectrum (*.z80;*.sna)|*.z80;*.sna|Todos los archivos (*.*)|*.*";
+    private const string OpenFilter = "Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.tap;*.tzx)|*.bas;*.z80;*.sna;*.tap;*.tzx|" +
+                                      "Programas BASIC (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|" +
+                                      "Cintas (*.tap;*.tzx)|*.tap;*.tzx|Todos los archivos (*.*)|*.*";
+    private const string SnapshotFilter = "Snapshots y cintas de Spectrum (*.z80;*.sna;*.tap;*.tzx)|*.z80;*.sna;*.tap;*.tzx|" +
+                                          "Snapshots (*.z80;*.sna)|*.z80;*.sna|Cintas (*.tap;*.tzx)|*.tap;*.tzx|Todos los archivos (*.*)|*.*";
     private const int DefaultRamTop = 65367;
 
     private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xF0, 0x52, 0x4F)));
@@ -69,6 +72,10 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private string? _suggestedName; // file name proposed when saving an imported program
     private bool _isDirty;
     private SnapshotFile? _snapshot;
+    private TapeFile? _tape; // tape in the cassette player (.tap / .tzx)
+    private string _tapeName = "";
+    private int _tapeStart; // block the tape head was put at
+    private bool _tapeLoading;
 
     private readonly SpectrumGlyphs _glyphs = new();
     private readonly BasicColorizer _colorizer = new();
@@ -272,6 +279,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             // A machine-code snapshot (most commercial games): F5 starts it, as Ctrl+F5 does.
             ResumeImportedSnapshot();
             StatusText.Text = "El snapshot no tiene BASIC: se ha vuelto a poner en marcha tal y como se guardó.";
+            return;
+        }
+        if (_tape != null && compilation.Lines.All(l => l.Tokens.Count == 0))
+        {
+            // A tape without a BASIC loader in the editor: F5 loads it again, as Ctrl+F5 does.
+            LoadMountedTape();
+            StatusText.Text = "No hay BASIC en el editor: se ha vuelto a cargar la cinta desde el principio.";
             return;
         }
         int errors = compilation.Diagnostics.Count(d => d.IsError);
@@ -773,6 +787,15 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         // Keep the UDGs drawn in the editor in step with the Spectrum's memory (twice a second).
         if (_glyphSource == GlyphSource.Memory && ++_pollCount % 5 == 0) _glyphs.SetUdgs(_emulator.ReadUdgs());
 
+        if (_tape != null)
+        {
+            bool loading = _emulator.IsTapeLoading;
+            if (loading) StatusText.Text = "Cargando de la cinta a toda velocidad…";
+            else if (_tapeLoading) StatusText.Text = "La cinta se ha parado.";
+            _tapeLoading = loading;
+            if (loading) return;
+        }
+
         if (!_isRunning) return;
         var status = _emulator.GetStatus();
         if (status.Typing) return;
@@ -998,6 +1021,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             ImportSnapshot(path);
             return;
         }
+        if (TapeFile.IsTapeExtension(extension))
+        {
+            OpenTape(path);
+            return;
+        }
         try
         {
             SetDocument(File.ReadAllText(path), path);
@@ -1016,8 +1044,97 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void ImportSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (!ConfirmDiscardChanges()) return;
-        var dialog = new OpenFileDialog { Filter = SnapshotFilter, Title = "Importar snapshot de Spectrum" };
-        if (dialog.ShowDialog(this) == true) ImportSnapshot(dialog.FileName);
+        var dialog = new OpenFileDialog { Filter = SnapshotFilter, Title = "Importar snapshot o cinta de Spectrum" };
+        if (dialog.ShowDialog(this) != true) return;
+        if (TapeFile.IsTapeExtension(Path.GetExtension(dialog.FileName))) OpenTape(dialog.FileName);
+        else ImportSnapshot(dialog.FileName);
+    }
+
+    // ----- Tapes -------------------------------------------------------------------
+
+    /// <summary>
+    /// Puts a .tap/.tzx in the cassette player, shows its first BASIC program in the editor and
+    /// starts loading it with LOAD "", like on the real machine.
+    /// </summary>
+    private void OpenTape(string path)
+    {
+        TapeFile tape;
+        try
+        {
+            tape = TapeFile.Load(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            DarkMessageBox.Show(this, $"No se pudo leer la cinta:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        // A tape with several programs (a compilation, a magazine's cassette...): ask which one.
+        int start = 0;
+        if (tape.Catalog().Count(e => e.Type == TapeEntryType.Program) > 1)
+        {
+            var dialog = new TapeBrowserDialog(tape, Path.GetFileName(path), 0) { Owner = this };
+            if (dialog.ShowDialog() != true) return;
+            start = dialog.Block;
+        }
+
+        _recent.Add(path);
+        MountTapeAt(tape, Path.GetFileName(path), start);
+    }
+
+    /// <summary>Puts the tape head at a block, shows the program found from there in the editor and loads it.</summary>
+    private void MountTapeAt(TapeFile tape, string fileName, int start)
+    {
+        var program = tape.FirstProgram(start);
+        var listing = program != null ? TapeFile.Detokenize(program.Program) : null;
+        bool hasBasic = listing is { LineCount: > 0 };
+        string name = start > 0 && program is { Name.Length: > 0 } && program.Name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+            ? program.Name
+            : Path.GetFileNameWithoutExtension(fileName);
+        SetDocument(hasBasic ? listing!.Source : "10 ", null, name + ".bas");
+        RecentFiles.SaveSessionFile(null);
+
+        _tape = tape;
+        _tapeName = fileName;
+        _tapeStart = start;
+        // F5 runs the BASIC of the editor in place of the tape's program: the tape goes on after it.
+        _emulator.SetTape(tape, start, hasBasic ? program!.NextBlock : start);
+        CommandManager.InvalidateRequerySuggested();
+        LoadMountedTape();
+
+        int blocks = tape.SignalBlockCount;
+        string contents = $"{tape.Format}, {blocks} {(blocks == 1 ? "bloque" : "bloques")}";
+        string basic = hasBasic
+            ? $"{listing!.LineCount} líneas de BASIC en el editor. F5 ejecuta ese BASIC (sus LOAD siguen leyendo de la cinta); Ctrl+F5 vuelve a cargar la cinta."
+            : "sin cargador BASIC. F5 o Ctrl+F5 la vuelven a cargar.";
+        StatusText.Text = $"{fileName} cargándose con LOAD \"\" ({contents}): {basic}";
+    }
+
+    private void BrowseTape_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _tape != null;
+
+    /// <summary>Shows what the tape holds and loads it again from the position chosen.</summary>
+    private void BrowseTape_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_tape is not { } tape) return;
+        var dialog = new TapeBrowserDialog(tape, _tapeName, _tapeStart) { Owner = this };
+        if (dialog.ShowDialog() != true || !ConfirmDiscardChanges()) return;
+        MountTapeAt(tape, _tapeName, dialog.Block);
+    }
+
+    /// <summary>Restarts the Spectrum and loads the tape from its beginning, with the keyboard on the TV.</summary>
+    private bool LoadMountedTape()
+    {
+        if (_tape == null) return false;
+        if (_isFullScreen) SetFullScreen(false);
+        _emulator.LoadTape();
+        _isRunning = false;
+        _runningProgram = null;
+        _glyphSource = GlyphSource.Memory;
+        SetRuntimeProblem(null);
+        SetLineHighlight(null, null);
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+        return true;
     }
 
     /// <summary>Loads a .z80/.sna, puts its BASIC program in the editor and prepares its memory.</summary>
@@ -1097,6 +1214,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private void ForgetSnapshot()
     {
+        if (_tape != null)
+        {
+            _tape = null;
+            _tapeLoading = false;
+            _emulator.SetTape(null);
+            CommandManager.InvalidateRequerySuggested();
+        }
         if (_snapshot == null) return;
         _snapshot = null;
         _emulator.SetSnapshotMemory(null);
@@ -1106,10 +1230,15 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     }
 
     private void ResumeSnapshot_CanExecute(object sender, CanExecuteRoutedEventArgs e) =>
-        e.CanExecute = _snapshot is { Is128K: false };
+        e.CanExecute = _snapshot is { Is128K: false } || _tape != null;
 
     private void ResumeSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
     {
+        if (LoadMountedTape())
+        {
+            StatusText.Text = "Cinta de vuelta en su posición: cargándola de nuevo con LOAD \"\". Ctrl+T elige otro programa.";
+            return;
+        }
         if (!ResumeImportedSnapshot()) return;
         StatusText.Text = "Snapshot reanudado tal y como se guardó.";
         _glyphSource = GlyphSource.Memory;
@@ -1157,7 +1286,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void Open_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (!ConfirmDiscardChanges()) return;
-        var dialog = new OpenFileDialog { Filter = OpenFilter, Title = "Abrir programa BASIC o snapshot" };
+        var dialog = new OpenFileDialog { Filter = OpenFilter, Title = "Abrir programa BASIC, snapshot o cinta" };
         if (dialog.ShowDialog(this) == true) OpenPath(dialog.FileName);
     }
 

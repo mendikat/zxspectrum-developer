@@ -16,7 +16,7 @@
             "justMyCode": true
         },
         {
-            "name": "ZX Developer: abrir el archivo actual (.bas / .z80 / .sna)",
+            "name": "ZX Developer: abrir el archivo actual (.bas / .z80 / .sna / .tap / .tzx)",
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
