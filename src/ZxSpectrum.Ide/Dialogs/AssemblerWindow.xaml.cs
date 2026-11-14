@@ -432,6 +432,21 @@ public partial class AssemblerWindow : Window
         };
     }
 
+    /// <summary>Replaces the editor with generated source (asks first if there are unsaved changes).</summary>
+    public bool ShowSource(string source, string status)
+    {
+        if (!ConfirmDiscard()) return false;
+        Editor.Text = source;
+        Editor.ScrollToHome();
+        Editor.TextArea.Caret.Offset = 0;
+        _filePath = null;
+        SetDirty(false);
+        Assemble();
+        StatusText.Text = status;
+        Editor.Focus();
+        return true;
+    }
+
     private void New_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfirmDiscard()) return;

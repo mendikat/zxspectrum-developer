@@ -11,6 +11,7 @@ Entorno de desarrollo para **ZX Spectrum 48K** escrito en C# / .NET 10. El proye
 - **Z80 / código máquina**: ensamblador, desensamblador y cargador de código máquina.
 - **Snapshots**: carga/gestión de formatos `.SNA` y `.Z80`.
 - **Cintas**: abre archivos `.TAP` y `.TZX`; los bloques estándar se cargan al instante y los cargadores propios (turbo, protecciones) leen la señal de la cinta.
+- **Comprimidos**: abre `.ZIP` con snapshots o cintas dentro (como los de las colecciones de juegos); si hay varios, deja elegir con la captura `.SCR` y las notas del zip como vista previa.
 - **Ayuda integrada**: referencia de BASIC embebida como recursos JSON en la librería.
 - **IDE Windows (WPF)**: aplicación `ZxDeveloper` con editor AvalonEdit, reproducción de audio mediante NAudio y apertura de manuales PDF desde el menú de ayuda.
 - **Pruebas automatizadas**: proyecto de tests con xUnit para `ZxSpectrum.Core`.

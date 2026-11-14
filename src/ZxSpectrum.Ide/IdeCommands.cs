@@ -19,6 +19,9 @@ public static class IdeCommands
     public static readonly RoutedUICommand ResumeSnapshot = new("Reanudar snapshot", nameof(ResumeSnapshot), typeof(IdeCommands),
         [new KeyGesture(Key.F5, ModifierKeys.Control)]);
 
+    public static readonly RoutedUICommand DisassembleSnapshot = new("Desensamblar el snapshot", nameof(DisassembleSnapshot), typeof(IdeCommands),
+        [new KeyGesture(Key.F8, ModifierKeys.Control)]);
+
     public static readonly RoutedUICommand BrowseTape = new("Contenido de la cinta", nameof(BrowseTape), typeof(IdeCommands),
         [new KeyGesture(Key.T, ModifierKeys.Control)]);
 

@@ -13,6 +13,7 @@ using ZxSpectrum.Core.Asm;
 using ZxSpectrum.Core.Basic;
 using ZxSpectrum.Core.Help;
 using ZxSpectrum.Core.Machine;
+using ZxSpectrum.Core.Archives;
 using ZxSpectrum.Core.Snapshots;
 using ZxSpectrum.Core.Tapes;
 using ZxSpectrum.Ide.Assistant;
@@ -37,11 +38,12 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private static readonly string AppVersion =
         typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
     private const string FileFilter = "Programas BASIC (*.bas)|*.bas|Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*";
-    private const string OpenFilter = "Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.tap;*.tzx)|*.bas;*.z80;*.sna;*.tap;*.tzx|" +
+    private const string OpenFilter = "Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip|" +
                                       "Programas BASIC (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|" +
-                                      "Cintas (*.tap;*.tzx)|*.tap;*.tzx|Todos los archivos (*.*)|*.*";
-    private const string SnapshotFilter = "Snapshots y cintas de Spectrum (*.z80;*.sna;*.tap;*.tzx)|*.z80;*.sna;*.tap;*.tzx|" +
-                                          "Snapshots (*.z80;*.sna)|*.z80;*.sna|Cintas (*.tap;*.tzx)|*.tap;*.tzx|Todos los archivos (*.*)|*.*";
+                                      "Cintas (*.tap;*.tzx)|*.tap;*.tzx|Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*";
+    private const string SnapshotFilter = "Snapshots y cintas de Spectrum (*.z80;*.sna;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.tap;*.tzx;*.zip|" +
+                                          "Snapshots (*.z80;*.sna)|*.z80;*.sna|Cintas (*.tap;*.tzx)|*.tap;*.tzx|" +
+                                          "Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*";
     private const int DefaultRamTop = 65367;
 
     private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xF0, 0x52, 0x4F)));
@@ -72,6 +74,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private string? _suggestedName; // file name proposed when saving an imported program
     private bool _isDirty;
     private SnapshotFile? _snapshot;
+    private string _snapshotName = "";
     private TapeFile? _tape; // tape in the cassette player (.tap / .tzx)
     private string _tapeName = "";
     private int _tapeStart; // block the tape head was put at
@@ -676,6 +679,32 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private void CpuRegisters_Click(object sender, RoutedEventArgs e) => OpenAssembler("cpu");
 
+    private void DisassembleSnapshot_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _snapshot != null;
+
+    /// <summary>Source code of the imported snapshot's program, following its flow from PC, IM 2, the stack and USR.</summary>
+    private void DisassembleSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_snapshot == null) return;
+        var entries = ProgramDisassembler.FindEntryPoints(_snapshot);
+        var disassembly = ProgramDisassembler.Disassemble(_snapshot.Memory, entries,
+            $"{_snapshotName} ({_snapshot.Format}, {_snapshot.Hardware})");
+        if (disassembly.IsEmpty)
+        {
+            int pc = _snapshot.State.PC;
+            DarkMessageBox.Show(this,
+                $"No se ha encontrado código máquina en la RAM de {_snapshotName}: el snapshot se guardó con el PC en la ROM " +
+                $"({Z80Disassembler.Hex(pc, 4)}) y su BASIC no llama a ninguna rutina con USR.\n\n" +
+                "Puedes explorar la memoria a mano con Z80 > Desensamblar la memoria del Spectrum.",
+                AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        OpenAssembler("editor");
+        _asmWindow?.ShowSource(disassembly.Source,
+            $"{_snapshotName}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, " +
+            $"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}.");
+    }
+
     private void OpenAssembler(string tab)
     {
         if (_isFullScreen) SetFullScreen(false);
@@ -1026,6 +1055,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             OpenTape(path);
             return;
         }
+        if (SpectrumArchive.IsArchiveExtension(extension))
+        {
+            OpenArchive(path);
+            return;
+        }
         try
         {
             SetDocument(File.ReadAllText(path), path);
@@ -1046,8 +1080,47 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (!ConfirmDiscardChanges()) return;
         var dialog = new OpenFileDialog { Filter = SnapshotFilter, Title = "Importar snapshot o cinta de Spectrum" };
         if (dialog.ShowDialog(this) != true) return;
-        if (TapeFile.IsTapeExtension(Path.GetExtension(dialog.FileName))) OpenTape(dialog.FileName);
-        else ImportSnapshot(dialog.FileName);
+        OpenPath(dialog.FileName);
+    }
+
+    // ----- Zip archives ------------------------------------------------------------
+
+    /// <summary>
+    /// Opens the snapshot or tape inside a .zip (game collections keep them that way). With several,
+    /// a dialog shows them with the archive's screenshot and notes and asks which one.
+    /// </summary>
+    private void OpenArchive(string path)
+    {
+        SpectrumArchive archive;
+        try
+        {
+            archive = SpectrumArchive.Load(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            DarkMessageBox.Show(this, $"No se pudo abrir el .zip:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        ArchiveProgram program;
+        switch (archive.Programs.Count)
+        {
+            case 0:
+                DarkMessageBox.Show(this, $"{Path.GetFileName(path)} no contiene ningún snapshot (.z80, .sna) ni cinta (.tap, .tzx).",
+                    AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            case 1:
+                program = archive.Programs[0];
+                break;
+            default:
+                var dialog = new ArchiveDialog(archive, Path.GetFileName(path)) { Owner = this };
+                if (dialog.ShowDialog() != true || dialog.Program is not { } chosen) return;
+                program = chosen;
+                break;
+        }
+
+        if (program.IsTape) OpenTape(path, program.FileName, () => TapeFile.Load(program.Data, program.Extension));
+        else ImportSnapshot(path, program.FileName, () => SnapshotFile.Load(program.Data, program.Extension));
     }
 
     // ----- Tapes -------------------------------------------------------------------
@@ -1056,12 +1129,16 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     /// Puts a .tap/.tzx in the cassette player, shows its first BASIC program in the editor and
     /// starts loading it with LOAD "", like on the real machine.
     /// </summary>
-    private void OpenTape(string path)
+    private void OpenTape(string path) => OpenTape(path, Path.GetFileName(path), () => TapeFile.Load(path));
+
+    /// <param name="path">File opened (it goes to the recent list): the tape itself or the .zip that holds it.</param>
+    /// <param name="fileName">Name of the tape.</param>
+    private void OpenTape(string path, string fileName, Func<TapeFile> load)
     {
         TapeFile tape;
         try
         {
-            tape = TapeFile.Load(path);
+            tape = load();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -1073,13 +1150,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         int start = 0;
         if (tape.Catalog().Count(e => e.Type == TapeEntryType.Program) > 1)
         {
-            var dialog = new TapeBrowserDialog(tape, Path.GetFileName(path), 0) { Owner = this };
+            var dialog = new TapeBrowserDialog(tape, fileName, 0) { Owner = this };
             if (dialog.ShowDialog() != true) return;
             start = dialog.Block;
         }
 
         _recent.Add(path);
-        MountTapeAt(tape, Path.GetFileName(path), start);
+        MountTapeAt(tape, fileName, start);
     }
 
     /// <summary>Puts the tape head at a block, shows the program found from there in the editor and loads it.</summary>
@@ -1138,12 +1215,16 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     }
 
     /// <summary>Loads a .z80/.sna, puts its BASIC program in the editor and prepares its memory.</summary>
-    private void ImportSnapshot(string path)
+    private void ImportSnapshot(string path) => ImportSnapshot(path, Path.GetFileName(path), () => SnapshotFile.Load(path));
+
+    /// <param name="path">File opened (it goes to the recent list): the snapshot itself or the .zip that holds it.</param>
+    /// <param name="fileName">Name of the snapshot.</param>
+    private void ImportSnapshot(string path, string fileName, Func<SnapshotFile> load)
     {
         SnapshotFile snapshot;
         try
         {
-            snapshot = SnapshotFile.Load(path);
+            snapshot = load();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -1153,11 +1234,12 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         _recent.Add(path);
         var listing = BasicDetokenizer.Detokenize(snapshot.Memory);
-        string name = Path.GetFileNameWithoutExtension(path);
+        string name = Path.GetFileNameWithoutExtension(fileName);
         SetDocument(listing.Source.Length > 0 ? listing.Source : "10 ", null, name + ".bas");
         RecentFiles.SaveSessionFile(null);
 
         _snapshot = snapshot;
+        _snapshotName = fileName;
         // If the snapshot was saved before its program defined the UDGs (they are still the letters A-U),
         // work them out from the program like with a .bas file; otherwise show the snapshot's own.
         var snapshotUdgs = Spectrum48.ReadUdgs(snapshot.Memory);
@@ -1187,13 +1269,14 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             // Like any emulator: a 48K snapshot starts running straight away (games, machine code...).
             // Its BASIC stays in the editor; F5 runs that source, Ctrl+F5 restarts the snapshot.
             ResumeImportedSnapshot();
-            StatusText.Text = $"{Path.GetFileName(path)} en marcha ({snapshot.Format}, {basic}). " +
-                              (listing.LineCount == 0 ? "F5 o Ctrl+F5 lo vuelven a empezar." : "F5 ejecuta el BASIC del editor; Ctrl+F5 vuelve a empezar el snapshot.");
+            StatusText.Text = $"{fileName} en marcha ({snapshot.Format}, {basic}). " +
+                              (listing.LineCount == 0 ? "F5 o Ctrl+F5 lo vuelven a empezar." : "F5 ejecuta el BASIC del editor; Ctrl+F5 vuelve a empezar el snapshot.") +
+                              " Ctrl+F8 lo desensambla.";
             return;
         }
 
         var report = new StringBuilder();
-        report.AppendLine($"{Path.GetFileName(path)} ({snapshot.Format}, {snapshot.Hardware}): {basic}.");
+        report.AppendLine($"{fileName} ({snapshot.Format}, {snapshot.Hardware}): {basic}.");
         report.AppendLine("\nEs un snapshot de 128K y este emulador es de 48K: no se puede poner en marcha tal cual. " +
                           "Puedes ver, editar y ejecutar su BASIC (si lo tiene), pero los juegos en código máquina de 128K no funcionarán.");
         if (reservesMemory)
@@ -1204,7 +1287,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             foreach (var note in listing.Notes) report.AppendLine("• " + note);
         }
 
-        StatusText.Text = $"Importado {Path.GetFileName(path)} (128K): {basic}.";
+        StatusText.Text = $"Importado {fileName} (128K): {basic}.";
         DarkMessageBox.Show(this, report.ToString(), "Snapshot de 128K", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
