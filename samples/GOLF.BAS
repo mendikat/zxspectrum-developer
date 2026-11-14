@@ -1,25 +1,18 @@
 10 REM *** GOLF - CAMPEONATO DE 18 HOYOS ***
-11 REM Golf para ZX Spectrum 48K. Las reglas van en BASIC; el campo con scroll, la bola y el
-12 REM green ampliado son codigo maquina (fuente en GOLF.ASM), en hexadecimal en las lineas REM >.
-13 REM Teclas: Q/A o 7/6 cambian el angulo. ESPACIO, M o 0 arranca la barra de fuerza y otra
-14 REM pulsacion la fija. En el green solo cuenta la fuerza. T mientras apuntas: trucos.
-15 REM Par 72: 4 hoyos de par 3, 10 de par 4 y 4 de par 5. Se pierde con +3 en un hoyo o +4 en
-16 REM el total. Puntos: 5 por metro avanzado; al meter la bola 3000, 4000 o 5000 segun el par
-17 REM y 1000 mas por cada golpe bajo par. Lago o fuera de limites: +1 golpe.
 20 CLEAR 49151: BORDER 0: PAPER 0: INK 7: BRIGHT 0: CLS: LET hi=0: LET p=0: LET tt=0: LET lo=0
 30 DEF FN z$(n)=("00000"+STR$ n)(LEN STR$ n TO ): REM Numero con 6 cifras
 35 DEF FN r$(n)=("  "+STR$ n)(LEN STR$ n TO ): REM Numero alineado a la derecha en 3 columnas
 40 LET te=59136: LET tr=59392: LET cl=59648: REM Terreno, arboles y nubes de cada columna (8 m)
-50 DIM f(5): DIM l$(5,11): DIM n$(7,11): RESTORE 8100: FOR i=1 TO 7: READ n$(i): NEXT i: FOR i=1 TO 5: READ f(i),l$(i): NEXT i
-55 RESTORE 8200: DIM u(11,3): FOR i=1 TO 11: FOR j=1 TO 3: READ u(i,j): NEXT j: NEXT i: FOR i=0 TO 7: READ h: POKE 65496+i,h: NEXT i: REM Tabla de trucos y GDU Q (grados)
+50 DIM f(5): DIM l$(5,11): DIM n$(7,11): DIM v(7): RESTORE 8100: FOR i=1 TO 7: READ n$(i): NEXT i: FOR i=1 TO 7: READ v(i): NEXT i: FOR i=1 TO 5: READ f(i),l$(i): NEXT i
+55 RESTORE 8200: DIM u(11,3): FOR i=1 TO 11: FOR j=1 TO 3: READ u(i,j): NEXT j: NEXT i: FOR i=0 TO 7: READ h: POKE 65496+i,h: NEXT i: REM Tabla del caddie y GDU Q (grados)
 60 GO SUB 9000: RANDOMIZE USR 49152
 90 REM --- Presentacion (GDU: A-B golfista, C-D bandera, E-G arbol, H-J alamo) ---
 100 BORDER 0: PAPER 0: INK 7: BRIGHT 0: CLS
 110 PRINT AT 4,14; INK 6; BRIGHT 1;"GOLF"
 120 PRINT AT 7,1; INK 4;"Q/A o 7/6";AT 7,12; INK 7;"angulo del golpe";AT 8,1; INK 4;"ESPACIO";AT 8,12; INK 7;"arranca la fuerza";AT 9,1; INK 4;"ESPACIO";AT 9,12; INK 7;"fija la fuerza"
-125 PRINT AT 10,1; INK 4;"T";AT 10,12; INK 7;"trucos al apuntar"
+125 PRINT AT 10,1; INK 4;"T";AT 10,12; INK 7;"caddie (no en green)"
 140 PRINT AT 11,1; INK 5;"Hierba alta y bunker restan";AT 12,1;"fuerza. Lago o fuera: +1 golpe.";AT 13,1;"Los arboles paran la bola."
-150 PRINT AT 15,1; INK 2;"Pierdes con +3 en un hoyo o +4";AT 16,1;"en el total del campeonato."
+150 PRINT AT 15,1; INK 2;"Pierdes con +3 en un hoyo o +3";AT 16,1;"en el total del campeonato."
 160 PRINT AT 21,0; PAPER 4;"                                ";: PRINT AT 19,3; INK 6;CHR$ 144;AT 20,3;CHR$ 145
 170 FOR i=0 TO 2: PRINT AT 18+i,11; INK 4;CHR$ (148+i);AT 18+i,13;CHR$ (151+i);AT 18+i,19;CHR$ (148+i);AT 18+i,27; INK 2;CHR$ (146+(i>0)): NEXT i
 180 LET b$=FN z$(hi): PRINT AT 1,18; INK 7;"RECORD "; INK 6;b$
@@ -30,23 +23,23 @@
 210 LET p=0: LET tt=0: LET ho=0: RESTORE 8000
 300 REM --- Nuevo hoyo: pa par, d metros, hx hoyo, bx bola, g golpes ---
 310 LET ho=ho+1: READ pa: GO SUB 2000: LET g=0: LET bx=16
-320 CLS: GO SUB 1000: PRINT AT 8,12; INK 6; BRIGHT 1;"HOYO ";ho;AT 10,13; INK 7;"PAR ";pa;AT 12,11; INK 5;d;" METROS"
+320 CLS: GO SUB 1000: LET a$="HOYO "+STR$ ho: LET b$="PAR "+STR$ pa: LET c$=STR$ d+" METROS": PRINT AT 8,INT ((32-LEN a$)/2); INK 6; BRIGHT 1;a$;AT 10,INT ((32-LEN b$)/2); INK 7; BRIGHT 0;b$;AT 12,INT ((32-LEN c$)/2); INK 5;c$
 330 LET a$="TOTAL: AL PAR": IF tt>0 THEN LET a$="TOTAL: +"+STR$ tt
 335 IF tt<0 THEN LET a$="TOTAL: "+STR$ tt
 340 PRINT AT 15,16-LEN a$/2; INK 7;a$: FOR i=0 TO 4: BEEP .05,12+2*i: NEXT i: PAUSE 100
 400 REM --- Golpe en el campo (en el green, o si la bola paso el hoyo, se juega de putt) ---
 410 LET c=INT (bx/8): LET t=PEEK (te+c): IF t=4 OR bx>hx THEN GO TO 600
 420 LET w=INT (RND*19)-9: POKE 49174,w+256*(w<0): POKE 49175,f(t+1): POKE 49167,bx-256*INT (bx/256): POKE 49168,INT (bx/256)
-430 CLS: GO SUB 1000: GO SUB 1100: PRINT AT 2,0; INK 7;"FUERZA";AT 3,11; INK 5;l$(t+1);AT 1,25; INK 7;"VIENTO"
+430 CLS: GO SUB 1000: GO SUB 1100: PRINT AT 2,0; INK 7;"FUERZA";AT 3,11; INK 5;l$(t+1);AT 1,22; INK 7;"VIENTO"
 440 LET a$=STR$ (hx-bx)+" m": PRINT AT 3,32-LEN a$; INK 6;a$
 450 LET r=USR 49158: IF r=5 THEN GO SUB 3000: GO TO 430
 455 LET g=g+1: LET nx=PEEK 49167+256*PEEK 49168
-460 IF r=4 THEN LET p=p+5*(hx-bx): GO TO 800
+460 IF r=4 THEN LET p=p+10*INT ((hx-bx)/2+.5): GO TO 800
 470 IF r=0 THEN LET m$=l$(PEEK (te+INT (nx/8))+1)
 480 IF r=1 THEN LET m$="ARBOL! JUEGAS DESDE ATRAS": LET c=INT (nx/8)-1: GO SUB 1300
 490 IF r=2 THEN LET g=g+1: LET m$="AL AGUA! +1 GOLPE": LET c=INT (nx/8): GO SUB 1300
 500 IF r=3 THEN LET g=g+1: LET m$="FUERA DE LIMITES! +1 GOLPE": LET nx=bx
-510 IF nx>bx THEN LET p=p+5*(nx-bx)
+510 IF nx>bx THEN LET p=p+10*INT ((nx-bx)/2+.5): REM 5 puntos por metro, redondeados a decenas
 520 LET bx=nx: GO SUB 1000: GO SUB 1200: GO SUB 1400: IF lo THEN GO TO 900
 530 GO TO 400
 600 REM --- Green: la pantalla se amplia (4 pixeles por metro) y solo cuenta la fuerza ---
@@ -54,20 +47,20 @@
 620 IF pd>216 THEN LET pd=216
 630 POKE 49176,pd-256*INT (pd/256): POKE 49177,INT (pd/256): POKE 49180,INT (9.65*SQR (2*pd+24)): REM La barra llena rueda el doble de la distancia (mas 6 m)
 640 CLS: GO SUB 1000: GO SUB 1100: PRINT AT 2,0; INK 7;"FUERZA": LET a$=STR$ (INT (pd*2.5+.5)/10)+" m": PRINT AT 3,11; INK 5;"GREEN";AT 3,32-LEN a$; INK 6;a$
-650 LET r=USR 49161: IF r=5 THEN GO SUB 3500: GO TO 640
+650 LET r=USR 49161: IF r=5 THEN GO TO 640: REM En el green no hay consejos del caddie: la T no hace nada
 655 LET g=g+1
-660 IF r=4 THEN LET p=p+INT (pd*1.25): GO TO 800
-670 LET q=PEEK 49176+256*PEEK 49177: IF q<pd THEN LET p=p+INT ((pd-q)*1.25)
+660 IF r=4 THEN LET p=p+10*INT (pd/8+.5): GO TO 800
+670 LET q=PEEK 49176+256*PEEK 49177: IF q<pd THEN LET p=p+10*INT ((pd-q)/8+.5)
 680 LET pd=q: LET m$="A "+STR$ (INT (pd*2.5+.5)/10)+" m DEL HOYO": GO SUB 1000: GO SUB 1200: GO SUB 1400: IF lo THEN GO TO 900
 690 GO TO 620
-800 REM --- Bola dentro: bonus segun el par y 1000 por cada golpe bajo par ---
-810 LET dd=g-pa: LET tt=tt+dd: LET b=1000*pa: IF dd<0 THEN LET b=b-1000*dd
+800 REM --- Bola dentro: bonus segun el resultado (se dobla por cada golpe bajo par) ---
+810 LET dd=g-pa: LET tt=tt+dd: LET b=v(dd+5)
 820 LET p=p+b: GO SUB 1000: LET m$=n$(dd+5): IF g=1 THEN LET m$="HOYO EN UNO!"
 825 IF m$(LEN m$)=" " THEN LET m$=m$( TO LEN m$-1): GO TO 825
 830 FOR i=9 TO 13: PRINT AT i,4; PAPER 1; BRIGHT 1;"                        ": NEXT i
 840 LET a$="BONUS "+STR$ b: PRINT AT 10,16-LEN m$/2; PAPER 1; INK 6; BRIGHT 1;m$;AT 12,16-LEN a$/2; INK 7;a$
 850 FOR i=0 TO 12 STEP 3: BEEP .08,12+i: NEXT i: BEEP .3,24: PAUSE 120
-860 IF tt>=4 THEN LET m$="+4 EN EL TOTAL": GO TO 900
+860 IF tt>=3 THEN LET m$="+3 EN EL TOTAL": GO TO 900
 870 IF ho<18 THEN GO TO 300
 880 GO TO 950
 900 REM --- Fin de partida ---
@@ -77,8 +70,9 @@
 950 REM --- Campeon: los 18 hoyos sin pasarse ---
 955 LET a$="TOTAL: AL PAR": IF tt>0 THEN LET a$="TOTAL: +"+STR$ tt
 956 IF tt<0 THEN LET a$="TOTAL: "+STR$ tt
-960 FOR i=9 TO 14: PRINT AT i,3; PAPER 4; BRIGHT 1;"                          ": NEXT i: PRINT AT 10,12; PAPER 4; INK 0; BRIGHT 1;"CAMPEON!";AT 12,16-LEN a$/2;a$
-965 FOR i=0 TO 24 STEP 4: BEEP .1,i: NEXT i
+957 LET b=10000*(3-tt): LET p=p+b: LET b$="PREMIO "+STR$ b: REM Premio de campeon: 10000 por cada golpe por debajo de +3
+960 FOR i=9 TO 15: PRINT AT i,3; PAPER 4; BRIGHT 1;"                          ": NEXT i: PRINT AT 10,12; PAPER 4; INK 0; BRIGHT 1;"CAMPEON!";AT 12,16-LEN a$/2;a$;AT 14,16-LEN b$/2;b$
+965 FOR i=0 TO 24 STEP 4: BEEP .1,i: NEXT i: GO SUB 1000
 970 IF p>hi THEN LET hi=p: PRINT AT 13,9; PAPER 0; INK 6; FLASH 1;"NUEVO RECORD!"
 975 GO SUB 1000: PAUSE 50: PRINT #1;AT 1,8; INK 7;"PULSA UNA TECLA"
 980 IF INKEY$<>"" THEN GO TO 980
@@ -87,20 +81,19 @@
 1000 REM --- Marcador: puntos y record ---
 1010 LET a$=FN z$(p): LET b$=FN z$(hi): REM STR$ dentro de PRINT anula INK, por eso van antes
 1020 PRINT AT 0,0; INK 7;"PUNTOS "; INK 6;a$; INK 7;AT 0,19;"RECORD "; INK 6;b$: RETURN
-1100 REM --- Hoyo, par, golpe y total ---
-1110 PRINT AT 1,0; INK 7;"HOYO ";ho;" PAR ";pa;AT 1,14;"GOLPE ";g+1
+1100 REM --- Total respecto al par y maximo de golpes (abajo) ---
 1120 LET c$="AL PAR  ": IF tt>0 THEN LET c$="+"+STR$ tt+"      "
 1130 IF tt<0 THEN LET c$=STR$ tt+"      "
-1140 LET mx=pa+2: IF pa+3-tt<mx THEN LET mx=pa+3-tt: REM Golpes para meter la bola sin pasar de +2 en el hoyo ni de +3 en total
+1140 LET mx=pa+2: IF pa+2-tt<mx THEN LET mx=pa+2-tt: REM Golpes para meter la bola sin pasar de +2 en el hoyo ni en total
 1150 PRINT #1;AT 1,0; INK 5;"TOTAL ";c$;AT 1,15; INK 7;"MAXIMO ";mx;" GOLPES": RETURN
 1200 REM --- Mensaje en la parte de abajo ---
 1210 PRINT #1;AT 0,0; INK 6;m$;TAB 31;" ": PAUSE 60: PRINT #1;AT 0,0;TAB 31;" ": RETURN
 1300 REM --- Busca hacia atras desde la columna c un sitio sin agua y sin arboles en 3 columnas ---
 1310 IF c>2 AND (PEEK (tr+c)+PEEK (tr+c+1)+PEEK (tr+c+2)>0 OR PEEK (te+c)=3) THEN LET c=c-1: GO TO 1310
 1320 LET nx=8*c+4: RETURN
-1400 REM --- lo=1 si ya no se puede acabar el hoyo sin +3, ni la partida sin +4 ---
+1400 REM --- lo=1 si ya no se puede acabar el hoyo sin +3, ni la partida sin +3 ---
 1410 LET lo=0: IF g+1-pa>=3 THEN LET lo=1: LET m$="+3 EN ESTE HOYO"
-1420 IF NOT lo AND tt+g+1-pa>=4 THEN LET lo=1: LET m$="+4 EN EL TOTAL"
+1420 IF NOT lo AND tt+g+1-pa>=3 THEN LET lo=1: LET m$="+3 EN EL TOTAL"
 1430 RETURN
 2000 REM --- Genera el hoyo: terreno 0 calle, 1 hierba alta, 2 bunker, 3 lago, 4 green ---
 2010 RANDOMIZE USR 49164: LET d=140+INT (RND*61): IF pa=4 THEN LET d=300+INT (RND*101)
@@ -118,30 +111,30 @@
 2130 NEXT k
 2140 IF RND<.5 THEN FOR c=gs-2 TO gs-1: POKE te+c,2: POKE tr+c,0: NEXT c
 2150 FOR c=gs TO ge: POKE te+c,4: POKE tr+c,0: NEXT c
-2160 FOR k=1 TO 2+INT (nc/16): LET s=INT (RND*(nc-5)): LET wd=3+INT (RND*3): LET rw=5+INT (RND*6): POKE cl+s,rw: FOR c=s+1 TO s+wd-2: POKE cl+c,rw+16: NEXT c: POKE cl+s+wd-1,rw+32: NEXT k
+2160 FOR k=1 TO 2+INT (nc/16): LET s=1+INT (RND*(nc-7)): LET wd=3+INT (RND*3): LET rw=5+INT (RND*6): LET h=0: FOR c=s-1 TO s+wd: LET h=h+PEEK (cl+c): NEXT c: REM Una nube solo cabe si no pisa ni toca a otra
+2165 IF h=0 THEN POKE cl+s,rw: FOR c=s+1 TO s+wd-2: POKE cl+c,rw+16: NEXT c: POKE cl+s+wd-1,rw+32
+2167 NEXT k
 2170 LET ob=8*(ge+3): POKE 49169,hx-256*INT (hx/256): POKE 49170,INT (hx/256): POKE 49171,ob-256*INT (ob/256): POKE 49172,INT (ob/256): POKE 49173,nc
 2180 RANDOMIZE USR 49155: RETURN
-3000 REM --- Trucos en el campo (tecla T): metros segun angulo, fuerza, viento y terreno ---
-3010 LET an=PEEK 49178+1: LET lf=(f(t+1)/255)^2: GO SUB 3900: PRINT AT 2,13; PAPER 1; INK 6; BRIGHT 1;"TRUCOS";AT 3,1; INK 5; BRIGHT 0;"ANG VUELO TOTAL VIENTO AHORA"
-3020 FOR i=1 TO 11: LET ah=INT (lf*(u(i,2)+w*u(i,3))+.5): LET a$=FN r$(5*i+5)+CHR$ 160+"  "+FN r$(u(i,1))+"   "+FN r$(u(i,2))+"     "+STR$ u(i,3)+"    "+FN r$(ah)
-3030 PRINT AT 3+i,1; PAPER 1; INK 7-(i=an); BRIGHT (i=an);a$: NEXT i
-3040 PRINT AT 15,1; PAPER 1; INK 5;"Barra llena, calle, sin viento.";AT 16,1;"TOTAL suma el bote y la rodada.";AT 17,1;"VIENTO: metros por punto.";AT 18,1;"AHORA: con tu viento y terreno.";AT 19,1;"Hierba alta -1/3, bunker -1/2.";AT 20,1;"Media barra, media distancia."
-3050 LET ah=INT (lf*(u(an,2)+w*u(an,3))+.5): LET dh=hx-bx: LET a$=STR$ dh+" m: ": IF dh>ah THEN LET a$=a$+"NO LLEGAS (MAXIMO "+STR$ ah+" m)": GO TO 3070
-3060 LET pw=INT (32*dh/ah+.5): GO SUB 3800: LET a$=a$+c$
-3070 PRINT AT 21,1; PAPER 1; INK 6; BRIGHT 1;a$: PRINT #1;AT 0,1; INK 5;"(el viento cambia en el vuelo)": GO TO 3950
-3500 REM --- Trucos en el green: casillas de la barra segun la distancia ---
-3510 GO SUB 3900: PRINT AT 2,8; PAPER 1; INK 6; BRIGHT 1;"TRUCOS DEL GREEN";AT 4,1; INK 5; BRIGHT 0;"Con la barra llena la bola";AT 5,1;"rueda el doble de la distancia";AT 6,1;"y 6 m mas. Si llega rapida,";AT 7,1;"salta por encima del hoyo.";AT 9,1;"DISTANCIA     CASILLAS DE 16"
-3520 PRINT AT 10,3; PAPER 1; INK 7;"1 m";AT 10,15;"2 Y MEDIA";AT 11,3;"2 m";AT 11,15;"3 Y MEDIA";AT 12,3;"3 m";AT 12,15;"4 Y MEDIA";AT 13,3;"4 m";AT 13,15;"5";AT 14,3;"5 m";AT 14,15;"5 Y MEDIA"
-3530 PRINT AT 15,3; PAPER 1; INK 7;"6-7 m";AT 15,15;"6";AT 16,3;"8-10 m";AT 16,15;"6 Y MEDIA";AT 17,3;"11-16 m";AT 17,15;"7";AT 18,3;"17 m o mas";AT 18,15;"7 Y MEDIA";AT 19,1; INK 5;"(a mas de 44 m no suele entrar)"
-3540 LET dg=pd/4: LET q=32*dg/(2*dg+6)+1: IF q>15 THEN LET q=15
-3550 LET pw=INT (q+.5): GO SUB 3800: LET a$=STR$ (INT (pd*2.5+.5)/10)+" m: "+c$: PRINT AT 21,1; PAPER 1; INK 6; BRIGHT 1;a$: GO TO 3950
-3800 REM --- c$: posicion de la barra para la fuerza pw (1-32); cada casilla son 2 puntos ---
+3000 REM --- Consejos del caddie en el campo (tecla T): hasta donde llega la bola con cada angulo ---
+3010 LET an=PEEK 49178+1: LET lf=(f(t+1)/255)^2: LET dh=hx-bx: GO SUB 3900: PRINT AT 3,6; PAPER 1; INK 6; BRIGHT 1;"CONSEJOS DEL CADDIE": LET a$="Al hoyo quedan "+STR$ dh+" m": PRINT AT 4,1; PAPER 1; INK 7; BRIGHT 1;a$
+3015 PRINT AT 5,1; PAPER 1; INK 5;"Si llenas la barra, con este";AT 6,1;"viento y desde aqui, la bola:";AT 7,1; INK 6;"ANGULO";AT 7,11;"CAE A";AT 7,19;"SE PARA A"
+3020 FOR i=1 TO 11: LET ah=INT (lf*(u(i,2)+w*u(i,3))+.5): LET ca=INT (lf*u(i,1)*(1+w*u(i,3)/u(i,2))+.5): LET a$=CHR$ (32+30*(i=an))+FN r$(5*i+5)+CHR$ 160+"      "+FN r$(ca)+" m     "+FN r$(ah)+" m"
+3030 PRINT AT 7+i,1; PAPER 1; INK 7-(i=an); BRIGHT (i=an);a$: NEXT i
+3040 REM Si con el angulo elegido no llega, busca el angulo mas cercano que llegue o el que mas lejos llega
+3050 LET g$=CHR$ 160: LET ah=INT (lf*(u(an,2)+w*u(an,3))+.5): IF dh<=ah THEN LET a$="Con "+STR$ (5*an+5)+g$+" llegas. Para la barra:": LET pw=INT (32*dh/ah+.5): GO TO 3090
+3055 LET bi=0: LET bd=99: LET mi=1: LET mv=0: FOR i=1 TO 11: LET v=INT (lf*(u(i,2)+w*u(i,3))+.5): IF v>mv THEN LET mv=v: LET mi=i
+3060 IF v>=dh AND ABS (i-an)<bd THEN LET bi=i: LET bd=ABS (i-an)
+3065 NEXT i: IF bi THEN LET a$="Con "+STR$ (5*an+5)+g$+" no llegas. Usa "+STR$ (5*bi+5)+g$+":": LET ah=INT (lf*(u(bi,2)+w*u(bi,3))+.5): LET pw=INT (32*dh/ah+.5): GO TO 3090
+3070 LET pw=32: LET a$="No llegas. Usa "+STR$ (5*mi+5)+g$+" y a tope:": IF mi=an THEN LET a$="No llegas ni a tope. Acercate:"
+3090 PRINT AT 19,1; PAPER 1; INK 6; BRIGHT 1;a$: LET br=20: GO SUB 3800: GO TO 3950
+3800 REM --- Dibuja en la fila br la barra de fuerza (columnas 7-22, como la del juego) llena hasta pw (1-32) y una flecha debajo ---
 3810 IF pw<1 THEN LET pw=1
-3820 LET cs=INT (pw/2): LET c$="CASILLA "+STR$ cs: IF pw>2*cs THEN LET c$=c$+" Y MEDIA"
-3830 IF cs=0 THEN LET c$="MEDIA CASILLA"
-3840 LET c$=c$+" DE 16": RETURN
-3900 REM --- Ventana de trucos: filas 2-21 en azul y lineas de abajo limpias ---
-3910 FOR i=2 TO 21: PRINT AT i,0; PAPER 1;"                                ": NEXT i
+3815 IF pw>32 THEN LET pw=32
+3820 PRINT AT br,0; PAPER 1; INK 7;"FUERZA": FOR k=1 TO 16: LET v=pw-2*k+2: PRINT AT br,6+k; PAPER 0; INK 4+2*(k>6)-4*(k>11); BRIGHT 1;CHR$ (32+111*(v>1)+106*(v=1)): NEXT k
+3830 PRINT AT br+1,6+INT ((pw+1)/2); PAPER 1; INK 6; BRIGHT 1;CHR$ 94;" AQUI": RETURN
+3900 REM --- Ventana del caddie: filas 3-21 en azul y lineas de abajo limpias ---
+3910 FOR i=3 TO 21: PRINT AT i,0; PAPER 1;"                                ": NEXT i
 3920 PRINT #1;AT 0,0;TAB 31;" ";AT 1,0;TAB 31;" ": RETURN
 3950 REM --- Espera una tecla (soltando antes la T) y vuelve al golpe ---
 3960 PRINT #1;AT 1,8; INK 7; FLASH 1;"PULSA UNA TECLA"
@@ -151,10 +144,11 @@
 3990 PRINT #1;AT 0,0;TAB 31;" ";AT 1,0;TAB 31;" ": RETURN
 7990 REM --- Pares de los 18 hoyos (4 de par 3, 10 de par 4, 4 de par 5: total 72) ---
 8000 DATA 4,4,3,5,4,4,3,4,5,4,3,4,5,4,4,3,4,5
-8090 REM --- Nombres del resultado (-4 a +2) y terreno: fuerza (255 entera) y nombre ---
+8090 REM --- Nombres y bonus del resultado (-4 a +2) y terreno: fuerza (255 entera) y nombre ---
 8100 DATA "CONDOR","ALBATROS","EAGLE","BIRDIE","PAR","BOGEY","DOBLE BOGEY"
+8105 DATA 48000,24000,12000,6000,3000,1000,0
 8110 DATA 255,"CALLE",210,"HIERBA ALTA",175,"BUNKER",255,"LAGO",255,"GREEN"
-8190 REM --- Trucos: vuelo y total con la barra llena (calle, sin viento) y metros por punto de viento, de 10 a 60 grados; GDU de grados ---
+8190 REM --- Caddie: vuelo y total con la barra llena (calle, sin viento) y metros por punto de viento, de 10 a 60 grados; GDU de grados ---
 8200 DATA 67,101,1,101,137,1,133,171,2,157,197,2,178,219,3,195,236,4,204,244,5,208,247,6,205,241,6,194,226,7,179,208,8
 8210 DATA 48,72,72,48,0,0,0,0
 8990 REM --- Cargador: el decodificador (en el bufer de impresora) pasa el hexadecimal de las lineas REM > a 49152 ---
@@ -178,7 +172,7 @@
 9110 REM >1F7C1FAD6FAC67221EC0E1C9AF956F9F9467C9C52100000E00060829CB111730041930010C10F46C61C1C90E003EFBDBFE471F3802CBC1CB602002CBD93EEFDB
 9111 REM >FE471F3802CBD1CB582002CBC1CB602002CBC93EFDDBFE1F3802CBC93E7FDBFE471F3802CBD1CB502002CBD179C93E10D3FE793D20FDAFD3FE793D20FD10EFC9
 9112 REM >01141818E901280418E401780C18DF01500618DA0600CD75C2E610D3FE480D20FD10F3AFD3FEC9CD30C3CD65C3C3A0C33A1BC05F0107027BFE023807D6025F3E
-9113 REM >251806571E003E2382D5CDE6C179D6075F1600E521A1CB197EE1CD16C2D10C79FE1720D3C90119023A34C0B721D5CAC22EC23A16C0B721D9CACA2EC2CB7F280D
+9113 REM >251806571E003E2382D5CDE6C179D6075F1600E521A1CB197EE1CD16C2D10C79FE1720D3C9011D013A34C0B721D5CAC22EC23A16C0B721D9CACA2EC2CB7F280D
 9114 REM >ED44F53E27CDF3C10C3E2D1809F53E28CDF3C10C3E2BCD0AC20CF1C630C30AC20100033A34C0B721CACAC22EC221C2CACD2EC23A1AC05F878783C60A162F14D6
 9115 REM >0A30FBC63AF57ACD0AC20CF1CD0AC20C3E26C3F3C13A31C0473A30C04FCD61C20CCD61C204CD61C20DC361C2AF322FC03A24C0CB7F2801AFFE77D0473E969032
 9116 REM >31C03A1DC06F2600292929EB2A21C0B7ED52D87CB7C07DFEFFC83230C0CDD5C33E01322FC0C93A2FC0B7C8AF322FC0C3D5C33A34C0B7201D3A1DC0473A32C090

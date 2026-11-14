@@ -8,9 +8,9 @@
 ;    49155  construye el mapa del hoyo a partir de TERR, TREE y CLOUD
 ;    49158  golpe en el campo: apuntar, fuerza, vuelo y rodadura.
 ;           Devuelve 0 parada, 1 arbol, 2 lago, 3 fuera de limites, 4 hoyo,
-;           5 si se pulso T mientras apuntaba (BASIC muestra los trucos)
+;           5 si se pulso T mientras apuntaba (BASIC muestra los consejos del caddie)
 ;    49161  golpe en el green (pantalla ampliada, solo fuerza).
-;           Devuelve 0 parada (PUTTD = nueva distancia), 4 hoyo o 5 trucos
+;           Devuelve 0 parada (PUTTD = nueva distancia), 4 hoyo o 5 si se pulso T (BASIC la ignora: no hay caddie en el green)
 ;    49164  borra terreno, arboles y nubes
 ;
 ;  Variables que comparte con BASIC (49167-49180): ver mas abajo.
@@ -78,7 +78,7 @@ BSY     DB 0
 GCOL    DB 0            ; columna del golfista
 GFRAME  DB 0            ; postura: 0 preparado, 1 arriba, 2 final, 3 putt atras
 MODE    DB 0            ; 0 campo, 1 green
-TIPS    DB 0            ; 1 si se pulso T para ver los trucos
+TIPS    DB 0            ; 1 si se pulso T para ver los consejos del caddie
 KREP    DB 0
 PREL    DB 0
 PDIR    DB 0
@@ -560,7 +560,7 @@ ml2:    djnz ml1
         ret
 
 ; Teclado: bit 0 arriba (Q, 7), bit 1 abajo (A, 6), bit 2 golpe (ESPACIO, M, 0),
-; bit 3 trucos (T)
+; bit 3 consejos del caddie (T)
 keys:   ld c,0
         ld a,$FB
         in a,($FE)
@@ -638,7 +638,7 @@ sw2:    dec c
         ret
 
 ; =====================================================================
-;  Marcador: barra de fuerza, viento y angulo (filas 2 y 3)
+;  Marcador: viento (fila 1), barra de fuerza y angulo (filas 2 y 3)
 ; =====================================================================
 panel:  call drawbar
         call drawwind
@@ -679,7 +679,7 @@ db2:    push de
         ret
 
 drawwind:
-        ld bc,$0219
+        ld bc,$011D     ; fila 1, a la derecha del rotulo VIENTO
         ld a,(MODE)
         or a
         ld hl,TBLK3
