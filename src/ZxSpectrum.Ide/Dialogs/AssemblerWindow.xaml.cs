@@ -130,6 +130,62 @@ public partial class AssemblerWindow : Window
         }
     }
 
+    // ----- Edit commands -------------------------------------------------------------
+
+    private void Undo_Executed(object sender, ExecutedRoutedEventArgs e) => Editor.Undo();
+
+    private void Redo_Executed(object sender, ExecutedRoutedEventArgs e) => Editor.Redo();
+
+    private void Cut_Executed(object sender, ExecutedRoutedEventArgs e) => Editor.Cut();
+
+    private void Copy_Executed(object sender, ExecutedRoutedEventArgs e) => Editor.Copy();
+
+    private void Paste_Executed(object sender, ExecutedRoutedEventArgs e) => Editor.Paste();
+
+    private void SelectAll_Executed(object sender, ExecutedRoutedEventArgs e) => Editor.SelectAll();
+
+    private void Find_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        var findWindow = new FindReplaceWindow(Editor);
+        findWindow.Owner = this;
+        findWindow.Open(false);
+    }
+
+    private void Replace_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        var findWindow = new FindReplaceWindow(Editor);
+        findWindow.Owner = this;
+        findWindow.Open(true);
+    }
+
+    private void FindNext_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        var findWindow = new FindReplaceWindow(Editor);
+        findWindow.Open(false);
+        findWindow.FindNext(false);
+    }
+
+    private void FindPrevious_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        var findWindow = new FindReplaceWindow(Editor);
+        findWindow.Open(false);
+        findWindow.FindNext(true);
+    }
+
+    private void GoToStart_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        Editor.TextArea.Caret.Offset = 0;
+        Editor.ScrollToHome();
+        Editor.Focus();
+    }
+
+    private void GoToEnd_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        Editor.TextArea.Caret.Offset = Editor.Document.TextLength;
+        Editor.ScrollToEnd();
+        Editor.Focus();
+    }
+
     // ----- Assembling --------------------------------------------------------------
 
     private AsmResult Assemble()

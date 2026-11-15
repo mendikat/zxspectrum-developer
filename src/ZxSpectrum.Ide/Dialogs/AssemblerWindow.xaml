@@ -2,9 +2,25 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+        xmlns:local="clr-namespace:ZxSpectrum.Ide"
         Title="Ensamblador Z80 — ZX Developer" Icon="{StaticResource AppIcon}"
         Width="1360" Height="840" MinWidth="980" MinHeight="560"
         WindowStartupLocation="CenterOwner" PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Undo" Executed="Undo_Executed" />
+        <CommandBinding Command="ApplicationCommands.Redo" Executed="Redo_Executed" />
+        <CommandBinding Command="ApplicationCommands.Cut" Executed="Cut_Executed" />
+        <CommandBinding Command="ApplicationCommands.Copy" Executed="Copy_Executed" />
+        <CommandBinding Command="ApplicationCommands.Paste" Executed="Paste_Executed" />
+        <CommandBinding Command="ApplicationCommands.SelectAll" Executed="SelectAll_Executed" />
+        <CommandBinding Command="local:IdeCommands.Find" Executed="Find_Executed" />
+        <CommandBinding Command="local:IdeCommands.Replace" Executed="Replace_Executed" />
+        <CommandBinding Command="local:IdeCommands.FindNext" Executed="FindNext_Executed" />
+        <CommandBinding Command="local:IdeCommands.FindPrevious" Executed="FindPrevious_Executed" />
+        <CommandBinding Command="local:IdeCommands.GoToStart" Executed="GoToStart_Executed" />
+        <CommandBinding Command="local:IdeCommands.GoToEnd" Executed="GoToEnd_Executed" />
+    </Window.CommandBindings>
 
     <Window.Resources>
         <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -31,15 +47,80 @@
     </Window.Resources>
 
     <DockPanel>
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top">
+            <MenuItem Header="_Archivo">
+                <MenuItem Header="_Nuevo" Click="New_Click" InputGestureText="Ctrl+N">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Abrir..." Click="Open_Click" InputGestureText="Ctrl+O">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8E5;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Guardar" Click="Save_Click" InputGestureText="Ctrl+S">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74E;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="E_dición">
+                <MenuItem Header="_Deshacer" Command="ApplicationCommands.Undo" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7A7;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Rehacer" Command="ApplicationCommands.Redo" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7A6;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Cor_tar" Command="ApplicationCommands.Cut" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C6;" Foreground="{StaticResource IconRed}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Copiar" Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Pegar" Command="ApplicationCommands.Paste" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE77F;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Seleccionar todo" Command="ApplicationCommands.SelectAll" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B3;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Buscar..." Command="local:IdeCommands.Find" InputGestureText="Ctrl+F">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Buscar si_guiente" Command="local:IdeCommands.FindNext" InputGestureText="F3">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Buscar a_nterior" Command="local:IdeCommands.FindPrevious" InputGestureText="Mayús+F3">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70E;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="R_eemplazar..." Command="local:IdeCommands.Replace" InputGestureText="Ctrl+H">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8AB;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Ir al _principio" Command="local:IdeCommands.GoToStart" InputGestureText="Ctrl+Inicio">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74A;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Ir al _final" Command="local:IdeCommands.GoToEnd" InputGestureText="Ctrl+Fin">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74B;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Ejecutar">
+                <MenuItem Header="_Ejecutar" Click="Run_Click" InputGestureText="F5">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Ensamblar" Click="Assemble_Click" InputGestureText="F7">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Cargar en memoria" Click="Load_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+        </Menu>
         <ToolBarTray DockPanel.Dock="Top">
             <ToolBar>
-                <Button Style="{StaticResource ToolButton}" Click="New_Click" ToolTip="Nuevo programa en ensamblador">
+                <Button Style="{StaticResource ToolButton}" Click="New_Click" ToolTip="Nuevo programa en ensamblador (Ctrl+N)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8A5;" Foreground="{StaticResource IconGray}" />
                         <TextBlock Text="Nuevo" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="Open_Click" ToolTip="Abrir un archivo .asm">
+                <Button Style="{StaticResource ToolButton}" Click="Open_Click" ToolTip="Abrir un archivo .asm (Ctrl+O)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8E5;" Foreground="{StaticResource IconYellow}" />
                         <TextBlock Text="Abrir" />
@@ -68,13 +149,6 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE896;" Foreground="{StaticResource IconMagenta}" />
                         <TextBlock Text="Cargar en memoria" />
-                    </StackPanel>
-                </Button>
-                <Separator />
-                <Button Style="{StaticResource ToolButton}" Click="ShowTv_Click" ToolTip="Ir a la pantalla del Spectrum (F6)">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE7F4;" Foreground="{StaticResource IconMagenta}" />
-                        <TextBlock Text="Ver la TV" />
                     </StackPanel>
                 </Button>
             </ToolBar>
