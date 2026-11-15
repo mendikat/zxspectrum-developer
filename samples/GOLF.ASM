@@ -1,19 +1,21 @@
 ; =====================================================================
 ;  GOLF - motor del juego en codigo maquina (Z80)
-;  Se usa desde GOLF.BAS, que lo guarda en hexadecimal en sus lineas
-;  "REM >" y lo copia a 49152 al arrancar.
+;  Se usa desde GOLF.BAS, que lo guarda en binario en sus lineas "REM >"
+;  y lo copia a 53248 al arrancar (las lineas "REM <" llevan la pantalla
+;  de presentacion comprimida, que el mismo cargador copia a SCRBUF).
 ;
 ;  Entradas (RANDOMIZE USR / LET x=USR):
-;    49152  copia graficos a los GDU A-P y borra el campo
-;    49155  construye el mapa del hoyo a partir de TERR, TREE y CLOUD
-;    49158  golpe en el campo: apuntar, fuerza, vuelo y rodadura.
+;    53248  copia graficos a los GDU A-P y borra el campo
+;    53251  construye el mapa del hoyo a partir de TERR, TREE y CLOUD
+;    53254  golpe en el campo: apuntar, fuerza, vuelo y rodadura.
 ;           Devuelve 0 parada, 1 arbol, 2 lago, 3 fuera de limites, 4 hoyo,
 ;           5 si se pulso T mientras apuntaba (BASIC muestra los consejos del caddie)
-;    49161  golpe en el green (pantalla ampliada, solo fuerza).
+;    53257  golpe en el green (pantalla ampliada, solo fuerza).
 ;           Devuelve 0 parada (PUTTD = nueva distancia), 4 hoyo o 5 si se pulso T (BASIC la ignora: no hay caddie en el green)
-;    49164  borra terreno, arboles y nubes
+;    53260  borra terreno, arboles y nubes
+;    53277  descomprime en la pantalla el dibujo de presentacion (SCRBUF)
 ;
-;  Variables que comparte con BASIC (49167-49180): ver mas abajo.
+;  Variables que comparte con BASIC (53263-53276): ver mas abajo.
 ;  El mundo mide 1 metro por pixel; cada columna del mapa son 8 metros.
 ;  Pantalla: filas 0-3 marcador, filas 4-18 cielo, 19-21 terreno.
 ; =====================================================================
@@ -25,6 +27,7 @@ TERRP   EQU $E7         ; pagina del terreno (59136): 0 calle, 1 hierba alta,
 TREEP   EQU $E8         ; pagina de los arboles (59392): 0 no, 1 alamo, 2 copa redonda
 CLOUDP  EQU $E9         ; pagina de las nubes (59648): fila + 16 * pieza (0 izq, 1 centro, 2 der)
 UDG     EQU 65368
+SCRBUF  EQU $EA00       ; pantalla de presentacion comprimida (la copia el cargador de BASIC)
 ROMFONT EQU $3C00
 
 GRAV    EQU 20          ; gravedad (8.8 pixeles por fotograma^2)
@@ -39,7 +42,7 @@ PCAPT   EQU 102         ; velocidad maxima para que el putt entre (0,4 px/fotogr
 BALL0   EQU 28          ; x de la bola en la pantalla del green
 TREEH   EQU 24          ; altura de los arboles (pixeles)
 
-        ORG 49152
+        ORG 53248
         jp init
         jp build
         jp shot
@@ -47,16 +50,17 @@ TREEH   EQU 24          ; altura de los arboles (pixeles)
         jp clrworld
 
 ; ----- Variables compartidas con BASIC -----
-BALLX   DW 16           ; 49167 x de la bola (metros desde el borde izquierdo)
-HOLEX   DW 0            ; 49169 x del hoyo
-OBX     DW 0            ; 49171 a partir de aqui, fuera de limites
-NCOLS   DB 32           ; 49173 columnas del hoyo (32-96)
-WIND    DB 0            ; 49174 viento con signo (-9..9), positivo a favor
-LIE     DB 255          ; 49175 fuerza segun el terreno (255 calle)
-PUTTD   DW 0            ; 49176 distancia al hoyo en el green (4 px por metro)
-ANGLE   DB 7            ; 49178 angulo: 0-10 = 10-60 grados (7 = 45)
-POWER   DB 0            ; 49179 fuerza elegida (0-32)
-PUTKV   DB 143          ; 49180 alcance de la barra en el green (BASIC lo ajusta a la distancia)
+BALLX   DW 16           ; 53263 x de la bola (metros desde el borde izquierdo)
+HOLEX   DW 0            ; 53265 x del hoyo
+OBX     DW 0            ; 53267 a partir de aqui, fuera de limites
+NCOLS   DB 32           ; 53269 columnas del hoyo (32-96)
+WIND    DB 0            ; 53270 viento con signo (-9..9), positivo a favor
+LIE     DB 255          ; 53271 fuerza segun el terreno (255 calle)
+PUTTD   DW 0            ; 53272 distancia al hoyo en el green (4 px por metro)
+ANGLE   DB 7            ; 53274 angulo: 0-10 = 10-60 grados (7 = 45)
+POWER   DB 0            ; 53275 fuerza elegida (0-32)
+PUTKV   DB 143          ; 53276 alcance de la barra en el green (BASIC lo ajusta a la distancia)
+        jp title        ; 53277 dibujo de presentacion
 
 ; ----- Variables internas -----
 CAM     DB 0            ; primera columna visible
@@ -117,6 +121,91 @@ clrworld:
         ld (hl),0
         ldir
         ret
+
+; =====================================================================
+;  title: descomprime el dibujo de presentacion de SCRBUF a la pantalla
+;
+;  Formato (LZ por bits): 16 bytes con los valores mas frecuentes y luego
+;  un flujo de bits (de 8 en 8, del bit 7 al 0) mezclado con bytes sueltos:
+;    0 0 + byte           literal
+;    0 1 + 4 bits         literal de la tabla
+;    1 0 + gamma(n)       copia n+1 bytes desde el ultimo desplazamiento
+;    1 1 + gamma(h+1) + l nuevo desplazamiento h*256+l (h=255: fin), y
+;                         copia n+1 bytes (gamma(n) detras)
+;  gamma(v): parejas "0 b" con los bits de v bajo el mas alto y un "1" final.
+; =====================================================================
+title:  ld hl,SCRBUF
+        ld de,16384
+        ld (utab),hl
+        ld bc,16
+        add hl,bc
+        ld a,$80
+        ld (ubits),a
+upl:    call ubit
+        jr c,umatch
+        call ubit
+        jr c,ushort
+        ldi                     ; literal
+        jr upl
+ushort: ld bc,$0400             ; b = 4 bits, c = indice
+us1:    call ubit
+        rl c
+        djnz us1
+        push hl
+        ld hl,(utab)
+        add hl,bc
+        ld a,(hl)
+        ld (de),a
+        inc de
+        pop hl
+        jr upl
+umatch: call ubit
+        jr nc,urep              ; mismo desplazamiento que la ultima vez
+        call ugamma
+        dec bc                  ; c = byte alto del desplazamiento
+        ld a,c
+        inc a
+        ret z                   ; 255: fin
+        ld b,c
+        ld c,(hl)
+        inc hl
+        ld (uoff),bc
+urep:   call ugamma
+        inc bc                  ; n+1 bytes
+        push hl
+        push bc
+        ld h,d
+        ld l,e
+        ld bc,(uoff)
+        and a
+        sbc hl,bc
+        pop bc
+        ldir
+        pop hl
+        jr upl
+
+; ubit: siguiente bit del flujo en el acarreo
+ubit:   ld a,(ubits)
+        add a,a
+        jr nz,ub1
+        ld a,(hl)               ; byte de bits gastado: el 1 que entra por la
+        inc hl                  ; derecha marca cuando se acaba el siguiente
+        rla
+ub1:    ld (ubits),a
+        ret
+
+; ugamma: bc = numero en gamma entrelazado
+ugamma: ld bc,1
+ug1:    call ubit
+        ret c
+        call ubit
+        rl c
+        rl b
+        jr ug1
+
+utab    DW 0
+uoff    DW 0
+ubits   DB 0
 
 ; =====================================================================
 ;  build: rellena MAP con las baldosas de cada columna
