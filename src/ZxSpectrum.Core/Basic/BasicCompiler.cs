@@ -19,6 +19,9 @@ public sealed class BasicCompilation
     public required IReadOnlyList<SourceLine> Lines { get; init; }
     public required IReadOnlyList<Diagnostic> Diagnostics { get; init; }
 
+    /// <summary>Settings written in a <c>REM @zxdev ...</c> line (see <see cref="RunDirectives"/>).</summary>
+    public RunDirectives Directives { get; init; } = RunDirectives.None;
+
     public bool HasErrors => Diagnostics.Any(d => d.IsError);
 
     /// <summary>BASIC line number → 0-based line in the source text.</summary>
@@ -55,6 +58,7 @@ public static class BasicCompiler
         var diagnostics = new List<Diagnostic>();
         var lines = new List<SourceLine>();
         var references = new List<(int SourceIndex, LineReference Reference)>();
+        var rems = new List<(string Text, int Line, int Column)>();
 
         string[] textLines = source.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         for (int index = 0; index < textLines.Length; index++)
@@ -83,6 +87,9 @@ public static class BasicCompiler
                     "La línea 0 funciona, pero en un Spectrum real no se puede escribir ni editar.", DiagnosticSeverity.Warning));
 
             var tokens = BasicLexer.Lex(text, i, index, diagnostics);
+            for (int t = 1; t < tokens.Count; t++)
+                if (tokens[t].Kind == BasicTokenKind.RemText && tokens[t - 1].IsKeyword(BasicKeywords.Rem))
+                    rems.Add((text.Substring(tokens[t].Start, tokens[t].Length), index, tokens[t].Start));
             var line = new SourceLine
             {
                 SourceIndex = index,
@@ -110,9 +117,10 @@ public static class BasicCompiler
 
         CheckLineNumbers(lines, diagnostics);
         CheckReferences(lines, references, diagnostics);
+        var directives = RunDirectives.Read(rems, diagnostics);
 
         diagnostics.Sort((a, b) => a.Line != b.Line ? a.Line.CompareTo(b.Line) : a.Column.CompareTo(b.Column));
-        return new BasicCompilation { Lines = lines, Diagnostics = diagnostics };
+        return new BasicCompilation { Lines = lines, Diagnostics = diagnostics, Directives = directives };
     }
 
     private static void CheckLineNumbers(List<SourceLine> lines, List<Diagnostic> diagnostics)

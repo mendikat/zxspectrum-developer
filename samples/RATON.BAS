@@ -1,8 +1,9 @@
 10 REM *** RATON GLOTON ***
-11 REM Laberinto para ZX Spectrum 48K
-12 REM Teclas: Q arriba, A abajo, O izquierda, P derecha (o 5-8)
-13 REM Come las migas y huye de los fantasmas. El queso los asusta.
-14 REM Las frutas que salen en el centro dan puntos extra.
+11 REM @zxdev speed=3
+12 REM Laberinto para ZX Spectrum 48K
+13 REM Teclas: Q arriba, A abajo, O izquierda, P derecha (o 5-8)
+14 REM Come las migas y huye de los fantasmas. El queso los asusta.
+15 REM Las frutas que salen en el centro dan puntos extra.
 20 GO TO 1000
 90 REM --- Bucle principal: el raton ---
 100 LET h=1-h: LET q=(q+4)*(q+4<qp): LET a=f(CODE INKEY$+1): IF a THEN LET w=a

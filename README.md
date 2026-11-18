@@ -8,6 +8,7 @@ Entorno de desarrollo para **ZX Spectrum 48K** escrito en C# / .NET 10. El proye
 
 - **Emulación Spectrum 48K**: CPU Z80, bus/memoria, ULA básica, renderizado de pantalla, beeper, joystick e inyección de teclado.
 - **Sinclair BASIC**: lexer, tokenizador/detokenizador, compilador, comprobación sintáctica, renumeración y utilidades de números/UDG.
+- **Velocidad por programa**: una línea `REM @zxdev speed=2.5` (entero o decimal, de 0.1 a 10) hace que ese programa se ejecute con la CPU a esa velocidad; al terminar, el control de velocidad vuelve a donde estaba. En un Spectrum real es un REM normal. Fuera de x1 no hay sonido.
 - **Z80 / código máquina**: ensamblador, desensamblador y cargador de código máquina.
 - **Snapshots**: carga/gestión de formatos `.SNA` y `.Z80`.
 - **Cintas**: abre archivos `.TAP` y `.TZX`; los bloques estándar se cargan al instante y los cargadores propios (turbo, protecciones) leen la señal de la cinta.

@@ -8,11 +8,15 @@
         Icon="{StaticResource AppIcon}"
         WindowStartupLocation="CenterScreen">
 
+    <Window.InputBindings>
+        <KeyBinding Key="W" Modifiers="Control" Command="ApplicationCommands.Close" />
+    </Window.InputBindings>
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.New" Executed="New_Executed" />
         <CommandBinding Command="ApplicationCommands.Open" Executed="Open_Executed" />
         <CommandBinding Command="ApplicationCommands.Save" Executed="Save_Executed" />
         <CommandBinding Command="ApplicationCommands.SaveAs" Executed="SaveAs_Executed" />
+        <CommandBinding Command="ApplicationCommands.Close" Executed="CloseFile_Executed" CanExecute="CloseFile_CanExecute" />
         <CommandBinding Command="local:IdeCommands.Run" Executed="Run_Executed" />
         <CommandBinding Command="local:IdeCommands.Break" Executed="Break_Executed" />
         <CommandBinding Command="local:IdeCommands.Reset" Executed="Reset_Executed" />
@@ -63,6 +67,9 @@
                 </MenuItem>
                 <MenuItem Header="Guardar _como..." Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Mayús+S">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE792;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Cerrar" Command="ApplicationCommands.Close" InputGestureText="Ctrl+W">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" Foreground="{StaticResource IconRed}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem x:Name="RecentMenu" Header="Archivos _recientes" SubmenuOpened="RecentMenu_SubmenuOpened">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>

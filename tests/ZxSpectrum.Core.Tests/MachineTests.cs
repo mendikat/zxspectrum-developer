@@ -106,6 +106,25 @@ public class MachineTests
     }
 
     [Fact]
+    public void Machine_PrintingInALoop_IsNeverTakenAsFinished()
+    {
+        // PRINT goes through OUT-CODE, PRINT-A-2 and CALL-SUB (0x15EF-0x1601), right after the editor's WAIT-KEY routines.
+        var zx = new Spectrum48();
+        zx.RestoreSnapshot(Booted.Value.Booted);
+        zx.LoadBasicProgram(BasicCompiler.Analyze("10 PRINT AT 0,0;\"HOLA\";AT 1,0;1234: GO TO 10").ToProgramBytes());
+        zx.TypeRun();
+        for (int i = 0; i < 20; i++) zx.RunFrame();
+
+        var hits = new List<string>();
+        for (int i = 0; i < 3000; i++)
+        {
+            zx.Cpu.Step();
+            if (zx.IsWaitingForCommand) hits.Add($"PC={zx.Cpu.PC:X4}");
+        }
+        Assert.Empty(hits);
+    }
+
+    [Fact]
     public void Beep_ProducesATone_WithTheRightPitch()
     {
         var zx = new Spectrum48();

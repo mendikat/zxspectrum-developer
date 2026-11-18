@@ -440,10 +440,12 @@ public sealed class Spectrum48 : IZ80Bus
     /// <summary>
     /// True when the ROM is waiting for a command in the editor (program finished or stopped).
     /// The editor routines are also used by INPUT, which sets FLAGX bit 5.
+    /// WAIT-KEY and INPUT-AD (0x15D4-0x15EE) belong to the editor only; OUT-CODE, PRINT-A-2 and CALL-SUB, just after
+    /// them, are run by every PRINT, so a program printing in a loop must not look finished.
     /// </summary>
     public bool IsWaitingForCommand =>
         (Memory[SystemVariables.FlagX] & 0x20) == 0 &&
-        Cpu.PC is (>= 0x0F38 and < 0x111D) or (>= 0x15D4 and < 0x15F8);
+        Cpu.PC is (>= 0x0F38 and < 0x111D) or (>= 0x15D4 and < 0x15EF);
 
     /// <summary>Code of the last report (0 = OK, 1..27 = 1..9, A..R).</summary>
     public int LastReportCode => (Memory[SystemVariables.ErrNr] + 1) & 0xFF;

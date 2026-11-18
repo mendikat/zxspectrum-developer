@@ -70,6 +70,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private ProblemItem? _runtimeProblem;
     private bool _isRunning;
     private bool _runningExample; // an example from the help is running, not the user's program
+    private double? _speedBeforeDirective; // slider position to go back to when a program with REM @zxdev speed=n ends
+    private bool _applyingDirective; // the slider is being moved by a REM @zxdev, not by the user
     private string? _filePath;
     private string? _suggestedName; // file name proposed when saving an imported program
     private bool _isDirty;
@@ -316,13 +318,16 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             StatusText.Text = ex.Message;
             return;
         }
+        ApplyRunDirectives(compilation.Directives);
 
         _runningProgram = compilation;
         _isRunning = true;
         _glyphSource = GlyphSource.Memory;
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
-        StatusText.Text = "Ejecutando…";
+        StatusText.Text = compilation.Directives.Speed is { } directiveSpeed
+            ? $"Ejecutando con la CPU a {SpeedName(directiveSpeed)} (REM @zxdev)…"
+            : "Ejecutando…";
         TvFrame.Focus();
         Keyboard.Focus(TvFrame);
     }
@@ -333,6 +338,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     {
         _emulator.ResetMachine();
         _isRunning = false;
+        RestoreSpeed();
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
         StatusText.Text = "Spectrum reiniciado.";
@@ -508,15 +514,46 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         double speed = Math.Pow(10, (position - 50) / 50);
         _emulator.Speed = speed;
+        if (!_applyingDirective) _speedBeforeDirective = null; // the user takes over: keep their choice
 
         var culture = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
-        string multiplier = "x" + speed.ToString(speed < 1 ? "0.##" : "0.#", culture);
+        string multiplier = SpeedName(speed);
         string mhz = (3.5 * speed).ToString(speed < 1 ? "0.##" : "0.#", culture) + " MHz";
         SpeedText.Text = $"{position:0} %  ·  {multiplier}  ·  {mhz}";
 
         bool normal = position == 50;
         SpeedStatus.Visibility = normal ? Visibility.Collapsed : Visibility.Visible;
-        SpeedStatusText.Text = $"CPU {multiplier} ({mhz}){(normal ? "" : " · sin sonido")}";
+        SpeedStatusText.Text = $"CPU {multiplier} ({mhz}){(normal ? "" : " · sin sonido")}" +
+                               (_speedBeforeDirective != null ? " · REM @zxdev" : "");
+    }
+
+    private static string SpeedName(double speed) =>
+        "x" + speed.ToString(speed < 1 ? "0.##" : "0.#", System.Globalization.CultureInfo.GetCultureInfo("es-ES"));
+
+    /// <summary>
+    /// Sets the CPU speed asked for by a <c>REM @zxdev speed=n</c> of the program being started; the slider
+    /// goes back where it was when the program ends, unless the user moves it in the meantime.
+    /// </summary>
+    private void ApplyRunDirectives(RunDirectives directives)
+    {
+        RestoreSpeed(); // the previous program's speed doesn't carry over
+        if (directives.Speed is not { } speed) return;
+        _speedBeforeDirective = SpeedSlider.Value;
+        MoveSpeedSlider(50 + 50 * Math.Log10(speed));
+    }
+
+    private void RestoreSpeed()
+    {
+        if (_speedBeforeDirective is not { } position) return;
+        _speedBeforeDirective = null;
+        MoveSpeedSlider(position);
+    }
+
+    private void MoveSpeedSlider(double position)
+    {
+        _applyingDirective = true;
+        try { SpeedSlider.Value = position; }
+        finally { _applyingDirective = false; }
     }
 
     private void NormalSpeed_Click(object sender, RoutedEventArgs e) => SpeedSlider.Value = 50;
@@ -837,6 +874,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         _isRunning = false;
         int code = status.ReportCode;
+        RestoreSpeed();
         string report = $"{Reports.RomMessage(code)}, {status.Line}:{status.Statement}";
 
         if (_runningExample)
@@ -1204,6 +1242,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (_tape == null) return false;
         if (_isFullScreen) SetFullScreen(false);
         _emulator.LoadTape();
+        ApplyRunDirectives(BasicCompiler.Analyze(Editor.Text).Directives); // the editor holds the tape's BASIC
         _isRunning = false;
         _runningProgram = null;
         _glyphSource = GlyphSource.Memory;
@@ -1333,6 +1372,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (_snapshot is not { Is128K: false } snapshot) return false;
         if (_isFullScreen) SetFullScreen(false);
         _emulator.ResumeSnapshot(snapshot.State with { Memory = (byte[])snapshot.Memory.Clone() });
+        ApplyRunDirectives(BasicCompiler.Analyze(Editor.Text).Directives); // the editor holds the snapshot's BASIC
         _isRunning = false;
         _runningProgram = null;
         SetRuntimeProblem(null);
@@ -1371,6 +1411,17 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (!ConfirmDiscardChanges()) return;
         var dialog = new OpenFileDialog { Filter = OpenFilter, Title = "Abrir programa BASIC, snapshot o cinta" };
         if (dialog.ShowDialog(this) == true) OpenPath(dialog.FileName);
+    }
+
+    private void CloseFile_CanExecute(object sender, CanExecuteRoutedEventArgs e) =>
+        e.CanExecute = _filePath is not null || _suggestedName is not null || _isDirty || Editor.Document.TextLength > 0;
+
+    private void CloseFile_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (!ConfirmDiscardChanges()) return;
+        SetDocument(string.Empty, null);
+        RecentFiles.SaveSessionFile(null);
+        Editor.Focus();
     }
 
     private void Save_Executed(object sender, ExecutedRoutedEventArgs e) => Save(_filePath);
@@ -1681,6 +1732,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (_isFullScreen) SetFullScreen(false);
         _emulator.RunProgram(compilation.ToProgramBytes());
         _runningProgram = null;
+        ApplyRunDirectives(compilation.Directives);
         _runningExample = true;
         _isRunning = true;
         _glyphSource = GlyphSource.Memory;
