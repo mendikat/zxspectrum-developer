@@ -1,6 +1,6 @@
 1 REM TREASURE - (c) 1986 Javier Urrutia Martinez
-2 REM (c) 2026 Mejorado
-3 REM @zxdev speed=2.5
+2 REM            (c) 2026 Javier Urrutia Martinez Mejorada
+3 REM @zxdev speed=3.0
 4 DEF FN s$(x)=("0000"+STR$ x)(LEN STR$ x TO)
 5 DIM w(5): DIM w$(5,10): FOR n=1 TO 5: READ w(n),w$(n): NEXT n
 6 DATA 5000,"SPECTRUM",4550,"SPECTRUM",4150,"SPECTRUM",3850,"SPECTRUM",3400,"SPECTRUM"
@@ -16,7 +16,7 @@
 66 DATA 3,15,31,31,63,63,17,238,192,240,248,248,252,252,17,238
 80 LET b$="\b\b": LET bx=4: LET cc=0
 85 REM k$: que hay en cada atributo (0 libre, 1 roca/cielo, 2 bolsa, 3 peligro; 74 = mina)
-86 LET k$="": FOR n=1 TO 8: LET k$=k$+"11111111111111111111111111111111": NEXT n: LET k$(9)="0": LET k$(16)="0": LET k$(79)="0": LET k$(15)="2": LET k$(12 TO 14)="333": LET k$(75)="3"
+86 LET k$="": FOR n=1 TO 8: LET k$=k$+"11111111111111111111111111111111": NEXT n: LET k$(9)="0": LET k$(16)="0": LET k$(79)="0": LET k$(15)="2": LET k$(12 TO 14)="333": LET k$(75)="3": LET k$(78)="4"
 87 REM h(),v(): direccion de cada tecla: Q/A sube/baja, O/P izquierda/derecha, cursores 5-8 (con o sin CAPS SHIFT)
 88 DIM h(256): DIM v(256): FOR n=0 TO 32 STEP 32: LET v(82+n)=-1: LET v(66+n)=1: LET h(80+n)=-1: LET h(81+n)=1: NEXT n: LET h(54)=-1: LET v(55)=1: LET v(56)=-1: LET h(57)=1: LET h(9)=-1: LET h(10)=1: LET v(11)=1: LET v(12)=-1
 89 RANDOMIZE : GO TO 9000
@@ -26,6 +26,7 @@
 110 LET c=CODE INKEY$+1: LET nx=kx+h(c): LET ny=ky+v(c): IF nx<>kx OR ny<>ky THEN IF nx>=0 AND nx+t<32 THEN GO SUB 1000
 130 LET cc=(cc+1)*(cc<3): IF dd=0 THEN GO SUB 1500+200*(cc=0)+300*(cc=2 AND fa>1)
 135 IF my THEN IF dd=0 THEN GO SUB 1900
+137 IF dd=0 THEN IF cc=1 OR cc=3 THEN GO SUB 2700
 140 IF dd THEN GO SUB 2100: IF li=0 THEN GO TO 3000
 150 IF dv=6 THEN GO SUB 2500
 160 GO TO 110
@@ -33,7 +34,8 @@
 1010 LET c$=k$(ATTR (ny,nx)+1)+k$(ATTR (ny+1,nx)+1)+k$(ATTR (ny+1,nx+t)+1): IF c$="000" THEN GO TO 1050
 1020 IF c$(1)="3" OR c$(2)="3" OR c$(3)="3" THEN LET dd=1: RETURN
 1030 IF c$(1)="1" OR c$(2)="1" OR c$(3)="1" THEN RETURN
-1040 GO TO 1100
+1040 IF c$(1)="2" OR c$(2)="2" OR c$(3)="2" THEN GO TO 1100
+1045 GO SUB 2800
 1050 PRINT AT ky,kx;" ";AT ky+1,kx;" ";AT ky+1,kx+t;" ": LET kx=nx: LET ky=ny: LET an=1-an: PRINT INK 7;AT ky,kx;"\a";AT ky+1,kx;b$(an+1): IF t THEN PRINT AT ky+1,kx+1; INK 6; BRIGHT 1;"\p": IF ky=4 AND kx>=bx AND kx<=bx+7 THEN GO SUB 2000
 1060 RETURN
 1090 PRINT INK 7;AT ky,kx;"\a";AT ky+1,kx;b$(an+1): IF t THEN PRINT AT ky+1,kx+1; INK 6; BRIGHT 1;"\p"
@@ -54,9 +56,12 @@
 1580 IF od=-1 THEN PRINT AT oy+1,17;"     "
 1590 LET oy=m
 1595 PRINT INK 5;AT oy,17;" \e\f\g ";AT oy+1,17;"\h\i\j\k\l": RETURN
-1600 LET m=oy+1: IF (ky=m OR ky+1=m) AND kx>=14 AND kx<=16 THEN LET dd=1: RETURN
-1610 IF t AND ky+1=m AND kx>=13 AND kx<=15 THEN LET dd=1: RETURN
+1600 LET m=oy+1: IF (ky=m OR ky+1=m) AND kx>=14 AND kx<=16 THEN GO TO 1630
+1610 IF t AND ky+1=m AND kx>=13 AND kx<=15 THEN GO TO 1630
 1620 LET p=1: PRINT AT m,14; INK 5;"\h\i\i\i": BEEP .01,-10: RETURN
+1630 REM el tentaculo atrapa al buzo: se dibuja alrededor de el (sin borrarlo)
+1640 LET dd=1: LET p=1: FOR n=14 TO 17: LET z=ATTR (m,n): IF z<>15 AND z<>78 THEN PRINT AT m,n; INK 5;CHR$ (151+(n>14))
+1650 NEXT n: BEEP .01,-10: RETURN
 1700 REM medusas: se mecen en torno a su sitio (mas a menudo en cada fase)
 1710 FOR i=1 TO nm: LET j=INT (RND*nj)+1: LET x=e(j)+INT (RND*3)-1: LET y=f(j)+INT (RND*3)-1: IF ATTR (y,x)=8 THEN PRINT AT r(j),q(j);" "; INK 3;AT y,x;"\c": LET q(j)=x: LET r(j)=y
 1720 NEXT i: RETURN
@@ -74,7 +79,7 @@
 1900 REM la mina cae, atraviesa medusas y pulpo (mh=1: va oculta tras ellos); explota contra las rocas o contra el buzo
 1910 IF my>3 AND mh=0 THEN IF ATTR (my,mx)<>74 THEN LET mh=1
 1920 LET z=ATTR (my+1,mx): IF z=15 OR z=78 THEN LET dd=1: GO TO 1950
-1925 IF z<>8 AND z<>11 AND z<>13 THEN GO TO 1950
+1925 IF z<>8 AND z<>11 AND z<>13 AND z<>77 THEN GO TO 1950
 1940 IF my>3 AND mh=0 THEN PRINT AT my,mx;" "
 1945 LET my=my+1: LET mh=(z<>8): IF mh=0 THEN PRINT AT my,mx; INK 2; BRIGHT 1;"\q"
 1946 RETURN
@@ -96,6 +101,22 @@
 2520 FOR n=1 TO 3: BEEP .1,12: BEEP .1,16: BEEP .1,19: NEXT n: BEEP .4,24
 2530 LET sc=sc+500*fa: GO SUB 2900: FOR n=1 TO 150: NEXT n
 2540 LET fa=fa+1: GO SUB 7000: RETURN
+2700 REM burbujas (hasta 4): nacen en el fondo, suben haciendo eses y revientan; atributo 77 (cian brillante), las minas las atraviesan
+2701 REM u(),l(): columna y fila; o(): vida que le queda (0 = libre); d(): edad (pequena "." mientras d<3, luego grande "o")
+2710 FOR i=1 TO 4: IF o(i)=0 THEN GO TO 2770
+2720 LET x=u(i): LET y=l(i): IF ATTR (y,x)=77 THEN PRINT AT y,x;" "
+2730 LET o(i)=o(i)-1: LET d(i)=d(i)+1: LET y=y-1: LET x=x+INT (RND*3)-1: IF o(i)=0 OR y<4 OR x<0 OR x>31 THEN LET o(i)=0: GO TO 2770
+2740 LET z=ATTR (y,x): IF z=15 OR z=78 THEN LET o(i)=0: LET sc=sc+50+50*(d(i)<3): BEEP .01,40+10*(d(i)<3): GO SUB 2900: GO TO 2770
+2750 IF z<>8 THEN LET o(i)=0: GO TO 2770
+2760 LET u(i)=x: LET l(i)=y: PRINT AT y,x; INK 5; BRIGHT 1;".o"(1+(d(i)>2))
+2770 NEXT i: IF RND>.3 THEN RETURN
+2780 FOR i=1 TO 4: IF o(i)=0 THEN GO TO 2795
+2790 NEXT i: RETURN
+2795 LET x=INT (RND*30)+1: LET y=INT (RND*8)+12: IF ATTR (y,x)<>8 THEN RETURN
+2797 LET u(i)=x: LET l(i)=y: LET o(i)=INT (RND*6)+4: LET d(i)=0: PRINT AT y,x; INK 5; BRIGHT 1;".": RETURN
+2800 REM el buzo coge burbujas al moverse: 100 puntos la pequena, 50 la grande
+2810 FOR i=1 TO 4: IF o(i) THEN IF ATTR (l(i),u(i))=77 THEN IF (u(i)=nx AND (l(i)=ny OR l(i)=ny+1)) OR (t AND u(i)=nx+1 AND l(i)=ny+1) THEN LET o(i)=0: LET sc=sc+50+50*(d(i)<3): BEEP .01,40+10*(d(i)<3)
+2820 NEXT i: GO SUB 2900: RETURN
 2900 LET s$=FN s$(sc): PRINT AT 0,15; PAPER 0; INK 6; BRIGHT 1;s$: IF sc<nl THEN RETURN
 2910 LET nl=nl+5000: IF li<9 THEN LET li=li+1: BEEP .5,35: PRINT AT 0,6; PAPER 0; INK 6; BRIGHT 1;li
 2920 RETURN
@@ -149,7 +170,7 @@
 7150 LET oy=19: LET od=-1: LET p=0: GO SUB 1595
 7160 LET kx=bx+7: LET ky=4: LET t=0: LET dv=0: LET dd=0: LET an=0: GO SUB 1090
 7170 REM piratas desde la fase 2
-7180 LET my=0: LET mh=0: LET px=20: LET pd=1: LET pm=.1+.1*fa: LET pa=.15*(fa-1): LET ps=.4+.15*fa
+7180 DIM u(4): DIM l(4): DIM o(4): DIM d(4): LET my=0: LET mh=0: LET px=20: LET pd=1: LET pm=.1+.1*fa: LET pa=.15*(fa-1): LET ps=.4+.15*fa
 7185 IF pm>.7 THEN LET pm=.7
 7186 IF pa>.8 THEN LET pa=.8
 7190 IF fa>1 THEN GO SUB 1890
