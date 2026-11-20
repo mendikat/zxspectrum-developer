@@ -1,7 +1,7 @@
-1 LET hs=5000
-10 REM BASE-II
-11 REM (c) 1986 Javier Urrutia
-15 REM @zxdev speed=3.0
+1 REM BASE-II
+5 REM (c) 1986 Javier Urrutia
+10 REM @zxdev speed=3.0
+15 LET hs=5000
 20 FOR n=0 TO 87: READ a: POKE USR "a"+n,a: NEXT n
 30 DATA 231,231,189,189,189,231,36,24,24,36,231,189,189,189,231,231,24,126,110,251,223,118,126,24
 40 DATA 209,130,40,105,44,137,130,41
@@ -12,15 +12,15 @@
 49 DEF FN s$(x)=("00000"+STR$ x)(LEN STR$ x TO)
 50 GO TO 1000
 100 BORDER 2: PAPER 0: INK 7: CLS
-150 LET base=0: LET x=19: LET y=4: LET sc=0: LET vi=3: LET vx=-1: LET m=0: LET fu=20: LET f$="\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\.."
+150 LET base=0: LET x=19: LET y=4: LET sc=0: LET vi=3: LET vx=-1: LET m=0: LET ex=0: LET fu=20: LET f$="\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\..\.."
 200 GO SUB 380
 202 DIM s(100): DIM t(100): FOR n=1 TO 100: LET s(n)=INT(RND*255): LET t(n)=INT(RND*130)+30: PLOT s(n),t(n): NEXT n
-203 GO SUB 390: PRINT AT 0,0; INK 2;"SCORE "; FN s$(sc); AT 0,15; INK 4;"TOP "; FN s$(hs); AT 0,27;"\b\b\b"(1 TO vi)
-204 LET z=0: LET x=h(1)-1: DIM r(25): DIM c(25): FOR n=1 TO 25
+203 GO SUB 390: PRINT AT 0,0; INK 2;"SCORE "; FN s$(sc); AT 0,15; INK 4;"TOP "; FN s$(hs); AT 0,27;"\b\b\b\b"(1 TO vi)
+204 LET z=0: LET km=25: LET x=h(1)-1: DIM r(25): DIM c(25): FOR n=1 TO 25
 205 LET r(n)=INT(RND*12)+5: LET c(n)=INT(RND*30)+1: IF ATTR(r(n),c(n))=71 THEN GO TO 205
 206 PRINT AT r(n),c(n); INK 7; BRIGHT 1;"\c": NEXT n
-209 PRINT #0; AT 0,0;" FUEL "; INK 1;f$(1 TO fu): PRINT AT x,y; INK 4;"\b": GO SUB 370
-210 PRINT AT INT(RND*3)+1,INT(RND*30)+1; INK 5;"\g"
+209 PRINT #0; AT 0,0;" FUEL "; INK 1;f$(1 TO fu): GO SUB 470: PRINT AT x,y; INK 4;"\b": GO SUB 370
+210 PRINT AT INT(RND*3)+1,INT(RND*24)+4; INK 5;"\g"
 250 LET e=y: IF FN k(63486,16) THEN LET e=y-(y>0)
 251 IF FN k(61438,4) THEN LET e=e+(e<31)
 252 IF e<>y THEN PRINT AT x,y;" ": LET y=e: LET a=ATTR(x,y): IF a<>7 AND a<>5 AND a<>70 THEN GO TO 500
@@ -33,7 +33,7 @@
 260 LET i=INT(RND*100)+1: IF ATTR(INT((175-t(i))/8),INT(s(i)/8))=7 THEN PLOT OVER 1;s(i),t(i)
 261 IF RND<.15 THEN GO SUB 300
 262 IF z=0 THEN IF FN k(61438,1) OR FN k(32766,2) THEN LET z=1: LET u=x: LET v=y: LET w=vx: BEEP .005,40
-263 GO SUB 350: GO SUB 350
+263 GO SUB 350: GO SUB 350: IF ex=0 THEN IF sc>=10000 THEN GO SUB 460
 264 GO TO 250
 300 REM una mina se desplaza una casilla
 301 LET i=INT(RND*25)+1: IF ATTR(r(i),c(i))<>71 THEN RETURN
@@ -44,7 +44,7 @@
 351 IF z=0 THEN RETURN
 352 IF ATTR(u,v)=70 THEN PRINT AT u,v;" "
 353 LET u=u+w: IF u<1 OR u>21 THEN LET z=0: RETURN
-354 LET a=ATTR(u,v): IF a=71 THEN LET z=0: LET sc=sc+100: PRINT AT 0,6; FN s$(sc); AT u,v; BRIGHT 1;"\h": BEEP .02,-10: PRINT AT u,v;" ": RETURN
+354 LET a=ATTR(u,v): IF a=71 THEN LET z=0: LET sc=sc+100: PRINT AT 0,6; FN s$(sc); AT u,v; BRIGHT 1;"\h": BEEP .02,-10: PRINT AT u,v;" ": LET km=km-1: GO SUB 470: GO SUB 440: RETURN
 355 IF a<>7 THEN LET z=0: RETURN
 356 PRINT AT u,v; INK 6; BRIGHT 1;"|": RETURN
 360 REM borra el disparo en curso
@@ -66,9 +66,20 @@
 401 IF m=1 THEN LET m=0: GO SUB 360: GO TO 210
 402 LET fu=fu-1: PRINT #0; AT 0,0;" FUEL "; INK 1;f$(1 TO fu);" ": LET vx=-1: IF fu=0 THEN LET fu=20: GO TO 500
 403 RETURN
-500 GO SUB 360: LET base=0: FOR n=1 TO 60 STEP 5: PRINT AT x,y; BRIGHT 1;"\d": BEEP .01,n: PRINT AT x,y; BRIGHT 1;"\h": NEXT n
-501 GO SUB 390
-508 PRINT AT x,y;" ": LET vi=vi-1: PRINT AT 0,6; FN s$(sc); AT 0,27;"    "; AT 0,27;INK 3;"\b\b\b"(1 TO vi)
+440 REM bonus por destruir todas las minas de la pantalla
+441 IF km<>0 THEN RETURN
+442 PRINT AT 10,8; INK 6; BRIGHT 1; FLASH 1;"MINAS DESTRUIDAS"; AT 12,10; INK 5; BRIGHT 1; FLASH 1;"BONUS 10000"
+443 FOR n=1 TO 20: LET sc=sc+500: PRINT AT 0,6; FN s$(sc): BEEP .03,n+10: NEXT n: FOR n=1 TO 3: BEEP .1,24: BEEP .1,28: NEXT n
+444 PRINT AT 10,8;"                "; AT 12,10;"           ": LET km=-1: RETURN
+460 REM nave extra a los 10000 puntos
+461 LET ex=1: LET vi=vi+1: PRINT AT 0,27; INK 4;"\b\b\b\b"(1 TO vi): FOR n=1 TO 4: BEEP .05,20: BEEP .05,27: NEXT n: RETURN
+470 REM contador de minas que quedan en la pantalla
+471 LET d=km*(km>0): PRINT #0; AT 0,28; INK 7; BRIGHT 1;"\c"; ("0"+STR$ d)(LEN STR$ d TO): RETURN
+500 IF ATTR(x,y)=71 THEN LET km=km-1: GO SUB 470
+501 GO SUB 360: LET base=0: FOR n=1 TO 60 STEP 5: PRINT AT x,y; BRIGHT 1;"\d": BEEP .01,n: PRINT AT x,y; BRIGHT 1;"\h": NEXT n
+502 PRINT AT x,y;" ": GO SUB 390
+503 GO SUB 440
+508 LET vi=vi-1: PRINT AT 0,6; FN s$(sc); AT 0,27;"    "; AT 0,27;INK 3;"\b\b\b\b"(1 TO vi)
 509 IF vi=0 THEN GO TO 700
 510 IF m=1 THEN LET m=0: LET vx=-1: LET x=h(1)-1: LET y=4: PRINT AT x,y; INK 4;"\b": GO SUB 370: GO TO 210
 511 LET vx=-1: LET x=h(1)-1: LET y=4: PRINT AT x,y; INK 4;"\b": GO SUB 370: GO TO 250
@@ -79,7 +90,7 @@
 630 LET fu=20: PAUSE 50: CLS
 640 LET base=0: LET x=19: LET y=4: LET vx=-1: LET m=0: GO TO 200
 700 IF sc>hs THEN LET hs=sc
-703 PRINT AT 0,0; INK 2;"SCORE "; FN s$(sc); AT 0,15; INK 4;"TOP "; FN s$(hs); AT 0,27;"\b\b\b"(1 TO vi)
+703 PRINT AT 0,0; INK 2;"SCORE "; FN s$(sc); AT 0,15; INK 4;"TOP "; FN s$(hs); AT 0,27;"\b\b\b\b"(1 TO vi)
 704 PRINT AT 12,12;"GAME OVER"
 705 FOR n=1 TO 400: NEXT n: CLS: GO TO 1000
 1000 BORDER 2: PAPER 0: INK 7: CLS
