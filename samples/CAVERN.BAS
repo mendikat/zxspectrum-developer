@@ -24,7 +24,7 @@
 201 FOR n=2 TO 22: LET m$(n)="": LET h$(n)="": LET i$(n)="": NEXT n: LET m$(23)=f$: LET m$(1)=f$: PRINT AT 0,0; INK bi;t$;
 202 READ k: FOR n=1 TO k: READ r,c,l: PRINT AT r,c; INK bi;b$( TO l);: LET m$(r+1,c+1 TO c+l)=f$( TO l): NEXT n
 203 READ k: FOR n=1 TO k: READ r,c,l: PRINT AT r,c; INK 2;l$( TO l);: LET m$(r+1,c+1 TO c+l)=o$( TO l): NEXT n
-204 READ k: FOR n=1 TO k: READ c,r,l: FOR a=r TO l: PRINT AT a,c; INK 5;"\b";: LET m$(a+1,c+1)="b": NEXT a: LET h$(r)=h$(r,2 TO )+CHR$ (c+65): LET i$(l+1)=i$(l+1,2 TO )+CHR$ (c+65): NEXT n
+204 READ k: FOR n=1 TO k: READ c,r,l: FOR a=r TO l: PRINT AT a,c; INK 3;"\b";: LET m$(a+1,c+1)="b": NEXT a: LET h$(r)=h$(r,2 TO )+CHR$ (c+65): LET i$(l+1)=i$(l+1,2 TO )+CHR$ (c+65): NEXT n
 205 READ gl: FOR n=1 TO gl: READ r,c: PRINT AT r,c; INK 7;"\m";: LET m$(r+1,c+1)="m": NEXT n
 206 READ ne: FOR n=1 TO ne: READ a(n),c(n),d(n): LET d(n)=a(n): LET b(n)=c(n): LET e(n)=1: LET f(n)=0: NEXT n
 207 READ ec,et,eb: LET ev=eb: LET eo=-1: LET ew=8: IF ec<0 THEN LET ev=-9
@@ -62,7 +62,7 @@
 494 IF y<>c THEN LET an=1-an
 495 LET g=146+an+2*(dr<0): IF m$(x+1,y+1)="b" AND y=c THEN LET g=150
 496 PRINT AT x,y; INK 7;CHR$ g;: IF gl=0 THEN GO TO 700
-499 REM perros (un frame de cada dos): f()=1 bajando, -1 subiendo; con probabilidad ch persiguen al jugador (sube con cada nivel superado). Saltar sobre un perro (69) o una bola (66): 50 puntos
+499 REM perros (un frame de cada dos): f()=1 bajando, -1 subiendo; con probabilidad ch persiguen al jugador (sube con cada nivel superado). Saltar sobre un perro (68) o una bola (66): 50 puntos
 500 IF fr=0 THEN GO TO 511
 501 FOR n=1 TO ne: LET r=a(n): LET c=b(n): GO SUB 10: LET t=c: LET k=f(n): LET f(n)=0: LET w=RND<ch
 502 IF k=1 THEN IF m$(r+2,c+1)="b" THEN LET r=r+1: LET f(n)=1: GO TO 509
@@ -72,13 +72,13 @@
 506 IF w THEN GO SUB 30
 507 LET t=c+e(n): LET k$="aa": IF t>=0 AND t<32 THEN LET k$=m$(r+1,t+1)+m$(r+2,t+1)
 508 IF k$(1)="a" OR k$(1)="n" OR (k$(2)<>"a" AND k$(2)<>"b") THEN LET e(n)=-e(n): LET t=c
-509 LET c=t: LET a(n)=r: LET b(n)=c: PRINT AT r,c; INK 5; BRIGHT 1;CHR$ (151+(c+r-2*INT ((c+r)/2))+11*(e(n)<0));: IF r=x AND c=y THEN GO TO 600
+509 LET c=t: LET a(n)=r: LET b(n)=c: PRINT AT r,c; INK 4; BRIGHT 1;CHR$ (151+(c+r-2*INT ((c+r)/2))+11*(e(n)<0));: IF r=x AND c=y THEN GO TO 600
 510 NEXT n
 511 IF fb=0 THEN IF x>3 AND jp=0 AND RND<fp THEN IF m$(x+2,y+1)<>" " THEN LET fb=1: LET fw=x: LET fd=1-2*(y<16): LET fc=33*(fd<0)-1: BEEP .02,-10
 512 IF fb THEN LET r=fw: LET c=fc: IF c>=0 AND c<32 THEN GO SUB 10
 513 IF fb THEN LET fc=fc+fd: IF fc<0 OR fc>31 THEN LET fb=0
 514 IF fb THEN PRINT AT fw,fc; INK 2; BRIGHT 1;CHR$ (153+(fd<0));: IF fw=x AND fc=y THEN GO TO 600
-515 IF ja THEN LET a=ATTR (x+1,y): LET h=ATTR (x+2,y): IF a=66 OR a=69 OR h=66 OR h=69 THEN LET ja=0: LET sc=sc+50: GO SUB 25: BEEP .01,45: BEEP .01,50
+515 IF ja THEN LET a=ATTR (x+1,y): LET h=ATTR (x+2,y): IF a=66 OR a=68 OR h=66 OR h=68 THEN LET ja=0: LET sc=sc+50: GO SUB 25: BEEP .01,45: BEEP .01,50
 519 REM estalactitas: caen cuando el jugador pasa cerca
 520 IF ns=0 THEN GO TO 540
 521 IF sf=0 THEN LET sw=sw-1: IF sw<0 THEN LET n=INT (RND*ns)+1: IF ABS (s(n)-y)<4 THEN LET sf=n: LET st=1: BEEP .01,40
@@ -128,7 +128,7 @@
 7000 BORDER 0: PAPER 0: INK 7: CLS
 7005 PRINT AT 0,0; INK 2;t$;: FOR n=2 TO 29 STEP 3: PRINT AT 1,n; INK 7; BRIGHT 1;"\l";: NEXT n
 7010 PRINT AT 4,6; INK 6; BRIGHT 1;"T H E   C A V E R N"; AT 6,4; INK 2;b$( TO 24);
-7015 PRINT AT 8,4; INK 7;"\m  GEMAS: RECOGELAS TODAS"; AT 9,4; INK 5; BRIGHT 1;"\h"; BRIGHT 0; INK 7;"  PERROS GUARDIANES"; AT 10,4; INK 2; BRIGHT 1;"\j"; BRIGHT 0; INK 7;"  BOLAS DE FUEGO"
+7015 PRINT AT 8,4; INK 7;"\m  GEMAS: RECOGELAS TODAS"; AT 9,4; INK 4; BRIGHT 1;"\h"; BRIGHT 0; INK 7;"  PERROS GUARDIANES"; AT 10,4; INK 2; BRIGHT 1;"\j"; BRIGHT 0; INK 7;"  BOLAS DE FUEGO"
 7020 PRINT AT 11,4; INK 7; BRIGHT 1;"\l"; BRIGHT 0;"  ESTALACTITAS"; AT 12,2; INK 6;"\n\n\n"; INK 7;"  ASCENSOR"
 7025 PRINT AT 14,2; INK 5;"O/P o CURSORES : ANDAR"; AT 15,2;"Q/A o CURSORES : ESCALERAS"; AT 16,2;"M, 0 o CTRL    : SALTAR"
 7030 PRINT AT 18,8; INK 6;"RECORD ";FN p$(hs); AT 20,1; INK 7;"© 1985 JAVIER URRUTIA MARTINEZ"

@@ -75,6 +75,10 @@
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                     <MenuItem Header="(ninguno)" IsEnabled="False" />
                 </MenuItem>
+                <MenuItem x:Name="RecentFoldersMenu" Header="Carpe_tas recientes" SubmenuOpened="RecentFoldersMenu_SubmenuOpened">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE838;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
+                    <MenuItem Header="(ninguna)" IsEnabled="False" />
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="_Importar snapshot o cinta (.z80, .sna, .tap, .tzx, .zip)..." Command="local:IdeCommands.ImportSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>

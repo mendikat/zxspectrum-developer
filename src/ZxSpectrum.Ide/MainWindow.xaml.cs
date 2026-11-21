@@ -1440,7 +1440,14 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void Open_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (!ConfirmDiscardChanges()) return;
+        ShowOpenDialog(null);
+    }
+
+    /// <summary>Asks for a file to open, starting in <paramref name="initialDirectory"/> when given.</summary>
+    private void ShowOpenDialog(string? initialDirectory)
+    {
         var dialog = new OpenFileDialog { Filter = OpenFilter, Title = "Abrir programa BASIC, snapshot o cinta" };
+        if (initialDirectory is not null) dialog.InitialDirectory = initialDirectory;
         if (dialog.ShowDialog(this) == true) OpenPath(dialog.FileName);
     }
 
@@ -1628,6 +1635,52 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         if (!ConfirmDiscardChanges()) return;
         OpenPath(path);
+    }
+
+    /// <summary>Lists the folders of the recent files (newest first); each one opens the Open dialog there.</summary>
+    private void RecentFoldersMenu_SubmenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource != RecentFoldersMenu) return; // ignore events bubbling from child items
+        RecentFoldersMenu.Items.Clear();
+        var folders = _recent.Paths
+            .Select(Path.GetDirectoryName)
+            .OfType<string>()
+            .Where(d => d.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (folders.Count == 0)
+        {
+            RecentFoldersMenu.Items.Add(new MenuItem { Header = "(ninguna)", IsEnabled = false });
+            return;
+        }
+
+        for (int i = 0; i < folders.Count; i++)
+        {
+            string folder = folders[i];
+            string name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar));
+            if (name.Length == 0) name = folder; // drive root
+            string number = i < 9 ? $"_{i + 1}" : "1_0";
+            var item = new MenuItem
+            {
+                Header = $"{number}  {name.Replace("_", "__")}",
+                ToolTip = folder,
+                InputGestureText = ShortenDirectory(folder),
+                IsEnabled = Directory.Exists(folder),
+            };
+            item.Click += (_, _) => OpenRecentFolder(folder);
+            RecentFoldersMenu.Items.Add(item);
+        }
+    }
+
+    private void OpenRecentFolder(string folder)
+    {
+        if (!Directory.Exists(folder))
+        {
+            DarkMessageBox.Show(this, $"La carpeta ya no existe:\n{folder}", AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!ConfirmDiscardChanges()) return;
+        ShowOpenDialog(folder);
     }
 
     private static string ShortenDirectory(string directory) =>
