@@ -716,12 +716,15 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private void CpuRegisters_Click(object sender, RoutedEventArgs e) => OpenAssembler("cpu");
 
-    private void DisassembleSnapshot_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _snapshot != null;
+    private void DisassembleSnapshot_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = true;
 
-    /// <summary>Source code of the imported snapshot's program, following its flow from PC, IM 2, the stack and USR.</summary>
+    /// <summary>
+    /// Source code of the machine code program: the imported snapshot's, following its flow from PC, IM 2, the stack
+    /// and USR; without a snapshot (a tape, a loader run from the editor), the Spectrum's memory from the USR calls.
+    /// </summary>
     private void DisassembleSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        if (_snapshot == null) return;
+        if (_snapshot == null) { DisassembleMemoryProgram(); return; }
         var entries = ProgramDisassembler.FindEntryPoints(_snapshot);
         var disassembly = ProgramDisassembler.Disassemble(_snapshot.Memory, entries,
             $"{_snapshotName} ({_snapshot.Format}, {_snapshot.Hardware})");
@@ -740,6 +743,34 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         _asmWindow?.ShowSource(disassembly.Source,
             $"{_snapshotName}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, " +
             $"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}.");
+    }
+
+    /// <summary>The program in the Spectrum's memory, traced from the USR calls of its BASIC and of the editor's.</summary>
+    private void DisassembleMemoryProgram()
+    {
+        byte[] memory = _emulator.CopyMemory();
+        var entries = ProgramDisassembler.FindUsrEntryPoints(memory, Editor.Text);
+        string name = _tape != null ? _tapeName : "Memoria del Spectrum";
+        var disassembly = entries.Count == 0
+            ? null
+            : ProgramDisassembler.Disassemble(memory, entries, $"{name} (memoria del Spectrum)");
+        if (disassembly is not { IsEmpty: false })
+        {
+            DarkMessageBox.Show(this,
+                entries.Count == 0
+                    ? "No se sabe dónde empieza el código máquina: ni el BASIC del Spectrum ni el del editor llaman a una rutina con USR " +
+                      "(por ejemplo RANDOMIZE USR 30700).\n\nPuedes explorar la memoria a mano desde una dirección en el desensamblador."
+                    : $"En {string.Join(", ", entries.Select(en => en.Address))} no hay código máquina: ¿se ha cargado ya el bloque de código de la cinta?",
+                AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            if (entries.Count == 0) OpenAssembler("disassembler");
+            return;
+        }
+
+        OpenAssembler("editor");
+        _asmWindow?.ShowSource(disassembly.Source,
+            $"{name}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, " +
+            $"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}, " +
+            $"desde {string.Join(", ", entries.Select(en => "USR " + en.Address))}.");
     }
 
     private void OpenAssembler(string tab)

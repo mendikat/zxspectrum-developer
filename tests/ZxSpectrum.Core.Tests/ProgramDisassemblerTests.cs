@@ -1,4 +1,5 @@
 using ZxSpectrum.Core.Asm;
+using ZxSpectrum.Core.Basic;
 using ZxSpectrum.Core.Machine;
 using ZxSpectrum.Core.Snapshots;
 
@@ -114,6 +115,25 @@ public class ProgramDisassemblerTests
         Assert.Equal("inicio", entries[0].Name);
         Assert.Contains(entries, e => e.Name == "interrupcion");
         Assert.Contains(entries, e => e.Address == 0x9000 && e.Name == null);
+    }
+
+    [Fact]
+    public void Finds_UsrEntryPoints_OfTheBasicInMemory_AndOfTheEditor()
+    {
+        var zx = new Spectrum48();
+        zx.Boot();
+        zx.LoadBasicProgram(BasicCompiler.Analyze("10 CLEAR 30699\n20 LOAD \"\" CODE\n30 RANDOMIZE USR 30700").ToProgramBytes());
+        var memory = (byte[])zx.Memory.Clone();
+        memory[30700] = 0x3E; memory[30701] = 0x02; // LD A,2
+        memory[30702] = 0xC9;                       // RET
+
+        var entries = ProgramDisassembler.FindUsrEntryPoints(memory, "10 PRINT USR 40000");
+        var disassembly = ProgramDisassembler.Disassemble(memory, entries.Take(1).ToList());
+
+        Assert.Equal([30700, 40000], entries.Select(e => (int)e.Address));
+        Assert.Equal("usr_30700", entries[0].Name);
+        Assert.Equal(2, disassembly.Instructions);
+        Assert.Contains("RET", disassembly.Source);
     }
 
     [Fact]

@@ -73,13 +73,33 @@ public static partial class ProgramDisassembler
             if (op == 0xCD || (op & 0xC7) == 0xC4) Add(ret - 3, null, "CALL pendiente en la pila");
         }
 
-        // USR calls of the BASIC program (RANDOMIZE USR 32768, USR VAL "32768"...).
-        var basic = BasicDetokenizer.Detokenize(memory).Source;
+        AddUsrCalls(BasicDetokenizer.Detokenize(memory).Source, Add);
+        return entries;
+    }
+
+    /// <summary>
+    /// Entry points of the program in memory when there is no CPU state to go by (a tape loaded in the emulator):
+    /// the USR calls of the BASIC in memory and of <paramref name="extraBasic"/> (the program in the editor).
+    /// </summary>
+    public static IReadOnlyList<EntryPoint> FindUsrEntryPoints(byte[] memory, string? extraBasic = null)
+    {
+        var entries = new List<EntryPoint>();
+        void Add(int address, string? name, string description)
+        {
+            if (address is >= RamStart and <= 0xFFFF && entries.All(e => e.Address != address))
+                entries.Add(new EntryPoint((ushort)address, name, description));
+        }
+        AddUsrCalls(BasicDetokenizer.Detokenize(memory).Source, Add);
+        if (extraBasic != null) AddUsrCalls(extraBasic, Add);
+        return entries;
+    }
+
+    /// <summary>USR calls of a BASIC program (RANDOMIZE USR 32768, USR VAL "32768"...).</summary>
+    private static void AddUsrCalls(string basic, Action<int, string?, string> add)
+    {
         foreach (Match m in UsrCall().Matches(basic))
             if (int.TryParse(m.Groups[1].Value, out int usr))
-                Add(usr, $"usr_{usr}", $"USR {usr} del BASIC");
-
-        return entries;
+                add(usr, $"usr_{usr}", $"USR {usr} del BASIC");
     }
 
     [GeneratedRegex(@"USR\s*(?:VAL\s*""\s*)?(\d{4,5})")]

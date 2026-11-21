@@ -219,8 +219,8 @@
                 <MenuItem Header="_Desensamblar la memoria del Spectrum..." Click="Disassembler_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Desensamblar el _programa del snapshot..." Command="local:IdeCommands.DisassembleSnapshot" InputGestureText="Ctrl+F8"
-                          ToolTip="Código fuente del .z80/.sna importado: sigue el programa desde el PC, la interrupción, la pila y los USR del BASIC">
+                <MenuItem Header="Desensamblar el _programa en código máquina..." Command="local:IdeCommands.DisassembleSnapshot" InputGestureText="Ctrl+F8"
+                          ToolTip="Código fuente del programa: del .z80/.sna importado sigue el flujo desde el PC, la interrupción, la pila y los USR del BASIC; sin snapshot (una cinta, un cargador), la memoria del Spectrum desde los USR del BASIC">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="_Registros de la CPU..." Click="CpuRegisters_Click">
