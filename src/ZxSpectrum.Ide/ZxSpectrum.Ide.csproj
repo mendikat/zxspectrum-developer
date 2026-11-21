@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\zxdeveloper.ico" />
+    <Resource Include="Assets\javier-urrutia-author.png" />
   </ItemGroup>
 
   <!-- Spectrum manuals (PDF), copied next to the program and opened from the Help menu. -->

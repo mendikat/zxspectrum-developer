@@ -1853,8 +1853,6 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
     }
 
-    private void About_Click(object sender, RoutedEventArgs e) => DarkMessageBox.Show(this,
-        $"{AppName} {AppVersion}\nIDE y emulador de ZX Spectrum 48K para programas en Sinclair BASIC.\n\n" +
-        "ROM del Spectrum 48K © Amstrad, distribuida con su permiso para uso en emuladores.",
-        "Acerca de", MessageBoxButton.OK, MessageBoxImage.Information);
+    private void About_Click(object sender, RoutedEventArgs e) =>
+        new AboutWindow($"{AppName} {AppVersion}") { Owner = this }.ShowDialog();
 }
