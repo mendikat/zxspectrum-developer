@@ -9,8 +9,8 @@
 20 PRINT #0; AT 0,7; PAPER 1; INK 6;FN p$(sc);: RETURN
 21 PRINT #0; AT 1,19; PAPER 1; INK 5;gc;: RETURN
 22 PRINT #0; AT 1,27; PAPER 1; INK 2; BRIGHT 1;"\r\r\r\r\r"( TO vi); BRIGHT 0;"     "( TO 5-vi);: RETURN
-29 REM avion: avanza una columna a la izquierda; al salir vuelve a entrar por la derecha tras una pausa
-30 LET px=px-1: IF px<-3 THEN LET px=32+INT (RND*12): RETURN
+29 REM avion: avanza una columna a la izquierda; al salir vuelve a entrar por la derecha tras una pausa (y el primer salto de la nueva pasada vuelve a valer 10)
+30 LET px=px-1: IF px<-3 THEN LET px=32+INT (RND*12): LET jv=10: RETURN
 31 IF px<32 THEN LET t=px*(px>0): PRINT AT 2,t; INK 0;w$(1+t-px TO 4-(px-28)*(px>28))
 32 RETURN
 39 REM dificultad del nivel lv: paracaidistas a la vez, probabilidad de salto y de viento
@@ -23,26 +23,30 @@
 110 LET i=i+1: IF i<7 THEN GO TO 100+30*s(i)
 111 LET i=0: GO SUB 30: IF na<mx AND px>3 AND px<30 THEN IF na=0 OR RND<pd THEN GO SUB 350
 112 GO TO 100
-129 REM paracaidista cayendo: lona en la fila r-1 y hombre en la fila r; con viento se desvia una columna; el hombre mueve las piernas en filas alternas
+129 REM paracaidista cayendo: lona en la fila r-1 y hombre en la fila r; con viento se desvia una columna (nunca al llegar a las dos ultimas filas, 18 y 19, para dar tiempo a reaccionar); el hombre mueve las piernas en filas alternas
 130 LET r=y(i): LET c=x(i): IF r=19 THEN GO TO 200+50*(c<bx OR c>bx+2)
-131 IF dr THEN IF RND<dr THEN LET t=c+INT (RND*3)-1: IF t>2 AND t<32 THEN PRINT AT r-1,c;" ";AT r,c;" ": LET c=t: LET x(i)=t
+131 IF dr THEN IF r<17 THEN IF RND<dr THEN LET t=c+INT (RND*3)-1: IF t>2 AND t<32 THEN PRINT AT r-1,c;" ";AT r,c;" ": LET c=t: LET x(i)=t
 132 PRINT AT r-1,c;" ";AT r,c; INK u(i);"\a";AT r+1,c; INK 0;m$(r): LET y(i)=r+1: GO TO 100
 159 REM tras el chapuzon asoma un tiburon y luego vuelve la ola (si la barca no esta encima)
 160 LET c=x(i): LET s(i)=3: IF c<bx OR c>bx+2 THEN PRINT AT 20,c; PAPER 1; INK 0;"\l"
 161 GO TO 100
 190 LET c=x(i): LET s(i)=0: LET na=na-1: IF c<bx OR c>bx+2 THEN PRINT AT 20,c; PAPER 1; INK 5;"\j"
 191 GO TO 100
-199 REM rescatado
-200 PRINT AT 18,c;" ";AT 19,c;" ": LET s(i)=0: LET na=na-1: LET sc=sc+10*lv: LET gc=gc+1: GO SUB 20: GO SUB 21: BEEP .01,24: BEEP .01,31: IF gc>=8 THEN GO TO 500
-201 GO TO 100
+199 REM rescatado: suma lo que vale segun el orden en que salto del avion (10, 20, 40, 80...), el doble si el viento lo ha apartado de la columna en que salto
+200 PRINT AT 18,c;" ";AT 19,c;" ": LET s(i)=0: LET na=na-1: LET sc=sc+o(i)*(1+(c<>j(i))): LET gc=gc+1: GO SUB 20: GO SUB 21: BEEP .01,24: BEEP .01,31: IF sc>=ex THEN GO SUB 210
+201 IF gc>=8 THEN GO TO 500
+202 GO TO 100
+209 REM vida extra a los 10000 puntos (una sola vez)
+210 LET ex=1e9: IF vi<5 THEN LET vi=vi+1: GO SUB 22: FOR n=24 TO 36 STEP 4: BEEP .03,n: NEXT n
+211 RETURN
 249 REM al agua
 250 PRINT AT 18,c;" ";AT 19,c;" ";AT 20,c; PAPER 1; INK 7; BRIGHT 1;"\k": LET s(i)=2: LET vi=vi-1: GO SUB 22: BEEP .04,-15: BEEP .06,-25: IF vi=0 THEN GO TO 600
 251 GO TO 100
-349 REM salta un paracaidista desde el avion al primer hueco libre
+349 REM salta un paracaidista desde el avion al primer hueco libre; cada salto de la pasada vale el doble que el anterior
 350 FOR n=1 TO 6: IF s(n) THEN NEXT n: RETURN
-351 LET s(n)=1: LET x(n)=px+1: LET y(n)=4: LET u(n)=INT (RND*3)+1: LET na=na+1: PRINT AT 3,px+1; INK u(n);"\a";AT 4,px+1; INK 0;"\b": BEEP .005,40: RETURN
-499 REM nivel superado: mas paracaidistas a la vez, mas saltos y mas viento; vida extra cada 3 niveles
-500 LET lv=lv+1: LET gc=0: GO SUB 40: IF lv=3*INT (lv/3) AND vi<5 THEN LET vi=vi+1
+351 LET s(n)=1: LET x(n)=px+1: LET j(n)=px+1: LET y(n)=4: LET u(n)=INT (RND*3)+1: LET o(n)=jv: LET jv=jv*2: LET na=na+1: PRINT AT 3,px+1; INK u(n);"\a";AT 4,px+1; INK 0;"\b": BEEP .005,40: RETURN
+499 REM nivel superado: mas paracaidistas a la vez, mas saltos y mas viento
+500 LET lv=lv+1: LET gc=0: GO SUB 40
 501 PRINT #0; AT 1,0; PAPER 1; INK 6; FLASH 1;"           NIVEL ";lv;"               "( TO 15-LEN STR$ lv);: FOR n=0 TO 12 STEP 3: BEEP .05,n+12: NEXT n: GO SUB 11: GO TO 100
 599 REM fin de la partida
 600 IF sc>hs THEN LET hs=sc
@@ -54,7 +58,7 @@
 802 PRINT AT 16,0; INK 4;"\m\p\n";AT 17,1; INK 2;"\o";AT 18,1;"\o";AT 19,0; INK 6;"\.:\::\:.";AT 20,0; PAPER 6;"   ";AT 21,0;"   "
 803 PRINT AT 20,3; PAPER 1; INK 5;f$;AT 21,3;g$: RETURN
 899 REM nueva partida
-900 LET sc=0: LET vi=3: LET lv=1: LET gc=0: GO SUB 40
+900 LET sc=0: LET vi=3: LET lv=1: LET gc=0: LET jv=10: LET ex=10000: GO SUB 40
 905 GO SUB 800: LET na=0: LET i=0: LET px=34: LET bx=15: FOR n=1 TO 6: LET s(n)=0: NEXT n: PRINT AT 20,bx;b$: GO SUB 10
 906 PRINT #0; AT 1,0; PAPER 1; INK 6; FLASH 1;"           PREPARADO            ";: FOR n=0 TO 12 STEP 4: BEEP .08,n: NEXT n: GO SUB 11: GO TO 100
 6999 REM pantalla de presentacion
@@ -71,8 +75,8 @@
 7999 REM inicializacion: las variables del bucle principal se crean primero porque el BASIC las busca en orden
 8000 BORDER 0: PAPER 0: INK 7: CLS : PRINT AT 11,9;"UN MOMENTO..."
 8001 LET k=0: LET bx=15: LET t=0: LET i=0: LET r=0: LET c=0
-8002 DIM p(256): DIM q(256): DIM z(256): DIM s(6): DIM x(6): DIM y(6): DIM u(6)
-8003 LET na=0: LET mx=1: LET dr=0: LET px=34: LET sc=0: LET gc=0: LET lv=1: LET vi=3: LET pd=.2: LET n=0: LET hs=0
+8002 DIM p(256): DIM q(256): DIM z(256): DIM s(6): DIM x(6): DIM y(6): DIM u(6): DIM o(6): DIM j(6)
+8003 LET jv=10: LET ex=10000: LET na=0: LET mx=1: LET dr=0: LET px=34: LET sc=0: LET gc=0: LET lv=1: LET vi=3: LET pd=.2: LET n=0: LET hs=0
 8005 RESTORE 9000: FOR n=0 TO 143: READ a: POKE USR "a"+n,a: NEXT n
 8009 REM tablas de teclado: valor de IN puerto+1 -> direccion (p: P/O, q: 8 y joystick Sinclair 7/6, z: 5); los bits 5 y 7 del puerto siempre valen 1, asi que solo hacen falta las entradas 161-192 y 225-256
 8010 FOR k=0 TO 31: LET e=k-2*INT (k/2): LET f=INT (k/2)-2*INT (k/4): LET g=INT (k/4)-2*INT (k/8): LET a=INT (k/8)-2*INT (k/16): LET h=INT (k/16)
