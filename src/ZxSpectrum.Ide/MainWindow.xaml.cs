@@ -1258,6 +1258,15 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private void BrowseTape_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _tape != null;
 
+    /// <summary>Opens the cheats dialog; the POKEs go into the running machine and it carries on.</summary>
+    private void Pokes_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_isFullScreen) SetFullScreen(false);
+        new PokeDialog(_emulator) { Owner = this }.ShowDialog();
+        TvFrame.Focus();
+        Keyboard.Focus(TvFrame);
+    }
+
     /// <summary>Shows what the tape holds and loads it again from the position chosen.</summary>
     private void BrowseTape_Executed(object sender, ExecutedRoutedEventArgs e)
     {

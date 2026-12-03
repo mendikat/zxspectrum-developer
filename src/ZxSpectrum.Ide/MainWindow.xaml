@@ -24,6 +24,7 @@
         <CommandBinding Command="local:IdeCommands.ResumeSnapshot" Executed="ResumeSnapshot_Executed" CanExecute="ResumeSnapshot_CanExecute" />
         <CommandBinding Command="local:IdeCommands.DisassembleSnapshot" Executed="DisassembleSnapshot_Executed" CanExecute="DisassembleSnapshot_CanExecute" />
         <CommandBinding Command="local:IdeCommands.BrowseTape" Executed="BrowseTape_Executed" CanExecute="BrowseTape_CanExecute" />
+        <CommandBinding Command="local:IdeCommands.Pokes" Executed="Pokes_Executed" />
         <CommandBinding Command="local:IdeCommands.FullScreen" Executed="FullScreen_Executed" />
         <CommandBinding Command="local:IdeCommands.Find" Executed="Find_Executed" />
         <CommandBinding Command="local:IdeCommands.Replace" Executed="Replace_Executed" />
@@ -196,6 +197,10 @@
                 </MenuItem>
                 <MenuItem x:Name="UseSnapshotMemoryItem" Header="Ejecutar con la _memoria del snapshot (código máquina, UDG, LOAD &quot;&quot; CODE)"
                           IsCheckable="True" IsEnabled="False" />
+                <Separator />
+                <MenuItem Header="_Introducir POKEs (trucos)..." Command="local:IdeCommands.Pokes" InputGestureText="F9">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
+                </MenuItem>
                 <Separator />
                 <MenuItem x:Name="SoundItem" Header="S_onido" IsCheckable="True" IsChecked="True" Click="SoundItem_Click" />
                 <Separator />

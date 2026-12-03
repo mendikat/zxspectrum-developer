@@ -25,6 +25,9 @@ public static class IdeCommands
     public static readonly RoutedUICommand BrowseTape = new("Contenido de la cinta", nameof(BrowseTape), typeof(IdeCommands),
         [new KeyGesture(Key.T, ModifierKeys.Control)]);
 
+    public static readonly RoutedUICommand Pokes = new("Introducir POKEs", nameof(Pokes), typeof(IdeCommands),
+        [new KeyGesture(Key.F9)]); // not Ctrl+key: on the TV Ctrl is SYMBOL SHIFT
+
     public static readonly RoutedUICommand FullScreen = new("Pantalla completa", nameof(FullScreen), typeof(IdeCommands),
         [new KeyGesture(Key.F11), new KeyGesture(Key.Enter, ModifierKeys.Alt)]);
 
