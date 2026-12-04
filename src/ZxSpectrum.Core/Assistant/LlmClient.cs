@@ -46,7 +46,7 @@ public sealed class LlmClient(HttpClient http)
     public async IAsyncEnumerable<string> StreamAsync(LlmConfig config, IReadOnlyList<ChatMessage> messages,
         [EnumeratorCancellation] CancellationToken cancel = default)
     {
-        if (!config.IsComplete) throw new LlmException("Falta la URL o el modelo del LLM (Archivo → Configuración).");
+        if (!config.IsComplete) throw new LlmException(Loc.T("Falta la URL o el modelo del LLM (Archivo → Configuración).", "The LLM URL or model is missing (File → Settings)."));
         if (config.Provider == LlmProvider.Anthropic)
         {
             await foreach (var piece in new ClaudeChatClient().StreamAsync(config, messages, cancel))
@@ -87,7 +87,7 @@ public sealed class LlmClient(HttpClient http)
 
     private HttpRequestMessage BuildRequest(LlmConfig config, IReadOnlyList<ChatMessage> messages, bool stream)
     {
-        if (!config.IsComplete) throw new LlmException("Falta la URL o el modelo del LLM (Archivo → Configuración).");
+        if (!config.IsComplete) throw new LlmException(Loc.T("Falta la URL o el modelo del LLM (Archivo → Configuración).", "The LLM URL or model is missing (File → Settings)."));
         var body = new JsonObject
         {
             ["model"] = config.Model.Trim(),
@@ -120,7 +120,7 @@ public sealed class LlmClient(HttpClient http)
         }
         catch (HttpRequestException ex)
         {
-            throw new LlmException($"No se pudo conectar con {request.RequestUri?.Host}: {ex.Message}");
+            throw new LlmException(Loc.T($"No se pudo conectar con {request.RequestUri?.Host}: {ex.Message}", $"Could not connect to {request.RequestUri?.Host}: {ex.Message}"));
         }
         if (response.IsSuccessStatusCode) return response;
 
@@ -131,12 +131,12 @@ public sealed class LlmClient(HttpClient http)
         string detail = ErrorMessageOf(body);
         string hint = code switch
         {
-            401 or 403 => " Revisa la API key.",
-            404 => " Revisa la URL y el nombre del modelo.",
-            429 => " Has superado el límite de peticiones; espera un poco.",
+            401 or 403 => Loc.T(" Revisa la API key.", " Check the API key."),
+            404 => Loc.T(" Revisa la URL y el nombre del modelo.", " Check the URL and the model name."),
+            429 => Loc.T(" Has superado el límite de peticiones; espera un poco.", " You have exceeded the request limit; wait a little."),
             _ => "",
         };
-        throw new LlmException($"El servidor respondió {code} {reason}: {detail}{hint}");
+        throw new LlmException(Loc.T($"El servidor respondió {code} {reason}: {detail}{hint}", $"The server answered {code} {reason}: {detail}{hint}"));
     }
 
     /// <summary>Text of a streamed chunk (choices[0].delta.content).</summary>
@@ -165,11 +165,11 @@ public sealed class LlmClient(HttpClient http)
         try
         {
             return FirstChoice(JsonNode.Parse(json))?["message"]?["content"]?.GetValue<string>()
-                   ?? throw new LlmException("La respuesta del servidor no tiene texto.");
+                   ?? throw new LlmException(Loc.T("La respuesta del servidor no tiene texto.", "The server's answer has no text."));
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
-            throw new LlmException("La respuesta del servidor no es válida.");
+            throw new LlmException(Loc.T("La respuesta del servidor no es válida.", "The server's answer is not valid."));
         }
     }
 
@@ -189,6 +189,6 @@ public sealed class LlmClient(HttpClient http)
         {
         }
         body = body.Trim();
-        return body.Length > 300 ? body[..300] + "…" : body.Length > 0 ? body : "(sin detalle)";
+        return body.Length > 300 ? body[..300] + "…" : body.Length > 0 ? body : Loc.T("(sin detalle)", "(no details)");
     }
 }

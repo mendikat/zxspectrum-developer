@@ -19,7 +19,7 @@ public sealed class Spectrum48 : IZ80Bus
     {
         rom ??= LoadEmbeddedRom();
         if (rom.Length != 0x4000)
-            throw new ArgumentException("La ROM del Spectrum 48K debe ocupar 16384 bytes.", nameof(rom));
+            throw new ArgumentException(Loc.T("La ROM del Spectrum 48K debe ocupar 16384 bytes.", "The Spectrum 48K ROM must be 16384 bytes long."), nameof(rom));
         Array.Copy(rom, Memory, rom.Length);
         Cpu = new Z80(this);
         Reset();
@@ -45,7 +45,7 @@ public sealed class Spectrum48 : IZ80Bus
     {
         using var stream = Assembly.GetExecutingAssembly()
             .GetManifestResourceStream("ZxSpectrum.Core.Roms.48.rom")
-            ?? throw new InvalidOperationException("No se encuentra la ROM 48K embebida.");
+            ?? throw new InvalidOperationException(Loc.T("No se encuentra la ROM 48K embebida.", "The embedded 48K ROM cannot be found."));
         var rom = new byte[stream.Length];
         stream.ReadExactly(rom);
         return rom;
@@ -366,7 +366,7 @@ public sealed class Spectrum48 : IZ80Bus
         int free = ramTop - prog - 512; // keep room for the edit line, workspace and stacks
         if (program.Length > free)
             throw new InvalidOperationException(
-                $"El programa ocupa {program.Length} bytes y solo hay {free} libres.");
+                Loc.T($"El programa ocupa {program.Length} bytes y solo hay {free} libres.", $"The program takes {program.Length} bytes and only {free} are free."));
 
         Array.Copy(program, 0, Memory, prog, program.Length);
         ushort vars = (ushort)(prog + program.Length);

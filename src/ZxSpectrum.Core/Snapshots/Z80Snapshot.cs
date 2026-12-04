@@ -11,7 +11,7 @@ public static class Z80Snapshot
 
     public static SnapshotFile Read(byte[] data)
     {
-        if (data.Length < 30) throw new InvalidDataException("El archivo .z80 es demasiado corto.");
+        if (data.Length < 30) throw new InvalidDataException(Loc.T("El archivo .z80 es demasiado corto.", "The .z80 file is too short."));
 
         byte flags = data[12] == 0xFF ? (byte)1 : data[12];
         ushort pc = Word(data, 6);
@@ -39,7 +39,7 @@ public static class Z80Snapshot
             byte[] ram = (flags & 0x20) != 0
                 ? Decompress(data, offset, data.Length - offset, RamSize)
                 : data.AsSpan(offset, Math.Min(RamSize, data.Length - offset)).ToArray();
-            if (ram.Length < RamSize) throw new InvalidDataException("El archivo .z80 está incompleto.");
+            if (ram.Length < RamSize) throw new InvalidDataException(Loc.T("El archivo .z80 está incompleto.", "The .z80 file is incomplete."));
             Array.Copy(ram, 0, memory, 0x4000, RamSize);
         }
         else
@@ -202,13 +202,13 @@ public static class Z80Snapshot
             byte[] content;
             if (length == 0xFFFF)
             {
-                if (i + 0x4000 > data.Length) throw new InvalidDataException("Página de memoria incompleta en el .z80.");
+                if (i + 0x4000 > data.Length) throw new InvalidDataException(Loc.T("Página de memoria incompleta en el .z80.", "Incomplete memory page in the .z80."));
                 content = data.AsSpan(i, 0x4000).ToArray();
                 i += 0x4000;
             }
             else
             {
-                if (i + length > data.Length) throw new InvalidDataException("Página de memoria incompleta en el .z80.");
+                if (i + length > data.Length) throw new InvalidDataException(Loc.T("Página de memoria incompleta en el .z80.", "Incomplete memory page in the .z80."));
                 content = Decompress(data, i, length, 0x4000);
                 i += length;
             }
@@ -220,7 +220,7 @@ public static class Z80Snapshot
     private static void CopyPage(Dictionary<int, byte[]> pages, int page, byte[] memory, int address)
     {
         if (!pages.TryGetValue(page, out var content))
-            throw new InvalidDataException($"Falta la página de memoria {page} en el .z80.");
+            throw new InvalidDataException(Loc.T($"Falta la página de memoria {page} en el .z80.", $"Memory page {page} is missing from the .z80."));
         Array.Copy(content, 0, memory, address, Math.Min(content.Length, 0x4000));
     }
 
@@ -228,12 +228,12 @@ public static class Z80Snapshot
     {
         if (version == 1) return "48K";
         if (version == 2)
-            return mode switch { 0 => "48K", 1 => "48K + Interface 1", 2 => "SamRam", 3 => "128K", 4 => "128K + Interface 1", _ => $"modo {mode}" };
+            return mode switch { 0 => "48K", 1 => "48K + Interface 1", 2 => "SamRam", 3 => "128K", 4 => "128K + Interface 1", _ => Loc.T($"modo {mode}", $"mode {mode}") };
         return mode switch
         {
             0 => "48K", 1 => "48K + Interface 1", 2 => "SamRam", 3 => "48K + MGT",
             4 => "128K", 5 => "128K + Interface 1", 6 => "128K + MGT", 7 => "+3", 9 => "Pentagon",
-            12 => "+2", 13 => "+2A", _ => $"modo {mode}",
+            12 => "+2", 13 => "+2A", _ => Loc.T($"modo {mode}", $"mode {mode}"),
         };
     }
 

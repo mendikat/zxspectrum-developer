@@ -17,9 +17,9 @@ public partial class TapeBrowserDialog : Window
 
         var rows = tape.Catalog().Select(e => new Row(e)).ToList();
         int programs = rows.Count(r => r.Entry.Type == TapeEntryType.Program);
-        IntroText.Text = $"{fileName} tiene {rows.Count} {(rows.Count == 1 ? "archivo" : "archivos")}" +
-                         (programs > 0 ? $", {programs} de tipo Programa" : "") +
-                         ". Elige dónde poner el cabezal: LOAD \"\" cargará el primer programa que encuentre a partir de ahí.";
+        IntroText.Text = Loc.T($"{fileName} tiene {rows.Count} {(rows.Count == 1 ? "archivo" : "archivos")}", $"{fileName} has {rows.Count} {(rows.Count == 1 ? "file" : "files")}") +
+                         (programs > 0 ? Loc.T($", {programs} de tipo Programa", $", {programs} of type Program") : "") +
+                         Loc.T(". Elige dónde poner el cabezal: LOAD \"\" cargará el primer programa que encuentre a partir de ahí.", ". Choose where to put the tape head: LOAD \"\" will load the first program it finds from there.");
         EntryList.ItemsSource = rows;
 
         // Start on the entry the head is at (the last one that begins at or before it).
@@ -46,8 +46,8 @@ public partial class TapeBrowserDialog : Window
         }
         var program = _tape.FirstProgram(row.Entry.Block);
         SelectionText.Text = program != null
-            ? $"Se cargará el programa «{program.Name}»."
-            : "No hay ningún programa BASIC a partir de aquí: tendrás que cargarlo a mano (LOAD \"\" CODE…).";
+            ? Loc.T($"Se cargará el programa «{program.Name}».", $"The program «{program.Name}» will be loaded.")
+            : Loc.T("No hay ningún programa BASIC a partir de aquí: tendrás que cargarlo a mano (LOAD \"\" CODE…).", "There is no BASIC program from here on: you will have to load it by hand (LOAD \"\" CODE…).");
     }
 
     private void EntryList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -75,13 +75,13 @@ public partial class TapeBrowserDialog : Window
 
         public string Type => Entry.Type switch
         {
-            TapeEntryType.Program => "Programa",
-            TapeEntryType.NumberArray => "Matriz numérica",
-            TapeEntryType.CharacterArray => "Matriz de caracteres",
-            TapeEntryType.Code => "Código",
-            TapeEntryType.Screen => "Pantalla (SCREEN$)",
-            TapeEntryType.Headerless => "Datos sin cabecera",
-            _ => "Cargador propio",
+            TapeEntryType.Program => Loc.T("Programa", "Program"),
+            TapeEntryType.NumberArray => Loc.T("Matriz numérica", "Number array"),
+            TapeEntryType.CharacterArray => Loc.T("Matriz de caracteres", "Character array"),
+            TapeEntryType.Code => Loc.T("Código", "Code"),
+            TapeEntryType.Screen => Loc.T("Pantalla (SCREEN$)", "Screen (SCREEN$)"),
+            TapeEntryType.Headerless => Loc.T("Datos sin cabecera", "Headerless data"),
+            _ => Loc.T("Cargador propio", "Custom loader"),
         };
     }
 }

@@ -1,11 +1,15 @@
 using System.Text;
+using ZxSpectrum.Core.Localization;
 
 namespace ZxSpectrum.Core.Assistant;
 
 /// <summary>What the assistant is told about the IDE, the BASIC dialect and how to propose changes.</summary>
 public static class AssistantPrompt
 {
-    public const string System = """"
+    /// <summary>The system prompt, in the user's language (the model answers in that language).</summary>
+    public static string System => Loc.T(SpanishSystem, EnglishSystem);
+
+    private const string SpanishSystem = """"
         Eres un experto en programación del ZX Spectrum 48K (Sinclair BASIC y ensamblador Z80) que ayuda dentro
         del IDE «ZX Developer». Responde siempre en español, de forma clara y breve.
 
@@ -41,6 +45,42 @@ public static class AssistantPrompt
         - El IDE comprobará la sintaxis y el usuario verá los cambios antes de aplicarlos.
         """";
 
+    private const string EnglishSystem = """"
+        You are an expert in ZX Spectrum 48K programming (Sinclair BASIC and Z80 assembly) helping inside
+        the «ZX Developer» IDE. Always answer in English, clearly and briefly.
+
+        ## The dialect: Spectrum 48K Sinclair BASIC
+        - Every line starts with a number (1-9999). Several statements on one line are separated by ":".
+        - There is no ELSE, WHILE, REPEAT, procedures, hexadecimal numbers or integers: everything is floating point.
+          Use IF ... THEN (everything after THEN on that line is conditional), GO TO, GO SUB / RETURN and FOR / NEXT.
+        - Keywords are written in full and in capitals: GO TO, GO SUB, PRINT AT r,c;, INK, PAPER, BRIGHT,
+          FLASH, INVERSE, OVER, BORDER, BEEP duration,pitch, PLOT, DRAW, CIRCLE, POKE, PEEK, USR, RANDOMIZE, RND, INKEY$,
+          ATTR, SCREEN$, POINT, DATA/READ/RESTORE, DIM, DEF FN/FN, LOAD/SAVE.
+        - Numeric variables have one or more letters; string variables and arrays have ONE letter
+          (a$, b(10), c$(5,8)); the variable of a FOR also has one letter. Indexes start at 1.
+        - Text screen: 32 columns x 22 rows (0-21); PRINT #1 or #0 writes on the 2 bottom rows.
+          Graphics: PLOT x,y with x 0-255, y 0-175 (origin at the bottom left). Colours 0-7.
+        - Inside a string, a quote is written twice: "said ""hello""".
+        - Memory: the UDGs are at USR "a" .. USR "u" (21 graphics of 8 bytes); POKE USR "a"+n,value defines them.
+
+        ## IDE escapes inside strings and REM
+        - \a .. \u: user defined graphics (UDG A-U).
+        - \ followed by two characters from " '.:" (left and right): block graphics, e.g. \:: is the full block,
+          \'' the top half, \.. the bottom half.
+        - \{n}: any code 0-255 (e.g. \{16}\{2} is INK 2 inside the string), \* is ©, \\ is the backslash.
+
+        ## How to propose changes to the program
+        - The user will send you the current program. If your answer changes the program, include ONE code block
+          marked ```zxbasic with ONLY the new or modified lines, each one complete and with its number.
+        - To delete a line write just its number in the block (as on a real Spectrum). To delete a range
+          write DELETE 100-150.
+        - Don't repeat unchanged lines, don't renumber unless asked and keep the existing numbers:
+          to insert, use free numbers between lines (e.g. 25 between 20 and 30).
+        - Check that every GO TO / GO SUB / RESTORE points to lines that exist.
+        - Outside that block explain in a few sentences what you change and why. If you are only asked a question, answer without a block.
+        - The IDE will check the syntax and the user will see the changes before applying them.
+        """";
+
     /// <summary>The user's message with the current state of the program attached.</summary>
     public static string UserMessage(string question, string source, string? selection, string? lastRuntimeError)
     {
@@ -49,27 +89,29 @@ public static class AssistantPrompt
         sb.AppendLine();
         if (!string.IsNullOrWhiteSpace(selection))
         {
-            sb.AppendLine("Texto seleccionado en el editor (la pregunta se refiere sobre todo a esto):");
-            sb.AppendLine("```zxbasic-seleccion");
+            sb.AppendLine(Loc.T("Texto seleccionado en el editor (la pregunta se refiere sobre todo a esto):",
+                "Text selected in the editor (the question is mainly about this):"));
+            sb.AppendLine(Loc.T("```zxbasic-seleccion", "```zxbasic-selection"));
             sb.AppendLine(selection.TrimEnd());
             sb.AppendLine("```");
             sb.AppendLine();
         }
         if (!string.IsNullOrWhiteSpace(lastRuntimeError))
         {
-            sb.AppendLine($"Último error al ejecutar el programa en el Spectrum: {lastRuntimeError}");
+            sb.AppendLine(Loc.T("Último error al ejecutar el programa en el Spectrum: ", "Last error running the program on the Spectrum: ") + lastRuntimeError);
             sb.AppendLine();
         }
-        sb.AppendLine("Programa actual:");
-        sb.AppendLine("```zxbasic-actual");
-        sb.AppendLine(source.Trim().Length == 0 ? "(vacío)" : source.TrimEnd());
+        sb.AppendLine(Loc.T("Programa actual:", "Current program:"));
+        sb.AppendLine(Loc.T("```zxbasic-actual", "```zxbasic-current"));
+        sb.AppendLine(source.Trim().Length == 0 ? Loc.T("(vacío)", "(empty)") : source.TrimEnd());
         sb.AppendLine("```");
         return sb.ToString();
     }
 
     /// <summary>Asks the model to fix the syntax errors its change would introduce.</summary>
     public static string FixErrorsMessage(IEnumerable<string> errors) =>
-        "Tu cambio produce estos errores de sintaxis en el IDE:\n" +
+        Loc.T("Tu cambio produce estos errores de sintaxis en el IDE:\n", "Your change produces these syntax errors in the IDE:\n") +
         string.Join("\n", errors.Select(e => "- " + e)) +
-        "\nCorrígelos y vuelve a enviar el bloque ```zxbasic completo de tu cambio (todas las líneas que cambias).";
+        Loc.T("\nCorrígelos y vuelve a enviar el bloque ```zxbasic completo de tu cambio (todas las líneas que cambias).",
+            "\nFix them and send again the complete ```zxbasic block of your change (all the lines you change).");
 }

@@ -1,0 +1,118 @@
+{
+  "entries": [
+    {
+      "id": "plot",
+      "title": "PLOT",
+      "names": [ "PLOT" ],
+      "category": "Graphics and sound",
+      "summary": "Sets a dot on the screen.",
+      "syntax": [ "PLOT x,y", "PLOT INK colour; x,y" ],
+      "description": [
+        "Sets the dot (x,y) in the ink colour. `x` goes from 0 to 255, left to right, and `y` from 0 to 175, bottom to top: the dot (0,0) is at the bottom left.",
+        "After PLOT, the graphics position stays at that dot: it is where the next `DRAW` will start."
+      ],
+      "parameters": [
+        { "name": "x", "text": "Dot column, from 0 to 255." },
+        { "name": "y", "text": "Dot row, from 0 (bottom) to 175 (top)." }
+      ],
+      "examples": [
+        {
+          "title": "A diagonal",
+          "code": "10 FOR n=0 TO 175\n20 PLOT n,n\n30 NEXT n",
+          "explanation": "Each dot is one position further right and higher than the previous one."
+        },
+        {
+          "title": "Starry sky",
+          "code": "10 PAPER 0: INK 7: CLS\n20 FOR n=1 TO 300\n30 PLOT RND*255,RND*175\n40 NEXT n",
+          "explanation": "Random dots all over the screen."
+        }
+      ],
+      "notes": [ "PLOT coordinates are not those of PRINT AT: here you count dots, not cells, and from the bottom." ],
+      "related": [ "draw", "circle", "coordenadas", "leer-pantalla", "over" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "draw",
+      "title": "DRAW",
+      "names": [ "DRAW" ],
+      "category": "Graphics and sound",
+      "summary": "Draws a line or an arc from the last graphics position.",
+      "syntax": [ "DRAW dx,dy", "DRAW dx,dy,angle", "DRAW INK colour; dx,dy" ],
+      "description": [
+        "The numbers are offsets, not coordinates: `DRAW 50,0` draws 50 dots to the right from where the last PLOT or DRAW ended. Negative values go left or down.",
+        "With a third number it draws an arc: it is the angle the line turns through, in radians. `PI` is half a turn and `2*PI` a whole turn."
+      ],
+      "examples": [
+        {
+          "title": "A square",
+          "code": "10 PLOT 100,50\n20 DRAW 60,0: DRAW 0,60: DRAW -60,0: DRAW 0,-60",
+          "explanation": "Each DRAW starts where the previous one ended."
+        },
+        {
+          "title": "An arc",
+          "code": "10 PLOT 50,80\n20 DRAW 150,0,PI",
+          "explanation": "Instead of a straight line, it draws half a circle."
+        },
+        {
+          "title": "Rays from the centre",
+          "code": "10 FOR a=0 TO 2*PI STEP PI/12\n20 PLOT 128,88\n30 DRAW 80*COS a,80*SIN a\n40 NEXT a",
+          "explanation": "SIN and COS work out the direction of each ray."
+        }
+      ],
+      "related": [ "plot", "circle", "matematicas", "coordenadas" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "circle",
+      "title": "CIRCLE",
+      "names": [ "CIRCLE" ],
+      "category": "Graphics and sound",
+      "summary": "Draws a circle.",
+      "syntax": [ "CIRCLE x,y,radius", "CIRCLE INK colour; x,y,radius" ],
+      "description": [ "Draws a circle centred on (x,y) with the given radius, in dots. The whole circle has to fit on the screen." ],
+      "examples": [
+        {
+          "title": "Concentric circles",
+          "code": "10 FOR r=10 TO 80 STEP 10\n20 CIRCLE 128,88,r\n30 NEXT r"
+        },
+        {
+          "title": "Coloured bubbles",
+          "code": "10 FOR n=1 TO 20\n20 CIRCLE INK RND*6+1; 40+RND*170,40+RND*90,5+RND*30\n30 NEXT n",
+          "explanation": "The numbers are chosen so that every circle fits on the screen."
+        }
+      ],
+      "related": [ "plot", "draw", "coordenadas" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "beep",
+      "title": "BEEP",
+      "names": [ "BEEP" ],
+      "category": "Graphics and sound",
+      "summary": "Plays a note through the speaker.",
+      "syntax": [ "BEEP duration,pitch" ],
+      "description": [
+        "The duration is in seconds: 0.5 is half a second. The pitch is counted in semitones from middle C: 0 C, 2 D, 4 E, 5 F, 7 G, 9 A, 11 B and 12 the next C. Negative numbers are lower notes.",
+        "While the note plays, the program waits."
+      ],
+      "parameters": [
+        { "name": "duration", "text": "In seconds, up to 10." },
+        { "name": "pitch", "text": "Semitones from middle C, roughly from -60 to 69." }
+      ],
+      "examples": [
+        {
+          "title": "C major scale",
+          "code": "10 FOR n=1 TO 8\n20 READ t: BEEP 0.3,t\n30 NEXT n\n40 DATA 0,2,4,5,7,9,11,12"
+        },
+        {
+          "title": "Siren",
+          "code": "10 FOR v=1 TO 3\n20 FOR n=0 TO 20: BEEP 0.02,n: NEXT n\n30 FOR n=20 TO 0 STEP -1: BEEP 0.02,n: NEXT n\n40 NEXT v",
+          "explanation": "Very short notes going up and down."
+        }
+      ],
+      "notes": [ "In ZX Developer the sound is only heard with the CPU at normal speed (x1)." ],
+      "related": [ "pause", "read" ],
+      "errors": [ "B" ]
+    }
+  ]
+}

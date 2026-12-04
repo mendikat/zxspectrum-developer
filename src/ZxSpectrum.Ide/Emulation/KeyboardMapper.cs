@@ -75,10 +75,10 @@ public static class KeyboardMapper
     /// <summary>Names of the PC keys that are not letters or digits, for the keyboard help.</summary>
     private static readonly Dictionary<Key, string> PcKeyNames = new()
     {
-        [Key.Enter] = "Intro", [Key.Space] = "Espacio",
-        [Key.LeftShift] = "Mayús izq.", [Key.RightShift] = "Mayús dcha.",
+        [Key.Enter] = Loc.T("Intro", "Enter"), [Key.Space] = Loc.T("Espacio", "Space"),
+        [Key.LeftShift] = Loc.T("Mayús izq.", "Left Shift"), [Key.RightShift] = Loc.T("Mayús dcha.", "Right Shift"),
         [Key.LeftCtrl] = "Ctrl", [Key.RightCtrl] = "Ctrl",
-        [Key.Back] = "Retroceso", [Key.Escape] = "Esc",
+        [Key.Back] = Loc.T("Retroceso", "Backspace"), [Key.Escape] = "Esc",
         [Key.Left] = "←", [Key.Down] = "↓", [Key.Up] = "↑", [Key.Right] = "→",
     };
 

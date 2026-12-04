@@ -37,13 +37,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     /// <summary>Version from Directory.Build.props, e.g. "1.0.0".</summary>
     private static readonly string AppVersion =
         typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
-    private const string FileFilter = "Programas BASIC (*.bas)|*.bas|Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*";
-    private const string OpenFilter = "Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip|" +
-                                      "Programas BASIC (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|" +
-                                      "Cintas (*.tap;*.tzx)|*.tap;*.tzx|Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*";
-    private const string SnapshotFilter = "Snapshots y cintas de Spectrum (*.z80;*.sna;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.tap;*.tzx;*.zip|" +
-                                          "Snapshots (*.z80;*.sna)|*.z80;*.sna|Cintas (*.tap;*.tzx)|*.tap;*.tzx|" +
-                                          "Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*";
+    private static string FileFilter => Loc.T("Programas BASIC (*.bas)|*.bas|Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*", "BASIC programs (*.bas)|*.bas|Text files (*.txt)|*.txt|All files (*.*)|*.*");
+    private static string OpenFilter => Loc.T("Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip|", "Programs, snapshots and tapes (*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip|") +
+                                      Loc.T("Programas BASIC (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|", "BASIC programs (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|") +
+                                      Loc.T("Cintas (*.tap;*.tzx)|*.tap;*.tzx|Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*", "Tapes (*.tap;*.tzx)|*.tap;*.tzx|Archives (*.zip)|*.zip|All files (*.*)|*.*");
+    private static string SnapshotFilter => Loc.T("Snapshots y cintas de Spectrum (*.z80;*.sna;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.tap;*.tzx;*.zip|", "Spectrum snapshots and tapes (*.z80;*.sna;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.tap;*.tzx;*.zip|") +
+                                          Loc.T("Snapshots (*.z80;*.sna)|*.z80;*.sna|Cintas (*.tap;*.tzx)|*.tap;*.tzx|", "Snapshots (*.z80;*.sna)|*.z80;*.sna|Tapes (*.tap;*.tzx)|*.tap;*.tzx|") +
+                                          Loc.T("Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*", "Archives (*.zip)|*.zip|All files (*.*)|*.*");
     private const int DefaultRamTop = 65367;
 
     private static readonly Brush ErrorBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xF0, 0x52, 0x4F)));
@@ -139,7 +139,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         {
             SoundItem.IsChecked = false;
             SoundItem.IsEnabled = false;
-            SoundItem.Header = "Sonido (no hay dispositivo de audio)";
+            SoundItem.Header = Loc.T("Sonido (no hay dispositivo de audio)", "Sound (no audio device)");
         }
 
         SetDocument(Samples.Demo, null);
@@ -206,15 +206,15 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         TvFrame.BorderBrush = TvFocusedBrush;
         TvHint.Text = _emulator.Joystick switch
         {
-            JoystickType.None => "Teclado conectado al Spectrum. Mayús = CAPS SHIFT, Ctrl = SYMBOL SHIFT, flechas = cursores, Esc = BREAK. Mayús+F6 vuelve al editor.",
-            var j => $"Teclado conectado al Spectrum. Flechas + Ctrl izq. = joystick {JoystickName(j)}. Mayús = CAPS SHIFT, Ctrl dcha. = SYMBOL SHIFT, Esc = BREAK. Mayús+F6 vuelve al editor.",
+            JoystickType.None => Loc.T("Teclado conectado al Spectrum. Mayús = CAPS SHIFT, Ctrl = SYMBOL SHIFT, flechas = cursores, Esc = BREAK. Mayús+F6 vuelve al editor.", "Keyboard connected to the Spectrum. Shift = CAPS SHIFT, Ctrl = SYMBOL SHIFT, arrows = cursors, Esc = BREAK. Shift+F6 goes back to the editor."),
+            var j => Loc.T($"Teclado conectado al Spectrum. Flechas + Ctrl izq. = joystick {JoystickName(j)}. Mayús = CAPS SHIFT, Ctrl dcha. = SYMBOL SHIFT, Esc = BREAK. Mayús+F6 vuelve al editor.", $"Keyboard connected to the Spectrum. Arrows + left Ctrl = {JoystickName(j)} joystick. Shift = CAPS SHIFT, right Ctrl = SYMBOL SHIFT, Esc = BREAK. Shift+F6 goes back to the editor."),
         };
     }
 
     private void Tv_LostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         TvFrame.BorderBrush = TvIdleBrush;
-        TvHint.Text = "Haz clic en la pantalla para usar el teclado del Spectrum (F6). Esc = BREAK.";
+        TvHint.Text = Loc.T("Haz clic en la pantalla para usar el teclado del Spectrum (F6). Esc = BREAK.", "Click on the screen to use the Spectrum keyboard (F6). Esc = BREAK.");
         _pressedKeys.Clear();
         UpdateSpectrumKeys();
         _joystickHeld = JoystickInput.None;
@@ -283,29 +283,29 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         {
             // A machine-code snapshot (most commercial games): F5 starts it, as Ctrl+F5 does.
             ResumeImportedSnapshot();
-            StatusText.Text = "El snapshot no tiene BASIC: se ha vuelto a poner en marcha tal y como se guardó.";
+            StatusText.Text = Loc.T("El snapshot no tiene BASIC: se ha vuelto a poner en marcha tal y como se guardó.", "The snapshot has no BASIC: it has been restarted just as it was saved.");
             return;
         }
         if (_tape != null && compilation.Lines.All(l => l.Tokens.Count == 0))
         {
             // A tape without a BASIC loader in the editor: F5 loads it again, as Ctrl+F5 does.
             LoadMountedTape();
-            StatusText.Text = "No hay BASIC en el editor: se ha vuelto a cargar la cinta desde el principio.";
+            StatusText.Text = Loc.T("No hay BASIC en el editor: se ha vuelto a cargar la cinta desde el principio.", "There is no BASIC in the editor: the tape has been loaded again from the beginning.");
             return;
         }
         int errors = compilation.Diagnostics.Count(d => d.IsError);
         if (errors > 0)
         {
             StatusText.Text = errors == 1
-                ? "No se puede ejecutar: hay 1 error de sintaxis."
-                : $"No se puede ejecutar: hay {errors} errores de sintaxis.";
+                ? Loc.T("No se puede ejecutar: hay 1 error de sintaxis.", "Cannot run: there is 1 syntax error.")
+                : Loc.T($"No se puede ejecutar: hay {errors} errores de sintaxis.", $"Cannot run: there are {errors} syntax errors.");
             var first = compilation.Diagnostics.First(d => d.IsError);
             GoToSource(first.Line, first.Column, first.Length);
             return;
         }
         if (compilation.Lines.Count == 0)
         {
-            StatusText.Text = "No hay ninguna línea que ejecutar.";
+            StatusText.Text = Loc.T("No hay ninguna línea que ejecutar.", "There are no lines to run.");
             return;
         }
 
@@ -326,8 +326,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
         StatusText.Text = compilation.Directives.Speed is { } directiveSpeed
-            ? $"Ejecutando con la CPU a {SpeedName(directiveSpeed)} (REM @zxdev)…"
-            : "Ejecutando…";
+            ? Loc.T($"Ejecutando con la CPU a {SpeedName(directiveSpeed)} (REM @zxdev)…", $"Running with the CPU at {SpeedName(directiveSpeed)} (REM @zxdev)…")
+            : Loc.T("Ejecutando…", "Running…");
         TvFrame.Focus();
         Keyboard.Focus(TvFrame);
     }
@@ -341,7 +341,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         RestoreSpeed();
         SetRuntimeProblem(null);
         SetLineHighlight(null, null);
-        StatusText.Text = "Spectrum reiniciado.";
+        StatusText.Text = Loc.T("Spectrum reiniciado.", "Spectrum reset.");
         _glyphSource = GlyphSource.Source;
         RefreshSourceGlyphs();
     }
@@ -406,7 +406,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         int lineCount = BasicCompiler.Analyze(Editor.Text).Lines.Select(l => l.Number).Distinct().Count();
         if (lineCount == 0)
         {
-            StatusText.Text = "No hay líneas que renumerar.";
+            StatusText.Text = Loc.T("No hay líneas que renumerar.", "There are no lines to renumber.");
             return;
         }
         var dialog = new RenumberDialog(lineCount) { Owner = this };
@@ -419,7 +419,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
         {
-            DarkMessageBox.Show(this, ex.Message.Split(" (Parameter")[0], "Renumerar líneas", MessageBoxButton.OK, MessageBoxImage.Warning);
+            DarkMessageBox.Show(this, ex.Message.Split(" (Parameter")[0], Loc.T("Renumerar líneas", "Renumber lines"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -428,11 +428,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         Editor.Document.Replace(0, Editor.Document.TextLength, result.Source);
         Editor.TextArea.Caret.Line = Math.Min(caretLine, Editor.Document.LineCount);
         Analyze();
-        StatusText.Text = $"Renumeradas {result.LineCount} líneas: desde la {dialog.Start}, de {dialog.Step} en {dialog.Step}. Ctrl+Z para deshacer.";
+        StatusText.Text = Loc.T($"Renumeradas {result.LineCount} líneas: desde la {dialog.Start}, de {dialog.Step} en {dialog.Step}. Ctrl+Z para deshacer.", $"Renumbered {result.LineCount} lines: from {dialog.Start}, in steps of {dialog.Step}. Ctrl+Z to undo.");
 
         if (result.Notes.Count > 0)
-            DarkMessageBox.Show(this, "Renumerado. Revisa estos puntos:\n\n• " + string.Join("\n• ", result.Notes),
-                "Renumerar líneas", MessageBoxButton.OK, MessageBoxImage.Information);
+            DarkMessageBox.Show(this, Loc.T("Renumerado. Revisa estos puntos:\n\n• ", "Renumbered. Check these points:\n\n• ") + string.Join("\n• ", result.Notes),
+                Loc.T("Renumerar líneas", "Renumber lines"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ColorSyntaxItem_Click(object sender, RoutedEventArgs e)
@@ -447,7 +447,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void BuildColorLegend()
     {
         var panel = new StackPanel { Margin = new Thickness(2) };
-        panel.Children.Add(new TextBlock { Text = "Colores de la sintaxis", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+        panel.Children.Add(new TextBlock { Text = Loc.T("Colores de la sintaxis", "Syntax colours"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
         foreach (var (name, brush) in BasicColorizer.Legend)
         {
             panel.Children.Add(new TextBlock
@@ -473,7 +473,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         JoystickType.Sinclair1 => "Sinclair 1",
         JoystickType.Sinclair2 => "Sinclair 2",
         JoystickType.Cursor => "Cursor (5 6 7 8 0)",
-        _ => "ninguno",
+        _ => Loc.T("ninguno", "none"),
     };
 
     private void Joystick_Click(object sender, RoutedEventArgs e)
@@ -490,11 +490,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             item.IsChecked = item.Tag is string tag && tag == type.ToString();
         StatusText.Text = type switch
         {
-            JoystickType.None => "Sin joystick: las flechas mueven el cursor del editor del Spectrum (CAPS SHIFT + 5 6 7 8) y Ctrl izq. es SYMBOL SHIFT.",
-            JoystickType.Cursor => "Joystick Cursor: flechas pulsan 5 6 7 8 y Ctrl izq. pulsa 0.",
-            JoystickType.Kempston => "Joystick Kempston: flechas para moverse y Ctrl izq. para disparar.",
-            JoystickType.Sinclair1 => "Joystick Sinclair 1: flechas y Ctrl izq. pulsan 6 7 8 9 y 0.",
-            _ => "Joystick Sinclair 2: flechas y Ctrl izq. pulsan 1 2 3 4 y 5.",
+            JoystickType.None => Loc.T("Sin joystick: las flechas mueven el cursor del editor del Spectrum (CAPS SHIFT + 5 6 7 8) y Ctrl izq. es SYMBOL SHIFT.", "No joystick: the arrows move the Spectrum editor cursor (CAPS SHIFT + 5 6 7 8) and left Ctrl is SYMBOL SHIFT."),
+            JoystickType.Cursor => Loc.T("Joystick Cursor: flechas pulsan 5 6 7 8 y Ctrl izq. pulsa 0.", "Cursor joystick: arrows press 5 6 7 8 and left Ctrl presses 0."),
+            JoystickType.Kempston => Loc.T("Joystick Kempston: flechas para moverse y Ctrl izq. para disparar.", "Kempston joystick: arrows to move and left Ctrl to fire."),
+            JoystickType.Sinclair1 => Loc.T("Joystick Sinclair 1: flechas y Ctrl izq. pulsan 6 7 8 9 y 0.", "Sinclair 1 joystick: arrows and left Ctrl press 6 7 8 9 and 0."),
+            _ => Loc.T("Joystick Sinclair 2: flechas y Ctrl izq. pulsan 1 2 3 4 y 5.", "Sinclair 2 joystick: arrows and left Ctrl press 1 2 3 4 and 5."),
         };
     }
 
@@ -516,19 +516,23 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         _emulator.Speed = speed;
         if (!_applyingDirective) _speedBeforeDirective = null; // the user takes over: keep their choice
 
-        var culture = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+        var culture = NumberCulture;
         string multiplier = SpeedName(speed);
         string mhz = (3.5 * speed).ToString(speed < 1 ? "0.##" : "0.#", culture) + " MHz";
         SpeedText.Text = $"{position:0} %  ·  {multiplier}  ·  {mhz}";
 
         bool normal = position == 50;
         SpeedStatus.Visibility = normal ? Visibility.Collapsed : Visibility.Visible;
-        SpeedStatusText.Text = $"CPU {multiplier} ({mhz}){(normal ? "" : " · sin sonido")}" +
+        SpeedStatusText.Text = $"CPU {multiplier} ({mhz}){(normal ? "" : Loc.T(" · sin sonido", " · no sound"))}" +
                                (_speedBeforeDirective != null ? " · REM @zxdev" : "");
     }
 
     private static string SpeedName(double speed) =>
-        "x" + speed.ToString(speed < 1 ? "0.##" : "0.#", System.Globalization.CultureInfo.GetCultureInfo("es-ES"));
+        "x" + speed.ToString(speed < 1 ? "0.##" : "0.#", NumberCulture);
+
+    /// <summary>Decimal comma in Spanish, decimal point in English.</summary>
+    private static System.Globalization.CultureInfo NumberCulture =>
+        Loc.IsEnglish ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.GetCultureInfo("es-ES");
 
     /// <summary>
     /// Sets the CPU speed asked for by a <c>REM @zxdev speed=n</c> of the program being started; the slider
@@ -624,7 +628,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     int IUdgHost.SuggestStartLine() => SuggestGeneratedLine(UdgMarker, 9000);
 
     string? IUdgHost.InsertCode(IReadOnlyList<GeneratedLine> lines, GeneratedLine? goSub) =>
-        InsertGeneratedCode(lines, goSub, _udgWindow ?? (Window)this, UdgMarker, "Insertar gráficos UDG");
+        InsertGeneratedCode(lines, goSub, _udgWindow ?? (Window)this, UdgMarker, Loc.T("Insertar gráficos UDG", "Insert UDG graphics"));
 
     /// <summary>
     /// Adds generated BASIC to the program. Lines in the same range (or a whole block generated
@@ -654,8 +658,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (clashing.Count > 0)
         {
             var answer = DarkMessageBox.Show(dialogOwner,
-                $"El programa ya tiene {clashing.Count} {(clashing.Count == 1 ? "línea" : "líneas")} entre la {from} y la {to}.\n\n" +
-                "¿Quieres reemplazarlas por el código nuevo?", title,
+                Loc.T($"El programa ya tiene {clashing.Count} {(clashing.Count == 1 ? "línea" : "líneas")} entre la {from} y la {to}.\n\n", $"The program already has {clashing.Count} {(clashing.Count == 1 ? "line" : "lines")} between {from} and {to}.\n\n") +
+                Loc.T("¿Quieres reemplazarlas por el código nuevo?", "Do you want to replace them with the new code?"), title,
                 MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return null;
         }
@@ -691,7 +695,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
                         // Put the call first on the existing line: "1 GO SUB 8000: <what was there>".
                         int afterNumber = docLine.Offset + existing.NumberColumn + existing.NumberLength;
                         document.Insert(afterNumber, " " + goSub.Text + ":");
-                        note = $" Se ha añadido «{goSub.Text}» al principio de la línea {goSub.Number}.";
+                        note = Loc.T($" Se ha añadido «{goSub.Text}» al principio de la línea {goSub.Number}.", $" «{goSub.Text}» has been added at the start of line {goSub.Number}.");
                     }
                 }
             }
@@ -702,8 +706,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
 
         Analyze();
-        StatusText.Text = $"Código insertado en las líneas {from}-{lines[^1].Number}.";
-        return $"Código insertado en las líneas {from}-{lines[^1].Number}.{note}";
+        StatusText.Text = Loc.T($"Código insertado en las líneas {from}-{lines[^1].Number}.", $"Code inserted in lines {from}-{lines[^1].Number}.");
+        return Loc.T($"Código insertado en las líneas {from}-{lines[^1].Number}.{note}", $"Code inserted in lines {from}-{lines[^1].Number}.{note}");
     }
 
     // ----- Z80 assembler -------------------------------------------------------------
@@ -732,17 +736,17 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         {
             int pc = _snapshot.State.PC;
             DarkMessageBox.Show(this,
-                $"No se ha encontrado código máquina en la RAM de {_snapshotName}: el snapshot se guardó con el PC en la ROM " +
-                $"({Z80Disassembler.Hex(pc, 4)}) y su BASIC no llama a ninguna rutina con USR.\n\n" +
-                "Puedes explorar la memoria a mano con Z80 > Desensamblar la memoria del Spectrum.",
+                Loc.T($"No se ha encontrado código máquina en la RAM de {_snapshotName}: el snapshot se guardó con el PC en la ROM ", $"No machine code was found in the RAM of {_snapshotName}: the snapshot was saved with the PC in the ROM ") +
+                Loc.T($"({Z80Disassembler.Hex(pc, 4)}) y su BASIC no llama a ninguna rutina con USR.\n\n", $"({Z80Disassembler.Hex(pc, 4)}) and its BASIC does not call any routine with USR.\n\n") +
+                Loc.T("Puedes explorar la memoria a mano con Z80 > Desensamblar la memoria del Spectrum.", "You can explore the memory by hand with Z80 > Disassemble the Spectrum memory."),
                 AppName, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         OpenAssembler("editor");
         _asmWindow?.ShowSource(disassembly.Source,
-            $"{_snapshotName}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, " +
-            $"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}.");
+            Loc.T($"{_snapshotName}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, ", $"{_snapshotName}: {disassembly.Instructions} instructions ({disassembly.CodeBytes} bytes) and {disassembly.DataBytes} bytes of data, ") +
+            Loc.T($"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}.", $"from {Z80Disassembler.Hex(disassembly.Start, 4)} to {Z80Disassembler.Hex(disassembly.End - 1, 4)}."));
     }
 
     /// <summary>The program in the Spectrum's memory, traced from the USR calls of its BASIC and of the editor's.</summary>
@@ -750,17 +754,17 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     {
         byte[] memory = _emulator.CopyMemory();
         var entries = ProgramDisassembler.FindUsrEntryPoints(memory, Editor.Text);
-        string name = _tape != null ? _tapeName : "Memoria del Spectrum";
+        string name = _tape != null ? _tapeName : Loc.T("Memoria del Spectrum", "Spectrum memory");
         var disassembly = entries.Count == 0
             ? null
-            : ProgramDisassembler.Disassemble(memory, entries, $"{name} (memoria del Spectrum)");
+            : ProgramDisassembler.Disassemble(memory, entries, Loc.T($"{name} (memoria del Spectrum)", $"{name} (Spectrum memory)"));
         if (disassembly is not { IsEmpty: false })
         {
             DarkMessageBox.Show(this,
                 entries.Count == 0
-                    ? "No se sabe dónde empieza el código máquina: ni el BASIC del Spectrum ni el del editor llaman a una rutina con USR " +
-                      "(por ejemplo RANDOMIZE USR 30700).\n\nPuedes explorar la memoria a mano desde una dirección en el desensamblador."
-                    : $"En {string.Join(", ", entries.Select(en => en.Address))} no hay código máquina: ¿se ha cargado ya el bloque de código de la cinta?",
+                    ? Loc.T("No se sabe dónde empieza el código máquina: ni el BASIC del Spectrum ni el del editor llaman a una rutina con USR ", "It is not known where the machine code starts: neither the Spectrum's BASIC nor the editor's calls a routine with USR ") +
+                      Loc.T("(por ejemplo RANDOMIZE USR 30700).\n\nPuedes explorar la memoria a mano desde una dirección en el desensamblador.", "(for example RANDOMIZE USR 30700).\n\nYou can explore the memory by hand from an address in the disassembler.")
+                    : Loc.T($"En {string.Join(", ", entries.Select(en => en.Address))} no hay código máquina: ¿se ha cargado ya el bloque de código de la cinta?", $"There is no machine code at {string.Join(", ", entries.Select(en => en.Address))}: has the code block of the tape been loaded yet?"),
                 AppName, MessageBoxButton.OK, MessageBoxImage.Information);
             if (entries.Count == 0) OpenAssembler("disassembler");
             return;
@@ -768,9 +772,9 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         OpenAssembler("editor");
         _asmWindow?.ShowSource(disassembly.Source,
-            $"{name}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, " +
-            $"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}, " +
-            $"desde {string.Join(", ", entries.Select(en => "USR " + en.Address))}.");
+            Loc.T($"{name}: {disassembly.Instructions} instrucciones ({disassembly.CodeBytes} bytes) y {disassembly.DataBytes} bytes de datos, ", $"{name}: {disassembly.Instructions} instructions ({disassembly.CodeBytes} bytes) and {disassembly.DataBytes} bytes of data, ") +
+            Loc.T($"de {Z80Disassembler.Hex(disassembly.Start, 4)} a {Z80Disassembler.Hex(disassembly.End - 1, 4)}, ", $"from {Z80Disassembler.Hex(disassembly.Start, 4)} to {Z80Disassembler.Hex(disassembly.End - 1, 4)}, ") +
+            Loc.T($"desde {string.Join(", ", entries.Select(en => "USR " + en.Address))}.", $"from {string.Join(", ", entries.Select(en => "USR " + en.Address))}."));
     }
 
     private void OpenAssembler(string tab)
@@ -791,7 +795,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     int IAsmHost.SuggestLoaderLine() => SuggestGeneratedLine(MachineCodeLoader.Marker, 8000);
 
     string? IAsmHost.InsertBasicCode(IReadOnlyList<GeneratedLine> lines, GeneratedLine? goSub) =>
-        InsertGeneratedCode(lines, goSub, _asmWindow ?? (Window)this, MachineCodeLoader.Marker, "Insertar cargador de código máquina");
+        InsertGeneratedCode(lines, goSub, _asmWindow ?? (Window)this, MachineCodeLoader.Marker, Loc.T("Insertar cargador de código máquina", "Insert machine code loader"));
 
     void IAsmHost.ShowTv()
     {
@@ -887,8 +891,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (_tape != null)
         {
             bool loading = _emulator.IsTapeLoading;
-            if (loading) StatusText.Text = "Cargando de la cinta a toda velocidad…";
-            else if (_tapeLoading) StatusText.Text = "La cinta se ha parado.";
+            if (loading) StatusText.Text = Loc.T("Cargando de la cinta a toda velocidad…", "Loading from the tape at full speed…");
+            else if (_tapeLoading) StatusText.Text = Loc.T("La cinta se ha parado.", "The tape has stopped.");
             _tapeLoading = loading;
             if (loading) return;
         }
@@ -899,7 +903,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         if (!status.WaitingForCommand)
         {
-            StatusText.Text = $"Ejecutando… (línea {status.Line})";
+            StatusText.Text = Loc.T($"Ejecutando… (línea {status.Line})", $"Running… (line {status.Line})");
             return;
         }
 
@@ -912,7 +916,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         {
             // An example from the help: report it, but don't mark lines of the user's program.
             _runningExample = false;
-            StatusText.Text = $"Ejemplo de la ayuda terminado: {report}" +
+            StatusText.Text = Loc.T($"Ejemplo de la ayuda terminado: {report}", $"Help example finished: {report}") +
                               (Reports.IsError(code) && code is not (13 or 21) ? $" — {Reports.Explanation(code)}" : "");
             return;
         }
@@ -921,20 +925,20 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         if (code is 13 or 21) // BREAK
         {
-            StatusText.Text = $"Detenido con BREAK en la línea {status.Line}.   [{report}]";
+            StatusText.Text = Loc.T($"Detenido con BREAK en la línea {status.Line}.   [{report}]", $"Stopped with BREAK at line {status.Line}.   [{report}]");
             SetLineHighlight(sourceLine, StoppedLineBrush);
         }
         else if (Reports.IsError(code))
         {
-            StatusText.Text = $"Error en ejecución: {report} — {Reports.Explanation(code)}";
+            StatusText.Text = Loc.T($"Error en ejecución: {report} — {Reports.Explanation(code)}", $"Runtime error: {report} — {Reports.Explanation(code)}");
             SetLineHighlight(sourceLine, RuntimeErrorLineBrush);
             SetRuntimeProblem(new ProblemItem("", ErrorBrush, status.Line.ToString(),
-                $"Error en ejecución: {report}. {Reports.Explanation(code)}", sourceLine ?? -1, 0, 0,
+                Loc.T($"Error en ejecución: {report}. {Reports.Explanation(code)}", $"Runtime error: {report}. {Reports.Explanation(code)}"), sourceLine ?? -1, 0, 0,
                 BasicHelp.Instance.FindError(code)?.Id));
         }
         else
         {
-            StatusText.Text = $"Programa terminado: {report}";
+            StatusText.Text = Loc.T($"Programa terminado: {report}", $"Program finished: {report}");
             SetLineHighlight(null, null);
         }
     }
@@ -1023,7 +1027,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             {
                 var line = _analysis.Lines.FirstOrDefault(l => l.SourceIndex == d.Line);
                 items.Add(new ProblemItem(d.IsError ? "" : "", d.IsError ? ErrorBrush : WarningBrush,
-                    line?.Number.ToString() ?? $"(fila {d.Line + 1})", d.Message, d.Line, d.Column, d.Length,
+                    line?.Number.ToString() ?? Loc.T($"(fila {d.Line + 1})", $"(row {d.Line + 1})"), d.Message, d.Line, d.Column, d.Length,
                     HelpForDiagnostic(d)));
             }
         }
@@ -1032,9 +1036,9 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         int errors = _analysis?.Diagnostics.Count(d => d.IsError) ?? 0;
         int warnings = _analysis?.Diagnostics.Count(d => !d.IsError) ?? 0;
         string header = errors == 0 && warnings == 0
-            ? "Problemas de sintaxis: ninguno ✓"
-            : $"Problemas: {errors} {(errors == 1 ? "error" : "errores")}, {warnings} {(warnings == 1 ? "aviso" : "avisos")}";
-        if (_runtimeProblem != null) header += "   ·   error en la última ejecución";
+            ? Loc.T("Problemas de sintaxis: ninguno ✓", "Syntax problems: none ✓")
+            : Loc.T($"Problemas: {errors} {(errors == 1 ? "error" : "errores")}, {warnings} {(warnings == 1 ? "aviso" : "avisos")}", $"Problems: {errors} {(errors == 1 ? "error" : "errors")}, {warnings} {(warnings == 1 ? "warning" : "warnings")}");
+        if (_runtimeProblem != null) header += Loc.T("   ·   error en la última ejecución", "   ·   error in the last run");
         ProblemsHeader.Text = header;
     }
 
@@ -1065,14 +1069,14 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
         _editorToolTip.PlacementTarget = Editor;
         var tip = new StackPanel { MaxWidth = 560 };
-        tip.Children.Add(new TextBlock { Text = (hit.IsError ? "Error: " : "Aviso: ") + hit.Message, TextWrapping = TextWrapping.Wrap });
+        tip.Children.Add(new TextBlock { Text = (hit.IsError ? Loc.T("Error: ", "Error: ") : Loc.T("Aviso: ", "Warning: ")) + hit.Message, TextWrapping = TextWrapping.Wrap });
         int hitLine = Editor.Document.GetLocation(hit.Offset).Line - 1;
         var diagnostic = _analysis?.Diagnostics.FirstOrDefault(d => d.Line == hitLine && d.Message == hit.Message);
         if (diagnostic != null && HelpForDiagnostic(diagnostic) is { } helpId && BasicHelp.Instance.Find(helpId) is { } page)
         {
             tip.Children.Add(new TextBlock
             {
-                Text = $"Ayuda: {page.Title}  ·  F1 con el cursor en la palabra, o el botón ? de la lista de problemas",
+                Text = Loc.T($"Ayuda: {page.Title}  ·  F1 con el cursor en la palabra, o el botón ? de la lista de problemas", $"Help: {page.Title}  ·  F1 with the cursor on the word, or the ? button in the problem list"),
                 Foreground = (Brush)FindResource("IconCyan"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -1084,7 +1088,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void UpdateCaretText()
     {
         var caret = Editor.TextArea.Caret;
-        CaretText.Text = $"Fila {caret.Line}, Col {caret.Column}";
+        CaretText.Text = Loc.T($"Fila {caret.Line}, Col {caret.Column}", $"Row {caret.Line}, Col {caret.Column}");
     }
 
     // ----- Files -------------------------------------------------------------------
@@ -1107,7 +1111,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private void UpdateTitle()
     {
-        string name = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? "Sin título.bas";
+        string name = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? Loc.T("Sin título.bas", "Untitled.bas");
         Title = $"{name}{(_isDirty ? " •" : "")} — {AppName}";
     }
 
@@ -1132,13 +1136,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         try
         {
             SetDocument(File.ReadAllText(path), path);
-            StatusText.Text = $"Abierto {Path.GetFileName(path)}.";
+            StatusText.Text = Loc.T($"Abierto {Path.GetFileName(path)}.", $"Opened {Path.GetFileName(path)}.");
             _recent.Add(path);
             RecentFiles.SaveSessionFile(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DarkMessageBox.Show(this, $"No se pudo abrir el archivo:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo abrir el archivo:\n{ex.Message}", $"The file could not be opened:\n{ex.Message}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1147,7 +1151,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void ImportSnapshot_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (!ConfirmDiscardChanges()) return;
-        var dialog = new OpenFileDialog { Filter = SnapshotFilter, Title = "Importar snapshot o cinta de Spectrum" };
+        var dialog = new OpenFileDialog { Filter = SnapshotFilter, Title = Loc.T("Importar snapshot o cinta de Spectrum", "Import a Spectrum snapshot or tape") };
         if (dialog.ShowDialog(this) != true) return;
         OpenPath(dialog.FileName);
     }
@@ -1167,7 +1171,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            DarkMessageBox.Show(this, $"No se pudo abrir el .zip:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo abrir el .zip:\n{ex.Message}", $"The .zip could not be opened:\n{ex.Message}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
@@ -1175,7 +1179,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         switch (archive.Programs.Count)
         {
             case 0:
-                DarkMessageBox.Show(this, $"{Path.GetFileName(path)} no contiene ningún snapshot (.z80, .sna) ni cinta (.tap, .tzx).",
+                DarkMessageBox.Show(this, Loc.T($"{Path.GetFileName(path)} no contiene ningún snapshot (.z80, .sna) ni cinta (.tap, .tzx).", $"{Path.GetFileName(path)} does not contain any snapshot (.z80, .sna) or tape (.tap, .tzx)."),
                     AppName, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             case 1:
@@ -1211,7 +1215,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            DarkMessageBox.Show(this, $"No se pudo leer la cinta:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo leer la cinta:\n{ex.Message}", $"The tape could not be read:\n{ex.Message}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
@@ -1249,11 +1253,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         LoadMountedTape();
 
         int blocks = tape.SignalBlockCount;
-        string contents = $"{tape.Format}, {blocks} {(blocks == 1 ? "bloque" : "bloques")}";
+        string contents = Loc.T($"{tape.Format}, {blocks} {(blocks == 1 ? "bloque" : "bloques")}", $"{tape.Format}, {blocks} {(blocks == 1 ? "block" : "blocks")}");
         string basic = hasBasic
-            ? $"{listing!.LineCount} líneas de BASIC en el editor. F5 ejecuta ese BASIC (sus LOAD siguen leyendo de la cinta); Ctrl+F5 vuelve a cargar la cinta."
-            : "sin cargador BASIC. F5 o Ctrl+F5 la vuelven a cargar.";
-        StatusText.Text = $"{fileName} cargándose con LOAD \"\" ({contents}): {basic}";
+            ? Loc.T($"{listing!.LineCount} líneas de BASIC en el editor. F5 ejecuta ese BASIC (sus LOAD siguen leyendo de la cinta); Ctrl+F5 vuelve a cargar la cinta.", $"{listing!.LineCount} BASIC lines in the editor. F5 runs that BASIC (its LOADs keep reading from the tape); Ctrl+F5 loads the tape again.")
+            : Loc.T("sin cargador BASIC. F5 o Ctrl+F5 la vuelven a cargar.", "no BASIC loader. F5 or Ctrl+F5 load it again.");
+        StatusText.Text = Loc.T($"{fileName} cargándose con LOAD \"\" ({contents}): {basic}", $"{fileName} loading with LOAD \"\" ({contents}): {basic}");
     }
 
     private void BrowseTape_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _tape != null;
@@ -1307,7 +1311,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            DarkMessageBox.Show(this, $"No se pudo leer el snapshot:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo leer el snapshot:\n{ex.Message}", $"The snapshot could not be read:\n{ex.Message}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
@@ -1342,32 +1346,32 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         CommandManager.InvalidateRequerySuggested();
 
-        string basic = listing.LineCount == 0 ? "sin BASIC (código máquina)" : $"{listing.LineCount} líneas de BASIC en el editor";
+        string basic = listing.LineCount == 0 ? Loc.T("sin BASIC (código máquina)", "no BASIC (machine code)") : Loc.T($"{listing.LineCount} líneas de BASIC en el editor", $"{listing.LineCount} BASIC lines in the editor");
         if (!snapshot.Is128K)
         {
             // Like any emulator: a 48K snapshot starts running straight away (games, machine code...).
             // Its BASIC stays in the editor; F5 runs that source, Ctrl+F5 restarts the snapshot.
             ResumeImportedSnapshot();
-            StatusText.Text = $"{fileName} en marcha ({snapshot.Format}, {basic}). " +
-                              (listing.LineCount == 0 ? "F5 o Ctrl+F5 lo vuelven a empezar." : "F5 ejecuta el BASIC del editor; Ctrl+F5 vuelve a empezar el snapshot.") +
-                              " Ctrl+F8 lo desensambla.";
+            StatusText.Text = Loc.T($"{fileName} en marcha ({snapshot.Format}, {basic}). ", $"{fileName} running ({snapshot.Format}, {basic}). ") +
+                              (listing.LineCount == 0 ? Loc.T("F5 o Ctrl+F5 lo vuelven a empezar.", "F5 or Ctrl+F5 start it again.") : Loc.T("F5 ejecuta el BASIC del editor; Ctrl+F5 vuelve a empezar el snapshot.", "F5 runs the editor's BASIC; Ctrl+F5 starts the snapshot again.")) +
+                              Loc.T(" Ctrl+F8 lo desensambla.", " Ctrl+F8 disassembles it.");
             return;
         }
 
         var report = new StringBuilder();
         report.AppendLine($"{fileName} ({snapshot.Format}, {snapshot.Hardware}): {basic}.");
-        report.AppendLine("\nEs un snapshot de 128K y este emulador es de 48K: no se puede poner en marcha tal cual. " +
-                          "Puedes ver, editar y ejecutar su BASIC (si lo tiene), pero los juegos en código máquina de 128K no funcionarán.");
+        report.AppendLine(Loc.T("\nEs un snapshot de 128K y este emulador es de 48K: no se puede poner en marcha tal cual. ", "\nIt is a 128K snapshot and this emulator is a 48K: it cannot be started as it is. ") +
+                          Loc.T("Puedes ver, editar y ejecutar su BASIC (si lo tiene), pero los juegos en código máquina de 128K no funcionarán.", "You can view, edit and run its BASIC (if it has any), but 128K machine code games will not work."));
         if (reservesMemory)
-            report.AppendLine($"\nRAMTOP = {ramTop}: hay {65535 - ramTop} bytes reservados (código máquina, gráficos o datos).");
+            report.AppendLine(Loc.T($"\nRAMTOP = {ramTop}: hay {65535 - ramTop} bytes reservados (código máquina, gráficos o datos).", $"\nRAMTOP = {ramTop}: there are {65535 - ramTop} reserved bytes (machine code, graphics or data)."));
         if (listing.Notes.Count > 0)
         {
-            report.AppendLine("\nNotas:");
+            report.AppendLine(Loc.T("\nNotas:", "\nNotes:"));
             foreach (var note in listing.Notes) report.AppendLine("• " + note);
         }
 
-        StatusText.Text = $"Importado {fileName} (128K): {basic}.";
-        DarkMessageBox.Show(this, report.ToString(), "Snapshot de 128K", MessageBoxButton.OK, MessageBoxImage.Information);
+        StatusText.Text = Loc.T($"Importado {fileName} (128K): {basic}.", $"Imported {fileName} (128K): {basic}.");
+        DarkMessageBox.Show(this, report.ToString(), Loc.T("Snapshot de 128K", "128K snapshot"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     /// <summary>The imported 48K snapshot has no BASIC to run from the editor (only blank lines like "10 ").</summary>
@@ -1398,11 +1402,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     {
         if (LoadMountedTape())
         {
-            StatusText.Text = "Cinta de vuelta en su posición: cargándola de nuevo con LOAD \"\". Ctrl+T elige otro programa.";
+            StatusText.Text = Loc.T("Cinta de vuelta en su posición: cargándola de nuevo con LOAD \"\". Ctrl+T elige otro programa.", "Tape rewound: loading it again with LOAD \"\". Ctrl+T chooses another program.");
             return;
         }
         if (!ResumeImportedSnapshot()) return;
-        StatusText.Text = "Snapshot reanudado tal y como se guardó.";
+        StatusText.Text = Loc.T("Snapshot reanudado tal y como se guardó.", "Snapshot resumed just as it was saved.");
         _glyphSource = GlyphSource.Memory;
     }
 
@@ -1427,7 +1431,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private bool ConfirmDiscardChanges()
     {
         if (!_isDirty) return true;
-        var answer = DarkMessageBox.Show(this, "¿Quieres guardar los cambios del programa actual?", AppName,
+        var answer = DarkMessageBox.Show(this, Loc.T("¿Quieres guardar los cambios del programa actual?", "Do you want to save the changes to the current program?"), AppName,
             MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return answer switch
         {
@@ -1455,7 +1459,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     /// <summary>Asks for a file to open, starting in <paramref name="initialDirectory"/> when given.</summary>
     private void ShowOpenDialog(string? initialDirectory)
     {
-        var dialog = new OpenFileDialog { Filter = OpenFilter, Title = "Abrir programa BASIC, snapshot o cinta" };
+        var dialog = new OpenFileDialog { Filter = OpenFilter, Title = Loc.T("Abrir programa BASIC, snapshot o cinta", "Open BASIC program, snapshot or tape") };
         if (initialDirectory is not null) dialog.InitialDirectory = initialDirectory;
         if (dialog.ShowDialog(this) == true) OpenPath(dialog.FileName);
     }
@@ -1482,8 +1486,8 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             var dialog = new SaveFileDialog
             {
                 Filter = FileFilter,
-                Title = "Guardar programa BASIC",
-                FileName = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? "programa.bas",
+                Title = Loc.T("Guardar programa BASIC", "Save BASIC program"),
+                FileName = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? Loc.T("programa.bas", "program.bas"),
                 DefaultExt = ".bas",
             };
             if (dialog.ShowDialog(this) != true) return false;
@@ -1496,14 +1500,14 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DarkMessageBox.Show(this, $"No se pudo guardar el archivo:\n{ex.Message}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo guardar el archivo:\n{ex.Message}", $"The file could not be saved:\n{ex.Message}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
 
         _filePath = path;
         _isDirty = false;
         UpdateTitle();
-        StatusText.Text = $"Guardado {Path.GetFileName(path)}.";
+        StatusText.Text = Loc.T($"Guardado {Path.GetFileName(path)}.", $"Saved {Path.GetFileName(path)}.");
         _recent.Add(path);
         RecentFiles.SaveSessionFile(path);
         return true;
@@ -1522,7 +1526,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private bool _assistantVisible;
     private const double AssistantWidth = 420;
 
-    private void Settings_Click(object sender, RoutedEventArgs e) => ((IAssistantHost)this).OpenSettings();
+    private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettings(showLlm: false);
 
     private void Assistant_Executed(object sender, ExecutedRoutedEventArgs e)
     {
@@ -1571,7 +1575,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     string? IAssistantHost.Selection => Editor.SelectionLength > 0 ? Editor.SelectedText : null;
 
     string? IAssistantHost.LastRuntimeError =>
-        _runtimeProblem is { } p ? $"línea {p.BasicLine}: {p.Message}" : null;
+        _runtimeProblem is { } p ? Loc.T($"línea {p.BasicLine}: {p.Message}", $"line {p.BasicLine}: {p.Message}") : null;
 
     void IAssistantHost.ApplySource(string newSource, int changeCount)
     {
@@ -1583,20 +1587,40 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         Editor.CaretOffset = Math.Min(caret, document.TextLength);
         Editor.ScrollToVerticalOffset(scroll);
         StatusText.Text = changeCount == 1
-            ? "El asistente ha cambiado 1 línea (Ctrl+Z en el editor lo deshace)."
-            : $"El asistente ha cambiado {changeCount} líneas (Ctrl+Z en el editor lo deshace).";
+            ? Loc.T("El asistente ha cambiado 1 línea (Ctrl+Z en el editor lo deshace).", "The assistant has changed 1 line (Ctrl+Z in the editor undoes it).")
+            : Loc.T($"El asistente ha cambiado {changeCount} líneas (Ctrl+Z en el editor lo deshace).", $"The assistant has changed {changeCount} lines (Ctrl+Z in the editor undoes it).");
     }
 
-    bool IAssistantHost.OpenSettings()
+    bool IAssistantHost.OpenSettings() => OpenSettings(showLlm: true);
+
+    private bool OpenSettings(bool showLlm)
     {
-        var window = new SettingsWindow { Owner = this };
+        var window = new SettingsWindow(showLlm) { Owner = this };
         bool saved = window.ShowDialog() == true;
         if (saved)
         {
             Chat.RefreshConfig();
-            StatusText.Text = "Configuración guardada.";
+            StatusText.Text = Loc.T("Configuración guardada.", "Settings saved.");
+            if (window.LanguageChanged) OfferRestart();
         }
         return saved;
+    }
+
+    /// <summary>The language is applied at start-up: offers to restart now (closing asks to save the program first).</summary>
+    private void OfferRestart()
+    {
+        // Asked in the new language, which is the one the user has just chosen.
+        bool english = !Loc.IsEnglish;
+        var answer = DarkMessageBox.Show(this,
+            english ? "The language will change when ZX Developer restarts. Restart now?"
+                    : "El idioma cambiará al reiniciar ZX Developer. ¿Reiniciar ahora?",
+            AppName, MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes || Environment.ProcessPath is not { } exe) return;
+
+        EventHandler restart = (_, _) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false });
+        Closed += restart;
+        Close();
+        if (IsLoaded) Closed -= restart; // closing was cancelled
     }
 
     void IAssistantHost.CloseAssistant() => ShowAssistant(false);
@@ -1609,7 +1633,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         RecentMenu.Items.Clear();
         if (_recent.Paths.Count == 0)
         {
-            RecentMenu.Items.Add(new MenuItem { Header = "(ninguno)", IsEnabled = false });
+            RecentMenu.Items.Add(new MenuItem { Header = Loc.T("(ninguno)", "(none)"), IsEnabled = false });
             return;
         }
 
@@ -1629,7 +1653,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             RecentMenu.Items.Add(item);
         }
         RecentMenu.Items.Add(new Separator());
-        var clear = new MenuItem { Header = "_Borrar la lista" };
+        var clear = new MenuItem { Header = Loc.T("_Borrar la lista", "_Clear the list") };
         clear.Click += (_, _) => _recent.Clear();
         RecentMenu.Items.Add(clear);
     }
@@ -1639,7 +1663,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (!File.Exists(path))
         {
             _recent.Remove(path);
-            DarkMessageBox.Show(this, $"El archivo ya no existe:\n{path}", AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            DarkMessageBox.Show(this, Loc.T($"El archivo ya no existe:\n{path}", $"The file no longer exists:\n{path}"), AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (!ConfirmDiscardChanges()) return;
@@ -1659,7 +1683,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
             .ToList();
         if (folders.Count == 0)
         {
-            RecentFoldersMenu.Items.Add(new MenuItem { Header = "(ninguna)", IsEnabled = false });
+            RecentFoldersMenu.Items.Add(new MenuItem { Header = Loc.T("(ninguna)", "(none)"), IsEnabled = false });
             return;
         }
 
@@ -1685,7 +1709,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     {
         if (!Directory.Exists(folder))
         {
-            DarkMessageBox.Show(this, $"La carpeta ya no existe:\n{folder}", AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            DarkMessageBox.Show(this, Loc.T($"La carpeta ya no existe:\n{folder}", $"The folder no longer exists:\n{folder}"), AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (!ConfirmDiscardChanges()) return;
@@ -1703,7 +1727,22 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void HelpJoystick_Click(object sender, RoutedEventArgs e) =>
         new JoystickHelpWindow(_emulator.Joystick) { Owner = this }.Show();
 
-    private const string EditorHelpText = """
+    private static string EditorHelpText => Loc.IsEnglish ? EditorHelpEnglish : EditorHelpSpanish;
+
+    private const string EditorHelpEnglish = """
+        EDITOR
+        • Every line starts with its number (1-9999). Keywords can be typed in small letters.
+        • GOTO / GO TO and GOSUB / GO SUB are the same.
+        • F5 runs, Shift+F5 stops (BREAK), Ctrl+Shift+F5 resets the Spectrum.
+        • Errors are underlined as you type; hover the mouse over them to see the details.
+
+        SPECIAL CHARACTERS IN STRINGS AND REM
+        • \a … \u   user defined graphics (UDG)
+        • \:: \'' \.. \': …   block graphics (left and right half)
+        • \*   ©      £   pound      \{n}   code n (0-255)      \\   backslash
+        """;
+
+    private const string EditorHelpSpanish = """
         EDITOR
         • Cada línea empieza por su número (1-9999). Las palabras clave pueden ir en minúsculas.
         • GOTO / GO TO y GOSUB / GO SUB son equivalentes.
@@ -1806,10 +1845,10 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     /// <summary>Help page for a syntax problem: a few messages point to a concept, the rest to the statement.</summary>
     private string? HelpForDiagnostic(Diagnostic d) => d.Message switch
     {
-        var m when m.Contains("Falta LET", StringComparison.Ordinal) => "let",
+        var m when m.Contains("Falta LET", StringComparison.Ordinal) || m.Contains("LET is missing", StringComparison.Ordinal) => "let",
         var m when m.Contains("THEN GO TO", StringComparison.Ordinal) => "if",
-        var m when m.Contains("número de línea", StringComparison.OrdinalIgnoreCase) => "lineas",
-        var m when m.Contains("Cadena sin cerrar", StringComparison.Ordinal) => "cadenas",
+        var m when m.Contains("número de línea", StringComparison.OrdinalIgnoreCase) || m.Contains("line number", StringComparison.OrdinalIgnoreCase) => "lineas",
+        var m when m.Contains("Cadena sin cerrar", StringComparison.Ordinal) || m.Contains("Unterminated string", StringComparison.Ordinal) => "cadenas",
         var m when m.Contains("escape", StringComparison.OrdinalIgnoreCase) => "graficos",
         _ => HelpTargetAt(d.Line, d.Column, statementFirst: true),
     };
@@ -1819,7 +1858,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         var compilation = BasicCompiler.Analyze(code);
         if (compilation.HasErrors)
         {
-            StatusText.Text = "El ejemplo tiene errores y no se puede ejecutar.";
+            StatusText.Text = Loc.T("El ejemplo tiene errores y no se puede ejecutar.", "The example has errors and cannot be run.");
             return;
         }
         if (_isFullScreen) SetFullScreen(false);
@@ -1829,7 +1868,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         _runningExample = true;
         _isRunning = true;
         _glyphSource = GlyphSource.Memory;
-        StatusText.Text = "Ejecutando un ejemplo de la ayuda (tu programa no se ha tocado)…";
+        StatusText.Text = Loc.T("Ejecutando un ejemplo de la ayuda (tu programa no se ha tocado)…", "Running an example from the help (your program has not been touched)…");
         Activate();
         TvFrame.Focus();
         Keyboard.Focus(TvFrame);
@@ -1848,7 +1887,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         string path = Path.Combine(AppContext.BaseDirectory, "Manuales", fileName);
         if (!File.Exists(path))
         {
-            DarkMessageBox.Show(this, $"No se encuentra el manual:\n{path}", AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se encuentra el manual:\n{path}", $"The manual cannot be found:\n{path}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         try
@@ -1857,7 +1896,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         }
         catch (Exception ex)
         {
-            DarkMessageBox.Show(this, $"No se pudo abrir el manual (¿hay un lector de PDF instalado?):\n{ex.Message}",
+            DarkMessageBox.Show(this, Loc.T($"No se pudo abrir el manual (¿hay un lector de PDF instalado?):\n{ex.Message}", $"The manual could not be opened (is a PDF reader installed?):\n{ex.Message}"),
                 AppName, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

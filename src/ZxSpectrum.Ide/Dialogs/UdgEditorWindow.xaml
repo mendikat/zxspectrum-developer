@@ -1,8 +1,9 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.UdgEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
         xmlns:dialogs="clr-namespace:ZxSpectrum.Ide.Dialogs"
-        Title="Editor de gráficos UDG — ZX Developer" Icon="{StaticResource AppIcon}"
+        Title="{l:T 'Editor de gráficos UDG — ZX Developer', 'UDG Editor — ZX Developer'}" Icon="{StaticResource AppIcon}"
         Width="1180" Height="720" MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
 
@@ -35,20 +36,20 @@
 
         <!-- UDG list -->
         <DockPanel Grid.Column="0" Margin="0,0,16,0">
-            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="Gráficos A – U" />
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="{l:T 'Gráficos A – U', 'Graphics A – U'}" />
             <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                 <Button HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="ReadFromSpectrum_Click"
-                        ToolTip="Carga los UDG que hay ahora en la memoria del Spectrum (por ejemplo, después de ejecutar el programa).">
+                        ToolTip="{l:T 'Carga los UDG que hay ahora en la memoria del Spectrum (por ejemplo, después de ejecutar el programa).', 'Loads the UDGs that are in the Spectrum memory right now (for example, after running the program).'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" Margin="0,0,8,0" Foreground="{StaticResource IconCyan}" />
-                        <TextBlock Text="Leer del Spectrum" />
+                        <TextBlock Text="{l:T 'Leer del Spectrum', 'Read from the Spectrum'}" />
                     </StackPanel>
                 </Button>
                 <Button HorizontalAlignment="Stretch" Click="Defaults_Click"
-                        ToolTip="Vuelve a los UDG de un Spectrum recién encendido (copias de las letras A-U).">
+                        ToolTip="{l:T 'Vuelve a los UDG de un Spectrum recién encendido (copias de las letras A-U).', 'Goes back to the UDGs of a freshly switched-on Spectrum (copies of the letters A-U).'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" Margin="0,0,8,0" Foreground="{StaticResource IconYellow}" />
-                        <TextBlock Text="Restaurar originales" />
+                        <TextBlock Text="{l:T 'Restaurar originales', 'Restore originals'}" />
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -81,45 +82,45 @@
             <TextBlock DockPanel.Dock="Top" x:Name="EditorTitle" Style="{StaticResource SectionTitle}" />
 
             <WrapPanel DockPanel.Dock="Top">
-                <Button Style="{StaticResource ToolButton}" Click="Clear_Click" ToolTip="Borrar todo">
+                <Button Style="{StaticResource ToolButton}" Click="Clear_Click" ToolTip="{l:T 'Borrar todo', 'Clear all'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" Foreground="{StaticResource IconRed}" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="Fill_Click" ToolTip="Rellenar todo">
+                <Button Style="{StaticResource ToolButton}" Click="Fill_Click" ToolTip="{l:T 'Rellenar todo', 'Fill all'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE91F;" Foreground="{StaticResource IconGray}" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="Invert_Click" ToolTip="Invertir (vídeo inverso)">
+                <Button Style="{StaticResource ToolButton}" Click="Invert_Click" ToolTip="{l:T 'Invertir (vídeo inverso)', 'Invert (inverse video)'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Foreground="{StaticResource IconMagenta}" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="MirrorH_Click" ToolTip="Espejo horizontal">
+                <Button Style="{StaticResource ToolButton}" Click="MirrorH_Click" ToolTip="{l:T 'Espejo horizontal', 'Mirror horizontally'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8AB;" Foreground="{StaticResource IconCyan}" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="MirrorV_Click" ToolTip="Espejo vertical">
+                <Button Style="{StaticResource ToolButton}" Click="MirrorV_Click" ToolTip="{l:T 'Espejo vertical', 'Mirror vertically'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8AB;" Foreground="{StaticResource IconCyan}">
                         <TextBlock.LayoutTransform><RotateTransform Angle="90" /></TextBlock.LayoutTransform>
                     </TextBlock>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="Rotate_Click" ToolTip="Girar 90°">
+                <Button Style="{StaticResource ToolButton}" Click="Rotate_Click" ToolTip="{l:T 'Girar 90°', 'Rotate 90°'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE7AD;" Foreground="{StaticResource IconYellow}" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="ShiftLeft_Click" ToolTip="Desplazar a la izquierda">
+                <Button Style="{StaticResource ToolButton}" Click="ShiftLeft_Click" ToolTip="{l:T 'Desplazar a la izquierda', 'Shift left'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE76B;" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="ShiftRight_Click" ToolTip="Desplazar a la derecha">
+                <Button Style="{StaticResource ToolButton}" Click="ShiftRight_Click" ToolTip="{l:T 'Desplazar a la derecha', 'Shift right'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE76C;" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="ShiftUp_Click" ToolTip="Desplazar arriba">
+                <Button Style="{StaticResource ToolButton}" Click="ShiftUp_Click" ToolTip="{l:T 'Desplazar arriba', 'Shift up'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE70E;" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Click="ShiftDown_Click" ToolTip="Desplazar abajo">
+                <Button Style="{StaticResource ToolButton}" Click="ShiftDown_Click" ToolTip="{l:T 'Desplazar abajo', 'Shift down'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" />
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Undo" ToolTip="Deshacer (Ctrl+Z)">
+                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Undo" ToolTip="{l:T 'Deshacer (Ctrl+Z)', 'Undo (Ctrl+Z)'}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE7A7;" Foreground="{StaticResource IconBlue}" />
                 </Button>
             </WrapPanel>
 
             <TextBlock DockPanel.Dock="Bottom" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"
-                       Text="Clic izquierdo: pintar (o borrar si el punto ya estaba pintado) · Clic derecho: borrar · Arrastra para seguir pintando." />
+                       Text="{l:T 'Clic izquierdo: pintar (o borrar si el punto ya estaba pintado) · Clic derecho: borrar · Arrastra para seguir pintando.', 'Left click: paint (or clear if the dot was already set) · Right click: clear · Drag to keep painting.'}" />
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -137,7 +138,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock Text="Vista previa" Margin="0,16,0,6" Foreground="{StaticResource MutedText}" />
+                    <TextBlock Text="{l:T 'Vista previa', 'Preview'}" Margin="0,16,0,6" Foreground="{StaticResource MutedText}" />
                     <StackPanel Orientation="Horizontal">
                         <Border BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" Margin="0,0,10,0" VerticalAlignment="Top">
                             <Image x:Name="Preview2" Width="16" Height="16" RenderOptions.BitmapScalingMode="NearestNeighbor" />
@@ -155,7 +156,7 @@
 
         <!-- Code generation -->
         <DockPanel Grid.Column="2">
-            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="Generar código BASIC" />
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="{l:T 'Generar código BASIC', 'Generate BASIC code'}" />
 
             <Grid DockPanel.Dock="Top">
                 <Grid.ColumnDefinitions>
@@ -170,22 +171,22 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Desde" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <TextBlock Text="{l:T 'Desde', 'From'}" VerticalAlignment="Center" Margin="0,0,8,8" />
                 <ComboBox x:Name="FirstCombo" Grid.Column="1" Margin="0,0,12,8" SelectionChanged="Options_Changed" />
-                <TextBlock Grid.Column="2" Text="hasta" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <TextBlock Grid.Column="2" Text="{l:T 'hasta', 'to'}" VerticalAlignment="Center" Margin="0,0,8,8" />
                 <ComboBox x:Name="LastCombo" Grid.Column="3" Margin="0,0,0,8" SelectionChanged="Options_Changed" />
 
-                <TextBlock Grid.Row="1" Text="Línea" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <TextBlock Grid.Row="1" Text="{l:T 'Línea', 'Line'}" VerticalAlignment="Center" Margin="0,0,8,8" />
                 <TextBox x:Name="StartLineBox" Grid.Row="1" Grid.Column="1" Margin="0,0,12,8" Text="9000" TextChanged="Options_Changed" />
-                <TextBlock Grid.Row="1" Grid.Column="2" Text="paso" VerticalAlignment="Center" Margin="0,0,8,8" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{l:T 'paso', 'step'}" VerticalAlignment="Center" Margin="0,0,8,8" />
                 <TextBox x:Name="StepBox" Grid.Row="1" Grid.Column="3" Margin="0,0,0,8" Text="10" TextChanged="Options_Changed" />
 
                 <StackPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="0,0,0,8">
-                    <RadioButton x:Name="SubroutineRadio" Content="Subrutina (RESTORE/READ/POKE + DATA)" IsChecked="True" Checked="Options_Changed" />
-                    <RadioButton x:Name="DataOnlyRadio" Content="Solo líneas DATA" Checked="Options_Changed" />
-                    <CheckBox x:Name="BinaryCheck" Content="Números en BIN (si no, en decimal)" IsChecked="True" Margin="0,4,0,0"
+                    <RadioButton x:Name="SubroutineRadio" Content="{l:T 'Subrutina (RESTORE/READ/POKE + DATA)', 'Subroutine (RESTORE/READ/POKE + DATA)'}" IsChecked="True" Checked="Options_Changed" />
+                    <RadioButton x:Name="DataOnlyRadio" Content="{l:T 'Solo líneas DATA', 'DATA lines only'}" Checked="Options_Changed" />
+                    <CheckBox x:Name="BinaryCheck" Content="{l:T 'Números en BIN (si no, en decimal)', 'Numbers in BIN (otherwise decimal)'}" IsChecked="True" Margin="0,4,0,0"
                               Checked="Options_Changed" Unchecked="Options_Changed" />
-                    <CheckBox x:Name="GoSubCheck" Content="Añadir la llamada GO SUB al principio del programa" IsChecked="True" Margin="0,4,0,0"
+                    <CheckBox x:Name="GoSubCheck" Content="{l:T 'Añadir la llamada GO SUB al principio del programa', 'Add the GO SUB call at the start of the program'}" IsChecked="True" Margin="0,4,0,0"
                               Checked="Options_Changed" Unchecked="Options_Changed" />
                 </StackPanel>
             </Grid>
@@ -196,20 +197,20 @@
                     <Button Margin="0,0,8,8" Click="Insert_Click" Style="{StaticResource AccentButtonStyle}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,8,0" />
-                            <TextBlock Text="Insertar en el programa" />
+                            <TextBlock Text="{l:T 'Insertar en el programa', 'Insert into the program'}" />
                         </StackPanel>
                     </Button>
                     <Button Margin="0,0,8,8" Click="Copy_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" Margin="0,0,8,0" Foreground="{StaticResource IconBlue}" />
-                            <TextBlock Text="Copiar" />
+                            <TextBlock Text="{l:T 'Copiar', 'Copy'}" />
                         </StackPanel>
                     </Button>
                     <Button Margin="0,0,8,8" Click="Apply_Click"
-                            ToolTip="Escribe los UDG en la memoria del Spectrum ahora mismo (como hacer los POKE).">
+                            ToolTip="{l:T 'Escribe los UDG en la memoria del Spectrum ahora mismo (como hacer los POKE).', 'Writes the UDGs into the Spectrum memory right now (like doing the POKEs).'}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,8,0" Foreground="{StaticResource IconMagenta}" />
-                            <TextBlock Text="Aplicar al Spectrum" />
+                            <TextBlock Text="{l:T 'Aplicar al Spectrum', 'Apply to the Spectrum'}" />
                         </StackPanel>
                     </Button>
                 </WrapPanel>

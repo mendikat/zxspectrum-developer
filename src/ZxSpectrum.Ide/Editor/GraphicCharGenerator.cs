@@ -63,7 +63,7 @@ public sealed class GraphicCharGenerator(SpectrumGlyphs glyphs) : VisualLineElem
             Margin = new Thickness(1, 0, 1, 0),
             ToolTip = isUdg
                 ? $"UDG {(char)('A' + code - 0x90)}  —  {text.Substring(i, length)}"
-                : $"Gráfico de bloque {code}  —  {text.Substring(i, length)}",
+                : Loc.T($"Gráfico de bloque {code}  —  {text.Substring(i, length)}", $"Block graphic {code}  —  {text.Substring(i, length)}"),
             Cursor = System.Windows.Input.Cursors.Arrow,
         };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);

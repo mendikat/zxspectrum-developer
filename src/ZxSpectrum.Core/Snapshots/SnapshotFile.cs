@@ -23,7 +23,7 @@ public sealed class SnapshotFile
     {
         ".z80" => Z80Snapshot.Read(data),
         ".sna" => SnaSnapshot.Read(data),
-        _ => throw new InvalidDataException($"Formato de snapshot no soportado: {extension}"),
+        _ => throw new InvalidDataException(Loc.T($"Formato de snapshot no soportado: {extension}", $"Unsupported snapshot format: {extension}")),
     };
 
     internal static byte[] NewImage()

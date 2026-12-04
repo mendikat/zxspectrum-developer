@@ -40,7 +40,7 @@ public static partial class ProgramDisassembler
 
     public static ProgramDisassembly Disassemble(byte[] memory, IReadOnlyList<EntryPoint> entries, string? title = null)
     {
-        if (memory.Length != 0x10000) throw new ArgumentException("Hace falta una imagen de 64 KB.", nameof(memory));
+        if (memory.Length != 0x10000) throw new ArgumentException(Loc.T("Hace falta una imagen de 64 KB.", "A 64 KB image is required."), nameof(memory));
         var tracer = new Tracer(memory);
         foreach (var entry in entries) tracer.Trace(entry.Address);
         return new Writer(memory, tracer, entries).Write(title);
@@ -59,10 +59,10 @@ public static partial class ProgramDisassembler
         }
         int Word(int a) => memory[a & 0xFFFF] | memory[(a + 1) & 0xFFFF] << 8;
 
-        Add(state.PC, "inicio", "PC del snapshot (donde se guardó)");
+        Add(state.PC, "inicio", Loc.T("PC del snapshot (donde se guardó)", "snapshot PC (where it was saved)"));
 
         if (state.InterruptMode == 2)
-            Add(Word(state.I << 8 | 0xFF), "interrupcion", $"rutina de interrupción IM 2 (tabla en {Hex(state.I << 8)})");
+            Add(Word(state.I << 8 | 0xFF), "interrupcion", Loc.T($"rutina de interrupción IM 2 (tabla en {Hex(state.I << 8)})", $"IM 2 interrupt routine (table at {Hex(state.I << 8)})"));
 
         // Return addresses on the stack right after a CALL: the routines that were running.
         for (int i = 0; i < 16; i++)
@@ -70,7 +70,7 @@ public static partial class ProgramDisassembler
             int ret = Word(state.SP + 2 * i);
             if (ret < RamStart + 3) continue;
             byte op = memory[ret - 3];
-            if (op == 0xCD || (op & 0xC7) == 0xC4) Add(ret - 3, null, "CALL pendiente en la pila");
+            if (op == 0xCD || (op & 0xC7) == 0xC4) Add(ret - 3, null, Loc.T("CALL pendiente en la pila", "pending CALL on the stack"));
         }
 
         AddUsrCalls(BasicDetokenizer.Detokenize(memory).Source, Add);
@@ -99,7 +99,7 @@ public static partial class ProgramDisassembler
     {
         foreach (Match m in UsrCall().Matches(basic))
             if (int.TryParse(m.Groups[1].Value, out int usr))
-                add(usr, $"usr_{usr}", $"USR {usr} del BASIC");
+                add(usr, $"usr_{usr}", Loc.T($"USR {usr} del BASIC", $"USR {usr} from BASIC"));
     }
 
     [GeneratedRegex(@"USR\s*(?:VAL\s*""\s*)?(\d{4,5})")]
@@ -298,7 +298,7 @@ public static partial class ProgramDisassembler
                         Line(sb, Text(addr, form), $"{Hex(addr)}  {string.Join(" ", bytes.ToArray().Select(b => b.ToString("X2")))}");
                     else // the assembler would choose another encoding: keep the original bytes
                         Line(sb, "DEFB " + string.Join(",", bytes.ToArray().Select(b => Z80Disassembler.Hex(b, 2))),
-                            $"{Hex(addr)}  {Text(addr, form)} (codificación alternativa)");
+                            Loc.T($"{Hex(addr)}  {Text(addr, form)} (codificación alternativa)", $"{Hex(addr)}  {Text(addr, form)} (alternative encoding)"));
                     codeBytes += form.Length;
                     string t = form.Template;
                     addr += form.Length;
@@ -320,15 +320,15 @@ public static partial class ProgramDisassembler
         private void Header(StringBuilder sb, string? title)
         {
             if (title != null) sb.AppendLine($"; {title}");
-            sb.AppendLine($"; Desensamblado de {Hex(_start)} a {Hex(_end - 1)} siguiendo el flujo del programa desde:");
+            sb.AppendLine(Loc.T($"; Desensamblado de {Hex(_start)} a {Hex(_end - 1)} siguiendo el flujo del programa desde:", $"; Disassembly from {Hex(_start)} to {Hex(_end - 1)} following the program flow from:"));
             foreach (var e in entries)
             {
-                string traced = tracer.Code.ContainsKey(e.Address) ? "" : " (no se pudo seguir)";
+                string traced = tracer.Code.ContainsKey(e.Address) ? "" : Loc.T(" (no se pudo seguir)", " (could not be traced)");
                 sb.AppendLine($";   {Hex(e.Address)}  {e.Name ?? Name(e.Address)}: {e.Description}{traced}");
             }
-            sb.AppendLine("; Etiquetas: S = subrutina (CALL), L = salto, D = datos. Lo que no se alcanza");
-            sb.AppendLine("; siguiendo el código queda como DEFB/DEFM/DEFS: puede ser gráficos, textos, tablas...");
-            sb.AppendLine("; o código al que solo se llega por saltos calculados (JP (HL), tablas de direcciones).");
+            sb.AppendLine(Loc.T("; Etiquetas: S = subrutina (CALL), L = salto, D = datos. Lo que no se alcanza", "; Labels: S = subroutine (CALL), L = jump, D = data. Whatever is not reached"));
+            sb.AppendLine(Loc.T("; siguiendo el código queda como DEFB/DEFM/DEFS: puede ser gráficos, textos, tablas...", "; by following the code is left as DEFB/DEFM/DEFS: it may be graphics, texts, tables..."));
+            sb.AppendLine(Loc.T("; o código al que solo se llega por saltos calculados (JP (HL), tablas de direcciones).", "; or code only reached through computed jumps (JP (HL), address tables)."));
             sb.AppendLine();
         }
 

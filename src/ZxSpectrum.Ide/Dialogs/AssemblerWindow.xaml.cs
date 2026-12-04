@@ -36,7 +36,7 @@ public sealed record SymbolItem(string Name, string Hex, string Decimal);
 /// <summary>Z80 assembler: editor, listing, symbols, disassembler, CPU registers and BASIC loader.</summary>
 public partial class AssemblerWindow : Window
 {
-    private const string FileFilter = "Ensamblador Z80 (*.asm;*.z80s;*.s)|*.asm;*.z80s;*.s|Todos los archivos (*.*)|*.*";
+    private static string FileFilter => Loc.T("Ensamblador Z80 (*.asm;*.z80s;*.s)|*.asm;*.z80s;*.s|Todos los archivos (*.*)|*.*", "Z80 assembler (*.asm;*.z80s;*.s)|*.asm;*.z80s;*.s|All files (*.*)|*.*");
 
     private const string Sample = """
         ; Ejemplo: borde rojo y pantalla de colores
@@ -87,7 +87,7 @@ public partial class AssemblerWindow : Window
             _checkTimer.Start();
         };
         Editor.TextArea.Caret.PositionChanged += (_, _) =>
-            CaretText.Text = $"Fila {Editor.TextArea.Caret.Line}, Col {Editor.TextArea.Caret.Column}";
+            CaretText.Text = Loc.T($"Fila {Editor.TextArea.Caret.Line}, Col {Editor.TextArea.Caret.Column}", $"Row {Editor.TextArea.Caret.Line}, Col {Editor.TextArea.Caret.Column}");
 
         _checkTimer.Tick += (_, _) => { _checkTimer.Stop(); Assemble(); };
         _cpuTimer.Tick += (_, _) => RefreshCpu();
@@ -206,8 +206,8 @@ public partial class AssemblerWindow : Window
         ProblemList.ItemsSource = result.Diagnostics.Select(d => new AsmProblem((d.Line + 1).ToString(), d.Message, d.Line)).ToList();
         int errors = result.Diagnostics.Count(d => d.IsError);
         ProblemsHeader.Text = errors == 0
-            ? $"Problemas: ninguno ✓   ·   {result.ByteCount} bytes" + (result.ByteCount > 0 ? $" de {Hex(result.Start)} a {Hex(result.End - 1)}, entrada {Hex(result.EntryPoint)}" : "")
-            : $"Problemas: {errors} {(errors == 1 ? "error" : "errores")}";
+            ? Loc.T($"Problemas: ninguno ✓   ·   {result.ByteCount} bytes", $"Problems: none ✓   ·   {result.ByteCount} bytes") + (result.ByteCount > 0 ? Loc.T($" de {Hex(result.Start)} a {Hex(result.End - 1)}, entrada {Hex(result.EntryPoint)}", $" from {Hex(result.Start)} to {Hex(result.End - 1)}, entry {Hex(result.EntryPoint)}") : "")
+            : Loc.T($"Problemas: {errors} {(errors == 1 ? "error" : "errores")}", $"Problems: {errors} {(errors == 1 ? "error" : "errors")}");
 
         ListingBox.Text = errors == 0 ? result.ListingText() : "";
         SymbolList.ItemsSource = result.Symbols.OrderBy(s => s.Value)
@@ -225,18 +225,18 @@ public partial class AssemblerWindow : Window
         var result = Assemble();
         if (result.HasErrors)
         {
-            StatusText.Text = "Hay errores: corrígelos antes de continuar.";
+            StatusText.Text = Loc.T("Hay errores: corrígelos antes de continuar.", "There are errors: fix them before going on.");
             GoToLine(result.Diagnostics.First(d => d.IsError).Line);
             return null;
         }
         if (result.ByteCount == 0)
         {
-            StatusText.Text = "El programa no genera ningún byte.";
+            StatusText.Text = Loc.T("El programa no genera ningún byte.", "The program generates no bytes.");
             return null;
         }
         if (result.Start < 0x4000)
         {
-            StatusText.Text = $"El código empieza en {Hex(result.Start)}, dentro de la ROM (0-16383): usa ORG 16384 o más (por ejemplo ORG 32768).";
+            StatusText.Text = Loc.T($"El código empieza en {Hex(result.Start)}, dentro de la ROM (0-16383): usa ORG 16384 o más (por ejemplo ORG 32768).", $"The code starts at {Hex(result.Start)}, inside the ROM (0-16383): use ORG 16384 or higher (for example ORG 32768).");
             return null;
         }
         return result;
@@ -247,8 +247,8 @@ public partial class AssemblerWindow : Window
         _checkTimer.Stop();
         var result = Assemble();
         StatusText.Text = result.HasErrors
-            ? $"Ensamblado con {result.Diagnostics.Count(d => d.IsError)} errores."
-            : $"Ensamblado: {result.ByteCount} bytes de {Hex(result.Start)} a {Hex(result.End - 1)} ({result.Start}-{result.End - 1}). Entrada: {Hex(result.EntryPoint)} ({result.EntryPoint}).";
+            ? Loc.T($"Ensamblado con {result.Diagnostics.Count(d => d.IsError)} errores.", $"Assembled with {result.Diagnostics.Count(d => d.IsError)} errors.")
+            : Loc.T($"Ensamblado: {result.ByteCount} bytes de {Hex(result.Start)} a {Hex(result.End - 1)} ({result.Start}-{result.End - 1}). Entrada: {Hex(result.EntryPoint)} ({result.EntryPoint}).", $"Assembled: {result.ByteCount} bytes from {Hex(result.Start)} to {Hex(result.End - 1)} ({result.Start}-{result.End - 1}). Entry: {Hex(result.EntryPoint)} ({result.EntryPoint}).");
         if (result.HasErrors) GoToLine(result.Diagnostics.First(d => d.IsError).Line);
     }
 
@@ -256,8 +256,8 @@ public partial class AssemblerWindow : Window
     {
         if (AssembleForUse() is not { } result) return;
         int ramTop = _host.Emulator.RunMachineCode(Blocks(result), result.Start, result.EntryPoint);
-        StatusText.Text = $"Ejecutando RANDOMIZE USR {result.EntryPoint} ({result.ByteCount} bytes en {result.Start}, RAMTOP {ramTop}). " +
-                          "Si el código termina con RET, vuelve al BASIC con «0 OK».";
+        StatusText.Text = Loc.T($"Ejecutando RANDOMIZE USR {result.EntryPoint} ({result.ByteCount} bytes en {result.Start}, RAMTOP {ramTop}). ", $"Running RANDOMIZE USR {result.EntryPoint} ({result.ByteCount} bytes at {result.Start}, RAMTOP {ramTop}). ") +
+                          Loc.T("Si el código termina con RET, vuelve al BASIC con «0 OK».", "If the code ends with RET, it goes back to BASIC with «0 OK».");
         _host.ShowTv();
     }
 
@@ -265,8 +265,8 @@ public partial class AssemblerWindow : Window
     {
         if (AssembleForUse() is not { } result) return;
         _host.Emulator.LoadMachineCode(Blocks(result));
-        StatusText.Text = $"{result.ByteCount} bytes escritos en la memoria del Spectrum ({result.Start}-{result.End - 1}). " +
-                          $"Ejecútalo desde BASIC con RANDOMIZE USR {result.EntryPoint}.";
+        StatusText.Text = Loc.T($"{result.ByteCount} bytes escritos en la memoria del Spectrum ({result.Start}-{result.End - 1}). ", $"{result.ByteCount} bytes written to the Spectrum memory ({result.Start}-{result.End - 1}). ") +
+                          Loc.T($"Ejecútalo desde BASIC con RANDOMIZE USR {result.EntryPoint}.", $"Run it from BASIC with RANDOMIZE USR {result.EntryPoint}.");
     }
 
     private static IEnumerable<(int, byte[])> Blocks(AsmResult result) => result.Segments.Select(s => (s.Address, s.Bytes));
@@ -317,7 +317,7 @@ public partial class AssemblerWindow : Window
         var symbols = _result?.Symbols;
         if (Z80Assembler.TryEvaluate(DisasmAddress.Text, symbols) is not { } address || address is < 0 or > 0xFFFF)
         {
-            StatusText.Text = $"Dirección no válida: «{DisasmAddress.Text}». Usa un número, $hex o una etiqueta.";
+            StatusText.Text = Loc.T($"Dirección no válida: «{DisasmAddress.Text}». Usa un número, $hex o una etiqueta.", $"Invalid address: «{DisasmAddress.Text}». Use a number, $hex or a label.");
             return;
         }
         if (!int.TryParse(DisasmCount.Text, out int count) || count is < 1 or > 2000) count = 64;
@@ -334,7 +334,7 @@ public partial class AssemblerWindow : Window
             sb.Append(Hex(instruction.Address)).Append("  ").Append(bytes.PadRight(12)).Append("  ").AppendLine(instruction.Text);
         }
         DisasmBox.Text = sb.ToString();
-        StatusText.Text = $"Desensambladas {_disassembly.Count} instrucciones desde {Hex(address)} ({address}).";
+        StatusText.Text = Loc.T($"Desensambladas {_disassembly.Count} instrucciones desde {Hex(address)} ({address}).", $"Disassembled {_disassembly.Count} instructions from {Hex(address)} ({address}).");
     }
 
     private Dictionary<int, string> LabelsByAddress()
@@ -352,7 +352,7 @@ public partial class AssemblerWindow : Window
         if (_disassembly.Count == 0) return;
         var labels = LabelsByAddress();
         var sb = new StringBuilder();
-        sb.AppendLine().AppendLine($"; Desensamblado de {Hex(_disassembly[0].Address)} ({_disassembly.Count} instrucciones)");
+        sb.AppendLine().AppendLine(Loc.T($"; Desensamblado de {Hex(_disassembly[0].Address)} ({_disassembly.Count} instrucciones)", $"; Disassembly from {Hex(_disassembly[0].Address)} ({_disassembly.Count} instructions)"));
         sb.AppendLine($"        ORG {Hex(_disassembly[0].Address)}");
         foreach (var instruction in _disassembly)
         {
@@ -361,7 +361,7 @@ public partial class AssemblerWindow : Window
         }
         Editor.Document.Insert(Editor.Document.TextLength, sb.ToString());
         Editor.ScrollToEnd();
-        StatusText.Text = "Desensamblado añadido al final del editor.";
+        StatusText.Text = Loc.T("Desensamblado añadido al final del editor.", "Disassembly added at the end of the editor.");
     }
 
     // ----- CPU -------------------------------------------------------------------------
@@ -392,10 +392,10 @@ public partial class AssemblerWindow : Window
         sb.AppendLine($"I   {Z80Disassembler.Hex(s.I, 2)}      R   {Z80Disassembler.Hex(s.R, 2)}");
         sb.AppendLine();
         sb.AppendLine($"Flags  {flags}   (S Z 5 H 3 P/V N C)");
-        sb.AppendLine($"IM {s.InterruptMode}   Interrupciones {(s.InterruptsEnabled ? "activadas" : "desactivadas")}{(s.Halted ? "   HALT" : "")}");
+        sb.AppendLine(Loc.T($"IM {s.InterruptMode}   Interrupciones {(s.InterruptsEnabled ? "activadas" : "desactivadas")}{(s.Halted ? "   HALT" : "")}", $"IM {s.InterruptMode}   Interrupts {(s.InterruptsEnabled ? "enabled" : "disabled")}{(s.Halted ? "   HALT" : "")}"));
         sb.AppendLine($"Frames {s.Frames}");
         sb.AppendLine();
-        sb.AppendLine("Siguientes instrucciones:");
+        sb.AppendLine(Loc.T("Siguientes instrucciones:", "Next instructions:"));
         foreach (var i in next) sb.AppendLine($"  {Hex(i.Address)}  {i.Text}");
         CpuBox.Text = sb.ToString();
     }
@@ -409,18 +409,18 @@ public partial class AssemblerWindow : Window
         error = null;
         if (_result is not { HasErrors: false, ByteCount: > 0 } result)
         {
-            error = "Ensambla primero un programa sin errores.";
+            error = Loc.T("Ensambla primero un programa sin errores.", "Assemble a program without errors first.");
             return null;
         }
         if (result.Start < 0x4000)
         {
-            error = "El código está en la ROM (por debajo de 16384).";
+            error = Loc.T("El código está en la ROM (por debajo de 16384).", "The code is in the ROM (below 16384).");
             return null;
         }
         if (!int.TryParse(LoaderLine.Text, out int line) || line is < 1 or > 9999 ||
             !int.TryParse(LoaderStep.Text, out int step) || step is < 1 or > 1000)
         {
-            error = "Escribe una línea (1-9999) y un paso (1-1000) válidos.";
+            error = Loc.T("Escribe una línea (1-9999) y un paso (1-1000) válidos.", "Type a valid line (1-9999) and step (1-1000).");
             return null;
         }
         try
@@ -438,7 +438,7 @@ public partial class AssemblerWindow : Window
     {
         if (LoaderBox == null) return;
         var loader = GenerateLoader(out string? error);
-        LoaderResult.Text = error ?? "Se añade «1 " + loader!.Value.GoSub.Text + "» al principio. Asegúrate de que el programa no llega al cargador sin GO SUB (pon STOP antes).";
+        LoaderResult.Text = error ?? Loc.T("Se añade «1 ", "«1 ") + loader!.Value.GoSub.Text + Loc.T("» al principio. Asegúrate de que el programa no llega al cargador sin GO SUB (pon STOP antes).", "» is added at the start. Make sure the program does not reach the loader without GO SUB (put STOP before it).");
         LoaderBox.Text = loader is { } l ? l.GoSub + "\n...\n" + UdgCode.ToText(l.Lines) : "";
     }
 
@@ -463,7 +463,7 @@ public partial class AssemblerWindow : Window
             return;
         }
         Clipboard.SetText(UdgCode.ToText([loader.GoSub, .. loader.Lines]));
-        LoaderResult.Text = "Cargador copiado al portapapeles.";
+        LoaderResult.Text = Loc.T("Cargador copiado al portapapeles.", "Loader copied to the clipboard.");
     }
 
     // ----- Files -----------------------------------------------------------------------
@@ -471,14 +471,14 @@ public partial class AssemblerWindow : Window
     private void SetDirty(bool dirty)
     {
         _dirty = dirty;
-        string name = _filePath is null ? "sin título.asm" : Path.GetFileName(_filePath);
-        Title = $"{name}{(dirty ? " •" : "")} — Ensamblador Z80 — ZX Developer";
+        string name = _filePath is null ? Loc.T("sin título.asm", "untitled.asm") : Path.GetFileName(_filePath);
+        Title = $"{name}{(dirty ? " •" : "")} {Loc.T(" — Ensamblador Z80", " — Z80 Assembler")} — ZX Developer";
     }
 
     private bool ConfirmDiscard()
     {
         if (!_dirty) return true;
-        var answer = DarkMessageBox.Show(this, "¿Quieres guardar los cambios del programa en ensamblador?", "Ensamblador Z80",
+        var answer = DarkMessageBox.Show(this, Loc.T("¿Quieres guardar los cambios del programa en ensamblador?", "Do you want to save the changes to the assembler program?"), Loc.T("Ensamblador Z80", "Z80 Assembler"),
             MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return answer switch
         {
@@ -515,7 +515,7 @@ public partial class AssemblerWindow : Window
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfirmDiscard()) return;
-        var dialog = new OpenFileDialog { Filter = FileFilter, Title = "Abrir programa en ensamblador" };
+        var dialog = new OpenFileDialog { Filter = FileFilter, Title = Loc.T("Abrir programa en ensamblador", "Open assembler program") };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
@@ -526,7 +526,7 @@ public partial class AssemblerWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DarkMessageBox.Show(this, $"No se pudo abrir el archivo:\n{ex.Message}", "Ensamblador Z80", MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo abrir el archivo:\n{ex.Message}", $"The file could not be opened:\n{ex.Message}"), Loc.T("Ensamblador Z80", "Z80 Assembler"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -536,7 +536,7 @@ public partial class AssemblerWindow : Window
     {
         if (path is null)
         {
-            var dialog = new SaveFileDialog { Filter = FileFilter, Title = "Guardar programa en ensamblador", FileName = "programa.asm", DefaultExt = ".asm" };
+            var dialog = new SaveFileDialog { Filter = FileFilter, Title = Loc.T("Guardar programa en ensamblador", "Save assembler program"), FileName = Loc.T("programa.asm", "program.asm"), DefaultExt = ".asm" };
             if (dialog.ShowDialog(this) != true) return false;
             path = dialog.FileName;
         }
@@ -546,12 +546,12 @@ public partial class AssemblerWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DarkMessageBox.Show(this, $"No se pudo guardar el archivo:\n{ex.Message}", "Ensamblador Z80", MessageBoxButton.OK, MessageBoxImage.Error);
+            DarkMessageBox.Show(this, Loc.T($"No se pudo guardar el archivo:\n{ex.Message}", $"The file could not be saved:\n{ex.Message}"), Loc.T("Ensamblador Z80", "Z80 Assembler"), MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
         _filePath = path;
         SetDirty(false);
-        StatusText.Text = $"Guardado {Path.GetFileName(path)}.";
+        StatusText.Text = Loc.T($"Guardado {Path.GetFileName(path)}.", $"Saved {Path.GetFileName(path)}.");
         return true;
     }
 

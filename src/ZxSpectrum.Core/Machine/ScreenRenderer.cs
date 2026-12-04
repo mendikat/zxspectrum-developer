@@ -24,7 +24,7 @@ public static class ScreenRenderer
     /// <param name="flashInverted">True during the inverted half of the 32-frame FLASH cycle.</param>
     public static void Render(byte[] memory, int borderColor, bool flashInverted, int[] pixels)
     {
-        if (pixels.Length < Width * Height) throw new ArgumentException("Buffer demasiado pequeño.", nameof(pixels));
+        if (pixels.Length < Width * Height) throw new ArgumentException(Loc.T("Buffer demasiado pequeño.", "Buffer too small."), nameof(pixels));
 
         int border = Palette[borderColor & 7];
         for (int y = 0; y < Height; y++)

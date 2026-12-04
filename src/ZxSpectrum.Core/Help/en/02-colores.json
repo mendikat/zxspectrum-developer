@@ -1,0 +1,160 @@
+{
+  "entries": [
+    {
+      "id": "ink",
+      "title": "INK",
+      "names": [ "INK" ],
+      "category": "Colours",
+      "summary": "Chooses the ink colour: that of letters and drawings.",
+      "syntax": [ "INK colour", "PRINT INK colour; items", "PLOT INK colour; x,y" ],
+      "description": [
+        "As a command, it changes the ink of everything written or drawn afterwards. Inside `PRINT`, `PLOT`, `DRAW` or `CIRCLE` it only affects that command.",
+        "Colours: 0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow and 7 white.",
+        "Two special values: 8 keeps the ink each cell already had (transparent) and 9 chooses black or white automatically so it contrasts with the paper."
+      ],
+      "examples": [
+        {
+          "title": "The eight colours",
+          "code": "10 PAPER 0: CLS\n20 FOR c=1 TO 7\n30 INK c: PRINT \"Ink colour \";c\n40 NEXT c\n50 INK 7",
+          "explanation": "On black paper you can see every ink colour."
+        },
+        {
+          "title": "Automatic contrast with INK 9",
+          "code": "10 FOR p=0 TO 7\n20 PRINT PAPER p; INK 9;\" Paper \";p;\" \"\n30 NEXT p",
+          "explanation": "INK 9 writes in white on dark papers and in black on light ones."
+        }
+      ],
+      "notes": [ "Each 8×8 dot cell can only have one ink and one paper. If you draw on top of it with another colour, the colour of the whole cell changes: it is the famous Spectrum «colour clash»." ],
+      "related": [ "paper", "bright", "flash", "colores", "border" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "paper",
+      "title": "PAPER",
+      "names": [ "PAPER" ],
+      "category": "Colours",
+      "summary": "Chooses the background (paper) colour of the cells.",
+      "syntax": [ "PAPER colour", "PRINT PAPER colour; items" ],
+      "description": [
+        "Changes the background colour of what is written from now on. To paint the whole screen, use `PAPER` and then `CLS`.",
+        "It uses the same colours as INK (0 to 7), plus 8 (transparent) and 9 (contrast)."
+      ],
+      "examples": [
+        {
+          "title": "Coloured stripes",
+          "code": "10 FOR p=0 TO 7\n20 PRINT PAPER p;\"                                \"\n30 NEXT p",
+          "explanation": "Each line of 32 spaces is painted with a paper colour."
+        },
+        {
+          "title": "The whole screen in one colour",
+          "code": "10 PAPER 6: INK 1: CLS\n20 PRINT \"Yellow background, blue letters\"",
+          "explanation": "CLS paints the whole screen with the current paper."
+        }
+      ],
+      "related": [ "ink", "cls", "border", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "border",
+      "title": "BORDER",
+      "names": [ "BORDER" ],
+      "category": "Colours",
+      "summary": "Changes the colour of the screen border.",
+      "syntax": [ "BORDER colour" ],
+      "description": [
+        "The border is the frame around the 256×192 dot drawing area. It accepts colours 0 to 7.",
+        "It also changes the paper of the two bottom lines, where messages and INPUT appear."
+      ],
+      "examples": [
+        {
+          "title": "Every border colour",
+          "code": "10 FOR b=0 TO 7\n20 BORDER b: PAUSE 25\n30 NEXT b",
+          "explanation": "Changes the border every half second."
+        }
+      ],
+      "notes": [ "The border has no bright or flash: only values from 0 to 7." ],
+      "related": [ "paper", "ink", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "bright",
+      "title": "BRIGHT",
+      "names": [ "BRIGHT" ],
+      "category": "Colours",
+      "summary": "Turns on brightness: more intense colours.",
+      "syntax": [ "BRIGHT 0", "BRIGHT 1", "PRINT BRIGHT 1; items" ],
+      "description": [ "`BRIGHT 1` makes the ink and paper of the cells written more intense; `BRIGHT 0` goes back to the normal colour and `BRIGHT 8` keeps whatever was there." ],
+      "examples": [
+        {
+          "title": "Normal and bright",
+          "code": "10 PRINT PAPER 2; INK 7; BRIGHT 0;\" Normal \"; BRIGHT 1;\" Bright \"",
+          "explanation": "The same red looks livelier with brightness."
+        }
+      ],
+      "related": [ "ink", "paper", "flash", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "flash",
+      "title": "FLASH",
+      "names": [ "FLASH" ],
+      "category": "Colours",
+      "summary": "Makes the cells flash, swapping ink and paper.",
+      "syntax": [ "FLASH 0", "FLASH 1", "PRINT FLASH 1; items" ],
+      "description": [ "With `FLASH 1`, the cells written swap their ink and paper about three times a second. `FLASH 0` turns it off and `FLASH 8` keeps whatever was there." ],
+      "examples": [
+        {
+          "title": "A flashing warning",
+          "code": "10 PRINT AT 10,10; FLASH 1; INK 2;\"DANGER\"; FLASH 0;\" normal\"",
+          "explanation": "Only the word DANGER flashes."
+        }
+      ],
+      "related": [ "bright", "inverse", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "inverse",
+      "title": "INVERSE",
+      "names": [ "INVERSE" ],
+      "category": "Colours",
+      "summary": "Writes in inverse video (ink and paper swapped).",
+      "syntax": [ "INVERSE 0", "INVERSE 1", "PRINT INVERSE 1; items" ],
+      "description": [ "With `INVERSE 1`, characters are written with their ink and paper dots swapped, without touching the colours of the cell." ],
+      "examples": [
+        {
+          "title": "Highlighting a menu option",
+          "code": "10 PRINT INVERSE 1;\" 1 Play \"\n20 PRINT \" 2 Options \"\n30 PRINT \" 3 Quit \"",
+          "explanation": "The selected option stands out."
+        }
+      ],
+      "related": [ "over", "flash", "colores" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "over",
+      "title": "OVER",
+      "names": [ "OVER" ],
+      "category": "Colours",
+      "summary": "Mixes what is written or drawn with what was already there.",
+      "syntax": [ "OVER 0", "OVER 1", "PRINT OVER 1; items" ],
+      "description": [
+        "Normally the new covers the old. With `OVER 1`, each ink dot inverts the one underneath (an exclusive OR): if it was empty it is set and if it was set it is cleared.",
+        "That is why drawing the same thing twice with `OVER 1` erases it without spoiling the background. It is also used to put accents on letters."
+      ],
+      "examples": [
+        {
+          "title": "Putting an accent",
+          "code": "10 PRINT AT 0,0;\"Cafe\"\n20 PRINT AT 0,3; OVER 1;\"'\"",
+          "explanation": "The apostrophe is laid over the «e» without erasing it and reads «Café»."
+        },
+        {
+          "title": "Drawing and erasing",
+          "code": "10 OVER 1\n20 FOR n=1 TO 2\n30 CIRCLE 128,88,40\n40 PAUSE 50\n50 NEXT n\n60 OVER 0",
+          "explanation": "The second time the circle erases itself."
+        }
+      ],
+      "related": [ "inverse", "plot", "draw" ],
+      "errors": [ "K" ]
+    }
+  ]
+}

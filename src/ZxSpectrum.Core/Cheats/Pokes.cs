@@ -46,15 +46,15 @@ public static class Pokes
             if (kind is not ('M' or 'Z') || name is null) continue;
 
             var fields = line[1..].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (fields.Length < 3) throw new FormatException($"Línea .pok incompleta: «{line}».");
+            if (fields.Length < 3) throw new FormatException(Loc.T($"Línea .pok incompleta: «{line}».", $"Incomplete .pok line: «{line}»."));
             int Field(int i) => i < fields.Length && int.TryParse(fields[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)
                 ? v
-                : throw new FormatException($"Número no válido en la línea .pok «{line}».");
+                : throw new FormatException(Loc.T($"Número no válido en la línea .pok «{line}».", $"Invalid number in the .pok line «{line}»."));
             pokes.Add(new Poke(Field(0), Field(1), Field(2), fields.Length > 3 ? Field(3) : 0));
 
             if (kind == 'Z')
             {
-                trainers.Add(new Trainer(name.Length > 0 ? name : $"Truco {trainers.Count + 1}", pokes.ToList()));
+                trainers.Add(new Trainer(name.Length > 0 ? name : Loc.T($"Truco {trainers.Count + 1}", $"Cheat {trainers.Count + 1}"), pokes.ToList()));
                 name = null;
                 pokes.Clear();
             }
@@ -84,13 +84,13 @@ public static class Pokes
                 var fields = poke.Split([',', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
                 if (fields.Length != 2 || !TryNumber(fields[0], out int address) || !TryNumber(fields[1], out int value))
                 {
-                    errors.Add($"Línea {n + 1}: «{part.Trim()}» no es «dirección,valor».");
+                    errors.Add(Loc.T($"Línea {n + 1}: «{part.Trim()}» no es «dirección,valor».", $"Line {n + 1}: «{part.Trim()}» is not «address,value»."));
                     continue;
                 }
                 if (address is < 16384 or > 65535)
-                    errors.Add($"Línea {n + 1}: la dirección {address} no es de RAM (16384-65535).");
+                    errors.Add(Loc.T($"Línea {n + 1}: la dirección {address} no es de RAM (16384-65535).", $"Line {n + 1}: address {address} is not in RAM (16384-65535)."));
                 else if (value is < 0 or > 255)
-                    errors.Add($"Línea {n + 1}: el valor {value} no cabe en un byte (0-255).");
+                    errors.Add(Loc.T($"Línea {n + 1}: el valor {value} no cabe en un byte (0-255).", $"Line {n + 1}: the value {value} does not fit in a byte (0-255)."));
                 else
                     result.Add((address, (byte)value));
             }

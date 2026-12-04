@@ -46,7 +46,7 @@ public sealed class SyntaxChecker
             {
                 ParseStatement();
                 if (!AtEnd && !Current.IsSymbol(':'))
-                    Fail(Current, $"Sobra '{Current.Display}': se esperaba ':' o el final de la línea.");
+                    Fail(Current, Loc.T($"Sobra '{Current.Display}': se esperaba ':' o el final de la línea.", $"Unexpected '{Current.Display}': ':' or the end of the line was expected."));
             }
             catch (StatementAbortedException)
             {
@@ -64,7 +64,7 @@ public sealed class SyntaxChecker
 
     private BasicToken Take()
     {
-        if (AtEnd) FailAtEnd("La sentencia está incompleta.");
+        if (AtEnd) FailAtEnd(Loc.T("La sentencia está incompleta.", "The statement is incomplete."));
         return _tokens[_pos++];
     }
 
@@ -83,19 +83,19 @@ public sealed class SyntaxChecker
     private void Expect(char symbol)
     {
         if (Accept(symbol)) return;
-        FailHere($"Se esperaba '{symbol}'.");
+        FailHere(Loc.T($"Se esperaba '{symbol}'.", $"'{symbol}' was expected."));
     }
 
     private void ExpectKeyword(byte code)
     {
         if (AcceptKeyword(code)) return;
-        FailHere($"Se esperaba {NameOf(code)}.");
+        FailHere(Loc.T($"Se esperaba {NameOf(code)}.", $"{NameOf(code)} was expected."));
     }
 
     private void FailHere(string message)
     {
         if (AtEnd) FailAtEnd(message);
-        Fail(Current, message + $" Se encontró '{Current.Display}'.");
+        Fail(Current, message + Loc.T($" Se encontró '{Current.Display}'.", $" Found '{Current.Display}'."));
     }
 
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
@@ -130,8 +130,8 @@ public sealed class SyntaxChecker
         if (command.Kind != BasicTokenKind.Keyword)
         {
             if (command.Kind == BasicTokenKind.Identifier && !AtEnd && (Current.IsSymbol('=') || Current.IsSymbol('(')))
-                Fail(command, "Falta LET: en Sinclair BASIC las asignaciones se escriben 'LET variable=valor'.");
-            Fail(command, $"Se esperaba un comando y se encontró '{command.Display}'.");
+                Fail(command, Loc.T("Falta LET: en Sinclair BASIC las asignaciones se escriben 'LET variable=valor'.", "LET is missing: in Sinclair BASIC assignments are written 'LET variable=value'."));
+            Fail(command, Loc.T($"Se esperaba un comando y se encontró '{command.Display}'.", $"A command was expected and '{command.Display}' was found."));
         }
 
         switch (command.Code)
@@ -154,13 +154,13 @@ public sealed class SyntaxChecker
                 break;
 
             case If:
-                ExpectNumber(ParseExpression(), "La condición de IF debe ser numérica (verdadero/falso).");
+                ExpectNumber(ParseExpression(), Loc.T("La condición de IF debe ser numérica (verdadero/falso).", "The IF condition must be numeric (true/false)."));
                 if (!AtEnd && Current.Kind == BasicTokenKind.Number)
-                    Fail(Current, "Falta THEN. Además, en Sinclair BASIC se escribe 'THEN GO TO n', no 'THEN n'.");
+                    Fail(Current, Loc.T("Falta THEN. Además, en Sinclair BASIC se escribe 'THEN GO TO n', no 'THEN n'.", "THEN is missing. Also, in Sinclair BASIC you write 'THEN GO TO n', not 'THEN n'."));
                 ExpectKeyword(Then);
                 if (!AtEnd && Current.Kind == BasicTokenKind.Number)
-                    Fail(Current, "En Sinclair BASIC no se puede saltar con 'THEN n': escribe 'THEN GO TO n'.");
-                if (AtStatementEnd) FailAtEnd("Falta la sentencia después de THEN.");
+                    Fail(Current, Loc.T("En Sinclair BASIC no se puede saltar con 'THEN n': escribe 'THEN GO TO n'.", "In Sinclair BASIC you cannot jump with 'THEN n': write 'THEN GO TO n'."));
+                if (AtStatementEnd) FailAtEnd(Loc.T("Falta la sentencia después de THEN.", "The statement after THEN is missing."));
                 ParseStatement();
                 break;
 
@@ -201,7 +201,7 @@ public sealed class SyntaxChecker
             {
                 var name = Take();
                 if (name.Kind != BasicTokenKind.Identifier || name.Text.TrimEnd('$').Length != 1)
-                    Fail(name, "DIM necesita el nombre de una matriz de una sola letra (por ejemplo a o a$).");
+                    Fail(name, Loc.T("DIM necesita el nombre de una matriz de una sola letra (por ejemplo a o a$).", "DIM needs the name of a one-letter array (for example a or a$)."));
                 Expect('(');
                 do ExpectNumber(ParseExpression()); while (Accept(','));
                 Expect(')');
@@ -288,12 +288,12 @@ public sealed class SyntaxChecker
             case Format:
             case Move:
             case Erase:
-                Warn(command, $"{NameOf(command.Code)} necesita Interface 1/Microdrive; en un 48K sin periféricos da error.");
+                Warn(command, Loc.T($"{NameOf(command.Code)} necesita Interface 1/Microdrive; en un 48K sin periféricos da error.", $"{NameOf(command.Code)} needs Interface 1/Microdrive; on a 48K without peripherals it gives an error."));
                 while (!AtStatementEnd) _pos++;
                 break;
 
             default:
-                Fail(command, $"'{NameOf(command.Code)}' no es un comando: no puede empezar una sentencia.");
+                Fail(command, Loc.T($"'{NameOf(command.Code)}' no es un comando: no puede empezar una sentencia.", $"'{NameOf(command.Code)}' is not a command: it cannot start a statement."));
                 break;
         }
     }
@@ -328,7 +328,7 @@ public sealed class SyntaxChecker
         {
             _pos++;
             ExpectNumber(ParseExpression());
-            if (!Accept(';') && !Accept(',')) FailHere("Se esperaba ';' después del atributo de color.");
+            if (!Accept(';') && !Accept(',')) FailHere(Loc.T("Se esperaba ';' después del atributo de color.", "';' was expected after the colour attribute."));
         }
     }
 
@@ -336,7 +336,7 @@ public sealed class SyntaxChecker
     {
         var name = Take();
         if (name.Kind != BasicTokenKind.Identifier || name.Text.TrimEnd('$').Length != 1)
-            Fail(name, "El nombre de una función DEF FN debe ser una sola letra (por ejemplo f o f$).");
+            Fail(name, Loc.T("El nombre de una función DEF FN debe ser una sola letra (por ejemplo f o f$).", "The name of a DEF FN function must be a single letter (for example f or f$)."));
         Expect('(');
         if (!Accept(')'))
         {
@@ -344,7 +344,7 @@ public sealed class SyntaxChecker
             {
                 var parameter = Take();
                 if (parameter.Kind != BasicTokenKind.Identifier || parameter.Text.TrimEnd('$').Length != 1)
-                    Fail(parameter, "Los parámetros de DEF FN deben ser variables de una sola letra.");
+                    Fail(parameter, Loc.T("Los parámetros de DEF FN deben ser variables de una sola letra.", "The parameters of DEF FN must be one-letter variables."));
             } while (Accept(','));
             Expect(')');
         }
@@ -357,12 +357,12 @@ public sealed class SyntaxChecker
     {
         if (Accept('*'))
         {
-            Warn(_tokens[_pos - 1], "Las operaciones de Microdrive (*) necesitan Interface 1.");
+            Warn(_tokens[_pos - 1], Loc.T("Las operaciones de Microdrive (*) necesitan Interface 1.", "Microdrive operations (*) need Interface 1."));
             while (!AtStatementEnd) _pos++;
             return;
         }
 
-        ExpectString(ParseExpression(), "El nombre del archivo debe ser una cadena.");
+        ExpectString(ParseExpression(), Loc.T("El nombre del archivo debe ser una cadena.", "The file name must be a string."));
         if (AtStatementEnd) return;
 
         if (AcceptKeyword(Code))
@@ -380,7 +380,7 @@ public sealed class SyntaxChecker
         {
             var name = Take();
             if (name.Kind != BasicTokenKind.Identifier || name.Text.TrimEnd('$').Length != 1)
-                Fail(name, "DATA necesita el nombre de una matriz (por ejemplo a() o a$()).");
+                Fail(name, Loc.T("DATA necesita el nombre de una matriz (por ejemplo a() o a$()).", "DATA needs the name of an array (for example a() or a$())."));
             Expect('(');
             Expect(')');
         }
@@ -392,7 +392,7 @@ public sealed class SyntaxChecker
         }
         else
         {
-            FailHere("Se esperaba CODE, SCREEN$, DATA" + (command == Save ? ", LINE" : "") + " o el final de la sentencia.");
+            FailHere(Loc.T("Se esperaba CODE, SCREEN$, DATA", "CODE, SCREEN$, DATA") + (command == Save ? ", LINE" : "") + Loc.T(" o el final de la sentencia.", " or the end of the statement was expected."));
         }
     }
 
@@ -410,7 +410,7 @@ public sealed class SyntaxChecker
             }
 
             if (needSeparator)
-                Fail(t, "Falta un separador (; , o ') entre los elementos.");
+                Fail(t, Loc.T("Falta un separador (; , o ') entre los elementos.", "A separator (; , or ') is missing between the items."));
 
             if (t.IsSymbol('#'))
             {
@@ -439,7 +439,7 @@ public sealed class SyntaxChecker
                 _pos++;
                 var target = Current;
                 if (ParseVariable(allowSubscripts: true) != ExprType.String)
-                    Fail(target, "INPUT LINE necesita una variable de cadena.");
+                    Fail(target, Loc.T("INPUT LINE necesita una variable de cadena.", "INPUT LINE needs a string variable."));
             }
             else if (isInput && t.Kind == BasicTokenKind.Identifier)
             {
@@ -447,7 +447,7 @@ public sealed class SyntaxChecker
             }
             else if (isInput && !(t.Kind == BasicTokenKind.String || t.IsSymbol('(')))
             {
-                Fail(t, "INPUT solo admite variables, textos entre comillas o expresiones entre paréntesis.");
+                Fail(t, Loc.T("INPUT solo admite variables, textos entre comillas o expresiones entre paréntesis.", "INPUT only accepts variables, quoted texts or expressions in brackets."));
             }
             else
             {
@@ -461,16 +461,16 @@ public sealed class SyntaxChecker
     {
         var name = Take();
         if (name.Kind != BasicTokenKind.Identifier)
-            Fail(name, $"Se esperaba una variable y se encontró '{name.Display}'.");
+            Fail(name, Loc.T($"Se esperaba una variable y se encontró '{name.Display}'.", $"A variable was expected and '{name.Display}' was found."));
 
         bool isString = name.IsStringIdentifier;
         if (isString && name.Text.Length > 2)
-            Fail(name, "Las variables de cadena deben tener una sola letra seguida de $ (por ejemplo a$).");
+            Fail(name, Loc.T("Las variables de cadena deben tener una sola letra seguida de $ (por ejemplo a$).", "String variables must have a single letter followed by $ (for example a$)."));
 
         if (allowSubscripts && !AtEnd && Current.IsSymbol('('))
         {
             if (!isString && name.Text.Length > 1)
-                Fail(name, "Las matrices deben tener nombres de una sola letra.");
+                Fail(name, Loc.T("Las matrices deben tener nombres de una sola letra.", "Arrays must have one-letter names."));
             ParseSubscripts(allowSlices: isString);
         }
         return isString ? ExprType.String : ExprType.Number;
@@ -480,7 +480,7 @@ public sealed class SyntaxChecker
     {
         var name = Take();
         if (name.Kind != BasicTokenKind.Identifier || name.Text.Length != 1)
-            Fail(name, "La variable de control de FOR/NEXT debe ser una sola letra numérica.");
+            Fail(name, Loc.T("La variable de control de FOR/NEXT debe ser una sola letra numérica.", "The FOR/NEXT control variable must be a single numeric letter."));
         return name;
     }
 
@@ -498,14 +498,14 @@ public sealed class SyntaxChecker
             }
             if (!AtEnd && Current.IsKeyword(To))
             {
-                if (!allowSlices) Fail(Current, "TO solo puede usarse para extraer partes de una cadena.");
+                if (!allowSlices) Fail(Current, Loc.T("TO solo puede usarse para extraer partes de una cadena.", "TO can only be used to slice a string."));
                 _pos++;
                 if (!AtEnd && !Current.IsSymbol(',') && !Current.IsSymbol(')'))
                     ExpectNumber(ParseExpression());
             }
             else if (!hasStart)
             {
-                FailHere("Se esperaba un índice.");
+                FailHere(Loc.T("Se esperaba un índice.", "An index was expected."));
             }
         } while (Accept(','));
         Expect(')');
@@ -563,21 +563,21 @@ public sealed class SyntaxChecker
         string name = op.Display;
         if (op.Kind == BasicTokenKind.Symbol && op.Text[0] == '+')
         {
-            if (left.Type != right.Type) TypeMismatch(op, left, right, "No se pueden sumar un número y una cadena.");
+            if (left.Type != right.Type) TypeMismatch(op, left, right, Loc.T("No se pueden sumar un número y una cadena.", "A number and a string cannot be added."));
             return left.Type;
         }
         if (BinaryPriority(op) == 5) // comparisons
         {
-            if (left.Type != right.Type) TypeMismatch(op, left, right, $"'{name}' debe comparar dos números o dos cadenas.");
+            if (left.Type != right.Type) TypeMismatch(op, left, right, Loc.T($"'{name}' debe comparar dos números o dos cadenas.", $"'{name}' must compare two numbers or two strings."));
             return ExprType.Number;
         }
         if (op.IsKeyword(And))
         {
-            if (right.Type != ExprType.Number) TypeMismatch(op, right, right, "La parte derecha de AND debe ser numérica.");
+            if (right.Type != ExprType.Number) TypeMismatch(op, right, right, Loc.T("La parte derecha de AND debe ser numérica.", "The right side of AND must be numeric."));
             return left.Type; // a$ AND n is valid and gives a string
         }
         if (left.Type != ExprType.Number || right.Type != ExprType.Number)
-            TypeMismatch(op, left, right, $"'{name}' solo funciona con números.");
+            TypeMismatch(op, left, right, Loc.T($"'{name}' solo funciona con números.", $"'{name}' only works with numbers."));
         return ExprType.Number;
     }
 
@@ -590,7 +590,7 @@ public sealed class SyntaxChecker
 
     private Expr ParseUnary()
     {
-        if (AtEnd) FailAtEnd("Falta una expresión.");
+        if (AtEnd) FailAtEnd(Loc.T("Falta una expresión.", "An expression is missing."));
         int first = _pos;
         var t = Current;
 
@@ -598,14 +598,14 @@ public sealed class SyntaxChecker
         {
             _pos++;
             var operand = ParseBinary(10); // unary minus binds tighter than * but looser than ^
-            ExpectNumber(operand, "El signo solo puede aplicarse a números.");
+            ExpectNumber(operand, Loc.T("El signo solo puede aplicarse a números.", "The sign can only be applied to numbers."));
             return new Expr(ExprType.Number, first, operand.LastToken);
         }
         if (t.IsKeyword(Not))
         {
             _pos++;
             var operand = ParseBinary(5);
-            ExpectNumber(operand, "NOT solo puede aplicarse a números.");
+            ExpectNumber(operand, Loc.T("NOT solo puede aplicarse a números.", "NOT can only be applied to numbers."));
             return new Expr(ExprType.Number, first, operand.LastToken);
         }
         return ParsePrimary();
@@ -614,7 +614,7 @@ public sealed class SyntaxChecker
     /// <summary>Operand of a function such as SIN or LEN: binds tighter than any operator.</summary>
     private Expr ParseFunctionArgument()
     {
-        if (AtEnd) FailAtEnd("Falta el argumento de la función.");
+        if (AtEnd) FailAtEnd(Loc.T("Falta el argumento de la función.", "The function argument is missing."));
         int first = _pos;
         if (Current.IsSymbol('-') || Current.IsSymbol('+'))
         {
@@ -628,7 +628,7 @@ public sealed class SyntaxChecker
 
     private Expr ParsePrimary()
     {
-        if (AtEnd) FailAtEnd("Falta una expresión.");
+        if (AtEnd) FailAtEnd(Loc.T("Falta una expresión.", "An expression is missing."));
         int first = _pos;
         var t = Take();
 
@@ -661,7 +661,7 @@ public sealed class SyntaxChecker
         }
 
         _pos--;
-        Fail(t, $"Se esperaba una expresión y se encontró '{t.Display}'.");
+        Fail(t, Loc.T($"Se esperaba una expresión y se encontró '{t.Display}'.", $"An expression was expected and '{t.Display}' was found."));
         return default;
     }
 
@@ -694,7 +694,7 @@ public sealed class SyntaxChecker
             {
                 var name = Take();
                 if (name.Kind != BasicTokenKind.Identifier || name.Text.TrimEnd('$').Length != 1)
-                    Fail(name, "FN necesita el nombre de una función de una sola letra (por ejemplo FN f(x)).");
+                    Fail(name, Loc.T("FN necesita el nombre de una función de una sola letra (por ejemplo FN f(x)).", "FN needs the name of a one-letter function (for example FN f(x))."));
                 Expect('(');
                 if (!Accept(')'))
                 {
@@ -720,14 +720,14 @@ public sealed class SyntaxChecker
 
             case Sin: case Cos: case Tan: case Asn: case Acs: case Atn: case Ln: case Exp:
             case Int: case Sqr: case Sgn: case Abs: case Peek: case In:
-                ExpectNumber(ParseFunctionArgument(), $"{NameOf(t.Code)} necesita un argumento numérico.");
+                ExpectNumber(ParseFunctionArgument(), Loc.T($"{NameOf(t.Code)} necesita un argumento numérico.", $"{NameOf(t.Code)} needs a numeric argument."));
                 result = ExprType.Number;
                 break;
 
             case Code:
             case Val:
             case Len:
-                ExpectString(ParseFunctionArgument(), $"{NameOf(t.Code)} necesita un argumento de cadena.");
+                ExpectString(ParseFunctionArgument(), Loc.T($"{NameOf(t.Code)} necesita un argumento de cadena.", $"{NameOf(t.Code)} needs a string argument."));
                 result = ExprType.Number;
                 break;
 
@@ -738,16 +738,16 @@ public sealed class SyntaxChecker
 
             case Str:
             case Chr:
-                ExpectNumber(ParseFunctionArgument(), $"{NameOf(t.Code)} necesita un argumento numérico.");
+                ExpectNumber(ParseFunctionArgument(), Loc.T($"{NameOf(t.Code)} necesita un argumento numérico.", $"{NameOf(t.Code)} needs a numeric argument."));
                 return WithOptionalSlice(first);
 
             case ValStr:
-                ExpectString(ParseFunctionArgument(), "VAL$ necesita un argumento de cadena.");
+                ExpectString(ParseFunctionArgument(), Loc.T("VAL$ necesita un argumento de cadena.", "VAL$ needs a string argument."));
                 return WithOptionalSlice(first);
 
             default:
                 _pos--;
-                Fail(t, $"'{NameOf(t.Code)}' no puede usarse dentro de una expresión.");
+                Fail(t, Loc.T($"'{NameOf(t.Code)}' no puede usarse dentro de una expresión.", $"'{NameOf(t.Code)}' cannot be used inside an expression."));
                 return default;
         }
         return new Expr(result, first, _pos - 1);
@@ -760,8 +760,8 @@ public sealed class SyntaxChecker
     {
         if (e.Type == expected) return;
         message ??= expected == ExprType.Number
-            ? "Se esperaba una expresión numérica y esto es una cadena."
-            : "Se esperaba una cadena y esto es una expresión numérica.";
+            ? Loc.T("Se esperaba una expresión numérica y esto es una cadena.", "A numeric expression was expected and this is a string.")
+            : Loc.T("Se esperaba una cadena y esto es una expresión numérica.", "A string was expected and this is a numeric expression.");
         var firstToken = _tokens[e.FirstToken];
         Fail(firstToken.Start, _tokens[e.LastToken].End - firstToken.Start, message);
     }

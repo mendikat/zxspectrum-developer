@@ -1,6 +1,7 @@
 <UserControl x:Class="ZxSpectrum.Ide.Assistant.ChatPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
              Background="{StaticResource PanelBackground}">
     <DockPanel>
         <!-- Header -->
@@ -8,19 +9,19 @@
                 BorderThickness="0,0,0,1" Padding="8,4">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Click="NewChat_Click" ToolTip="Nueva conversación" Padding="6,3" Background="Transparent" BorderThickness="0" Focusable="False">
+                    <Button Click="NewChat_Click" ToolTip="{l:T 'Nueva conversación', 'New conversation'}" Padding="6,3" Background="Transparent" BorderThickness="0" Focusable="False">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BD;" FontSize="13" Foreground="{StaticResource IconGray}" />
                     </Button>
-                    <Button Click="Settings_Click" ToolTip="Configuración del LLM" Padding="6,3" Background="Transparent" BorderThickness="0" Focusable="False">
+                    <Button Click="Settings_Click" ToolTip="{l:T 'Configuración del LLM', 'LLM settings'}" Padding="6,3" Background="Transparent" BorderThickness="0" Focusable="False">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="13" Foreground="{StaticResource IconGray}" />
                     </Button>
-                    <Button Click="Close_Click" ToolTip="Cerrar el asistente (Ctrl+Mayús+A)" Padding="6,3" Background="Transparent" BorderThickness="0" Focusable="False">
+                    <Button Click="Close_Click" ToolTip="{l:T 'Cerrar el asistente (Ctrl+Mayús+A)', 'Close the assistant (Ctrl+Shift+A)'}" Padding="6,3" Background="Transparent" BorderThickness="0" Focusable="False">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" FontSize="13" Foreground="{StaticResource IconGray}" />
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8F2;" FontSize="13" Margin="0,0,8,0" Foreground="{StaticResource IconMagenta}" />
-                    <TextBlock Text="Asistente LLM" FontWeight="SemiBold" />
+                    <TextBlock Text="{l:T 'Asistente LLM', 'LLM Assistant'}" FontWeight="SemiBold" />
                     <TextBlock x:Name="ModelText" Foreground="{StaticResource MutedText}" Margin="8,0,0,0" FontSize="12"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="200" />
                 </StackPanel>
@@ -33,12 +34,12 @@
                 <TextBlock x:Name="ContextText" DockPanel.Dock="Bottom" FontSize="11" Margin="2,6,0,0"
                            Foreground="{StaticResource MutedText}" TextWrapping="Wrap" />
                 <Button x:Name="SendButton" DockPanel.Dock="Right" Margin="6,0,0,0" MinWidth="44" VerticalAlignment="Bottom"
-                        Click="Send_Click" ToolTip="Enviar (Intro)" Style="{StaticResource AccentButtonStyle}">
+                        Click="Send_Click" ToolTip="{l:T 'Enviar (Intro)', 'Send (Enter)'}" Style="{StaticResource AccentButtonStyle}">
                     <TextBlock x:Name="SendGlyph" Style="{StaticResource Glyph}" Text="&#xE724;" Margin="0" />
                 </Button>
                 <TextBox x:Name="InputBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="36" MaxHeight="160"
                          VerticalScrollBarVisibility="Auto" PreviewKeyDown="InputBox_PreviewKeyDown"
-                         ToolTip="Intro envía · Mayús+Intro añade una línea" />
+                         ToolTip="{l:T 'Intro envía · Mayús+Intro añade una línea', 'Enter sends · Shift+Enter adds a line'}" />
             </DockPanel>
         </Border>
 

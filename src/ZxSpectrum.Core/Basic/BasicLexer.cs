@@ -85,7 +85,7 @@ public static class BasicLexer
                 continue;
             }
 
-            diagnostics.Add(new Diagnostic(line, i, 1, $"Carácter no válido '{c}' fuera de una cadena.", DiagnosticSeverity.Error));
+            diagnostics.Add(new Diagnostic(line, i, 1, Loc.T($"Carácter no válido '{c}' fuera de una cadena.", $"Invalid character '{c}' outside a string."), DiagnosticSeverity.Error));
             i++;
         }
         return tokens;
@@ -146,7 +146,7 @@ public static class BasicLexer
         }
 
         if (!closed)
-            diagnostics.Add(new Diagnostic(line, start, text.Length - start, "Cadena sin cerrar: falta la comilla final (\").", DiagnosticSeverity.Error));
+            diagnostics.Add(new Diagnostic(line, start, text.Length - start, Loc.T("Cadena sin cerrar: falta la comilla final (\").", "Unterminated string: the closing quote (\") is missing."), DiagnosticSeverity.Error));
 
         tokens.Add(new BasicToken { Kind = BasicTokenKind.String, Start = start, Length = i - start, Bytes = [.. bytes] });
         return i;
@@ -186,7 +186,7 @@ public static class BasicLexer
         double value = double.Parse(literal, NumberStyles.Float, CultureInfo.InvariantCulture);
         if (value > SpectrumNumber.MaxValue)
         {
-            diagnostics.Add(new Diagnostic(line, start, i - start, "Número demasiado grande (error 6 Number too big).", DiagnosticSeverity.Error));
+            diagnostics.Add(new Diagnostic(line, start, i - start, Loc.T("Número demasiado grande (error 6 Number too big).", "Number too big (error 6 Number too big)."), DiagnosticSeverity.Error));
             value = 0;
         }
         tokens.Add(new BasicToken { Kind = BasicTokenKind.Number, Start = start, Length = i - start, Text = literal, Value = value });
@@ -206,14 +206,14 @@ public static class BasicLexer
         {
             if (d is not ('0' or '1'))
             {
-                diagnostics.Add(new Diagnostic(line, digitsStart, digits.Length, "BIN solo admite los dígitos 0 y 1.", DiagnosticSeverity.Error));
+                diagnostics.Add(new Diagnostic(line, digitsStart, digits.Length, Loc.T("BIN solo admite los dígitos 0 y 1.", "BIN only accepts the digits 0 and 1."), DiagnosticSeverity.Error));
                 value = 0;
                 break;
             }
             value = value * 2 + (d - '0');
         }
         if (value > 65535)
-            diagnostics.Add(new Diagnostic(line, digitsStart, digits.Length, "Número BIN demasiado grande (máximo 16 bits).", DiagnosticSeverity.Error));
+            diagnostics.Add(new Diagnostic(line, digitsStart, digits.Length, Loc.T("Número BIN demasiado grande (máximo 16 bits).", "BIN number too big (16 bits at most)."), DiagnosticSeverity.Error));
 
         tokens.Add(new BasicToken { Kind = BasicTokenKind.Number, Start = digitsStart, Length = digits.Length, Text = digits, Value = value });
         return i;
@@ -234,13 +234,13 @@ public static class BasicLexer
                 _ => null,
             };
             if (b is { } code) bytes.Add(code);
-            else diagnostics.Add(new Diagnostic(line, i, 1, $"El carácter '{c}' no existe en el Spectrum.", DiagnosticSeverity.Error));
+            else diagnostics.Add(new Diagnostic(line, i, 1, Loc.T($"El carácter '{c}' no existe en el Spectrum.", $"The character '{c}' does not exist on the Spectrum."), DiagnosticSeverity.Error));
             return i + 1;
         }
 
         if (i + 1 >= text.Length)
         {
-            diagnostics.Add(new Diagnostic(line, i, 1, "Secuencia de escape incompleta.", DiagnosticSeverity.Error));
+            diagnostics.Add(new Diagnostic(line, i, 1, Loc.T("Secuencia de escape incompleta.", "Incomplete escape sequence."), DiagnosticSeverity.Error));
             return i + 1;
         }
 
@@ -259,7 +259,7 @@ public static class BasicLexer
                 return close + 1;
             }
             diagnostics.Add(new Diagnostic(line, i, Math.Max(2, (close > 0 ? close + 1 : text.Length) - i),
-                "Escape \\{n} no válido: n debe ser un número entre 0 y 255.", DiagnosticSeverity.Error));
+                Loc.T("Escape \\{n} no válido: n debe ser un número entre 0 y 255.", "Invalid \\{n} escape: n must be a number between 0 and 255."), DiagnosticSeverity.Error));
             return close > 0 ? close + 1 : text.Length;
         }
 
@@ -274,7 +274,7 @@ public static class BasicLexer
             return i + 3;
         }
 
-        diagnostics.Add(new Diagnostic(line, i, 2, $"Secuencia de escape '\\{n}' no válida.", DiagnosticSeverity.Error));
+        diagnostics.Add(new Diagnostic(line, i, 2, Loc.T($"Secuencia de escape '\\{n}' no válida.", $"Invalid escape sequence '\\{n}'."), DiagnosticSeverity.Error));
         return i + 2;
     }
 }

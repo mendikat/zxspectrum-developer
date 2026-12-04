@@ -37,7 +37,7 @@ public partial class FindReplaceWindow : Window
     /// <summary>Shows the window in find-only or find-and-replace mode, seeded with the selection.</summary>
     public void Open(bool replace)
     {
-        Title = replace ? "Reemplazar" : "Buscar";
+        Title = replace ? Loc.T("Reemplazar", "Replace") : Loc.T("Buscar", "Find");
         var visibility = replace ? Visibility.Visible : Visibility.Collapsed;
         ReplaceLabel.Visibility = ReplaceBox.Visibility = ReplaceButton.Visibility = ReplaceAllButton.Visibility = visibility;
 
@@ -63,7 +63,7 @@ public partial class FindReplaceWindow : Window
         }
         catch (ArgumentException ex)
         {
-            ResultText.Text = "Expresión regular no válida: " + ex.Message;
+            ResultText.Text = Loc.T("Expresión regular no válida: ", "Invalid regular expression: ") + ex.Message;
             return null;
         }
     }
@@ -88,13 +88,13 @@ public partial class FindReplaceWindow : Window
 
         if (match is not { Success: true })
         {
-            ResultText.Text = $"No se encuentra «{FindBox.Text}».";
+            ResultText.Text = Loc.T($"No se encuentra «{FindBox.Text}».", $"«{FindBox.Text}» not found.");
             return false;
         }
         _editor.Select(match.Index, match.Length);
         var location = _editor.Document.GetLocation(match.Index);
         _editor.ScrollTo(location.Line, location.Column);
-        ResultText.Text = $"Fila {location.Line}, columna {location.Column}.";
+        ResultText.Text = Loc.T($"Fila {location.Line}, columna {location.Column}.", $"Row {location.Line}, column {location.Column}.");
         return true;
     }
 
@@ -121,7 +121,7 @@ public partial class FindReplaceWindow : Window
         var matches = regex.Matches(_editor.Text).Where(m => m.Length > 0).ToList();
         if (matches.Count == 0)
         {
-            ResultText.Text = $"No se encuentra «{FindBox.Text}».";
+            ResultText.Text = Loc.T($"No se encuentra «{FindBox.Text}».", $"«{FindBox.Text}» not found.");
             return;
         }
         var document = _editor.Document;
@@ -135,7 +135,7 @@ public partial class FindReplaceWindow : Window
         {
             document.EndUpdate();
         }
-        ResultText.Text = $"{matches.Count} {(matches.Count == 1 ? "reemplazo" : "reemplazos")}. Ctrl+Z en el editor los deshace.";
+        ResultText.Text = Loc.T($"{matches.Count} {(matches.Count == 1 ? "reemplazo" : "reemplazos")}. Ctrl+Z en el editor los deshace.", $"{matches.Count} {(matches.Count == 1 ? "replacement" : "replacements")}. Ctrl+Z in the editor undoes them.");
     }
 
     private void Close_Executed(object sender, ExecutedRoutedEventArgs e) => Close();

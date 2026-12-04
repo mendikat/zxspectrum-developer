@@ -1,6 +1,7 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.JoystickHelpWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
         Title="Joystick — ZX Developer" Icon="{StaticResource AppIcon}"
         Width="1100" Height="860" MinWidth="760" MinHeight="600"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
@@ -17,9 +18,14 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <TextBlock FontSize="20" FontWeight="SemiBold">
                 <Run FontFamily="{StaticResource IconFont}" Foreground="{StaticResource IconGreen}" Text="&#xE7FC;" />
-                <Run Text=" Joystick emulado con el teclado del PC" />
+                <Run Text="{l:T ' Joystick emulado con el teclado del PC', ' Joystick emulated with the PC keyboard'}" />
             </TextBlock>
-            <TextBlock Style="{StaticResource Para}" Margin="0,8,0,0" FontSize="14">
+            <TextBlock Style="{StaticResource Para}" Margin="0,8,0,0" FontSize="14" l:Lang.Only="en">
+                You don't need a real joystick: ZX Developer <Bold>emulates it with the cursor keys (arrows)</Bold>
+                to move and the <Bold>left Ctrl</Bold> key to fire, while the Spectrum screen has the
+                keyboard (click on it or F6). Press the arrows or left Ctrl now and you will see the joystick in the picture move.
+            </TextBlock>
+            <TextBlock Style="{StaticResource Para}" Margin="0,8,0,0" FontSize="14" l:Lang.Only="es">
                 No hace falta un joystick de verdad: ZX Developer lo <Bold>emula con las teclas de cursor (flechas)</Bold>
                 para moverse y la tecla <Bold>Ctrl izquierda</Bold> para disparar, mientras la pantalla del Spectrum tiene el
                 teclado (clic en ella o F6). Pulsa ahora las flechas o Ctrl izq. y verás moverse el joystick del dibujo.
@@ -56,12 +62,12 @@
                     </Style>
                 </Grid.Resources>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Tecla del PC →" Foreground="{StaticResource MutedText}" />
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:T 'Tecla del PC →', 'PC key →'}" Foreground="{StaticResource MutedText}" />
                 <TextBlock Grid.Row="0" Grid.Column="1" Text="←" FontWeight="Bold" />
                 <TextBlock Grid.Row="0" Grid.Column="2" Text="→" FontWeight="Bold" />
                 <TextBlock Grid.Row="0" Grid.Column="3" Text="↓" FontWeight="Bold" />
                 <TextBlock Grid.Row="0" Grid.Column="4" Text="↑" FontWeight="Bold" />
-                <TextBlock Grid.Row="0" Grid.Column="5" Text="Ctrl izq." FontWeight="Bold" />
+                <TextBlock Grid.Row="0" Grid.Column="5" Text="{l:T 'Ctrl izq.', 'Left Ctrl'}" FontWeight="Bold" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="Kempston (IN 31)" />
                 <TextBlock Grid.Row="1" Grid.Column="1" Text="2" />
@@ -70,21 +76,21 @@
                 <TextBlock Grid.Row="1" Grid.Column="4" Text="8" />
                 <TextBlock Grid.Row="1" Grid.Column="5" Text="16" />
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Sinclair 1 (teclas)" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{l:T 'Sinclair 1 (teclas)', 'Sinclair 1 (keys)'}" />
                 <TextBlock Grid.Row="2" Grid.Column="1" Text="6" />
                 <TextBlock Grid.Row="2" Grid.Column="2" Text="7" />
                 <TextBlock Grid.Row="2" Grid.Column="3" Text="8" />
                 <TextBlock Grid.Row="2" Grid.Column="4" Text="9" />
                 <TextBlock Grid.Row="2" Grid.Column="5" Text="0" />
 
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Sinclair 2 (teclas)" />
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="{l:T 'Sinclair 2 (teclas)', 'Sinclair 2 (keys)'}" />
                 <TextBlock Grid.Row="3" Grid.Column="1" Text="1" />
                 <TextBlock Grid.Row="3" Grid.Column="2" Text="2" />
                 <TextBlock Grid.Row="3" Grid.Column="3" Text="3" />
                 <TextBlock Grid.Row="3" Grid.Column="4" Text="4" />
                 <TextBlock Grid.Row="3" Grid.Column="5" Text="5" />
 
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Cursor (teclas)" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{l:T 'Cursor (teclas)', 'Cursor (keys)'}" />
                 <TextBlock Grid.Row="4" Grid.Column="1" Text="5" />
                 <TextBlock Grid.Row="4" Grid.Column="2" Text="8" />
                 <TextBlock Grid.Row="4" Grid.Column="3" Text="6" />
@@ -94,16 +100,29 @@
 
             <StackPanel Grid.Column="2">
                 <TextBlock x:Name="CurrentMode" Style="{StaticResource Para}" FontWeight="SemiBold" FontSize="14" />
-                <TextBlock Style="{StaticResource Para}">
+                <TextBlock Style="{StaticResource Para}" l:Lang.Only="en">
+                    <Bold>Kempston</Bold>: an interface read with <Run FontFamily="Consolas" Text="IN 31" />. It returns the sum of what is pressed:
+                    for example, left + fire = 2 + 16 = 18.
+                </TextBlock>
+                <TextBlock Style="{StaticResource Para}" l:Lang.Only="en">
+                    <Bold>Sinclair 1 and 2</Bold> (Interface 2) and <Bold>Cursor</Bold> (5 6 7 8, the arrows drawn on those keys):
+                    the joystick «presses» number keys, so the program reads it like
+                    the keyboard, with <Run FontFamily="Consolas" Text="INKEY$" /> or <Run FontFamily="Consolas" Text="IN" />.
+                </TextBlock>
+                <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}" l:Lang.Only="en">
+                    Choose the type in Run → Joystick (the one the game says). With a joystick on, SYMBOL SHIFT is right Ctrl
+                    or right Shift; with «None», the arrows are CAPS SHIFT + 5 6 7 8, to move the Spectrum editor cursor.
+                </TextBlock>
+                <TextBlock Style="{StaticResource Para}" l:Lang.Only="es">
                     <Bold>Kempston</Bold>: interfaz que se lee con <Run FontFamily="Consolas" Text="IN 31" />. Devuelve la suma de lo pulsado:
                     por ejemplo, izquierda + disparo = 2 + 16 = 18.
                 </TextBlock>
-                <TextBlock Style="{StaticResource Para}">
+                <TextBlock Style="{StaticResource Para}" l:Lang.Only="es">
                     <Bold>Sinclair 1 y 2</Bold> (Interface 2) y <Bold>Cursor</Bold> (5 6 7 8, las flechas dibujadas en esas teclas):
                     el joystick «pulsa» teclas numéricas, así que el programa lo lee como
                     el teclado, con <Run FontFamily="Consolas" Text="INKEY$" /> o <Run FontFamily="Consolas" Text="IN" />.
                 </TextBlock>
-                <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}">
+                <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}" l:Lang.Only="es">
                     Elige el tipo en Ejecutar → Joystick (el que indique el juego). Con joystick activo, SYMBOL SHIFT es Ctrl dcha.
                     o Mayús dcha.; con «Ninguno», las flechas son CAPS SHIFT + 5 6 7 8, para mover el cursor del editor del Spectrum.
                 </TextBlock>

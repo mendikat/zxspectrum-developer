@@ -61,7 +61,7 @@ public partial class ChatPanel : UserControl
     public void RefreshConfig()
     {
         var config = LlmSettings.Load();
-        ModelText.Text = config.IsComplete ? config.Model : "sin configurar";
+        ModelText.Text = config.IsComplete ? config.Model : Loc.T("sin configurar", "not configured");
         ModelText.ToolTip = config.Url;
         RefreshContext();
     }
@@ -70,10 +70,10 @@ public partial class ChatPanel : UserControl
     {
         if (_host == null) return;
         int lines = _host.Source.Split('\n').Count(l => l.Trim().Length > 0);
-        var parts = new List<string> { $"Se envía el programa ({lines} líneas)" };
-        if (!string.IsNullOrEmpty(_host.Selection)) parts.Add("la selección");
-        if (_host.LastRuntimeError != null) parts.Add("el último error al ejecutar");
-        ContextText.Text = string.Join(", ", parts) + ". Intro envía, Mayús+Intro nueva línea.";
+        var parts = new List<string> { Loc.T($"Se envía el programa ({lines} líneas)", $"The program is sent ({lines} lines)") };
+        if (!string.IsNullOrEmpty(_host.Selection)) parts.Add(Loc.T("la selección", "the selection"));
+        if (_host.LastRuntimeError != null) parts.Add(Loc.T("el último error al ejecutar", "the last runtime error"));
+        ContextText.Text = string.Join(", ", parts) + Loc.T(". Intro envía, Mayús+Intro nueva línea.", ". Enter sends, Shift+Enter new line.");
     }
 
     public void FocusInput() => InputBox.Focus();
@@ -111,7 +111,7 @@ public partial class ChatPanel : UserControl
         var config = LlmSettings.Load();
         if (!config.IsComplete)
         {
-            AddNote("Configura primero la URL, el modelo y la API key.", NoteKind.Error, ("Abrir configuración", OpenSettings));
+            AddNote(Loc.T("Configura primero la URL, el modelo y la API key.", "Set up the URL, the model and the API key first."), NoteKind.Error, (Loc.T("Abrir configuración", "Open settings"), OpenSettings));
             return;
         }
 
@@ -146,14 +146,14 @@ public partial class ChatPanel : UserControl
                 var result = BasicPatch.Apply(sourceAtStart, patch);
                 if (result.Changes.Count == 0)
                 {
-                    AddNote("Las líneas que propone ya están así en el programa.", NoteKind.Info);
+                    AddNote(Loc.T("Las líneas que propone ya están así en el programa.", "The lines it proposes are already like that in the program."), NoteKind.Info);
                     break;
                 }
 
                 var newErrors = NewErrors(sourceAtStart, result.NewSource);
                 if (newErrors.Count > 0 && attempt < MaxFixAttempts)
                 {
-                    AddNote($"El cambio tiene {Plural(newErrors.Count, "error", "errores")} de sintaxis: le pido que lo corrija…", NoteKind.Info);
+                    AddNote(Loc.T($"El cambio tiene {Plural(newErrors.Count, "error", "errores")} de sintaxis: le pido que lo corrija…", $"The change has {Plural(newErrors.Count, "syntax error", "syntax errors")}: asking it to fix them…"), NoteKind.Info);
                     pending.Add(ChatMessage.User(AssistantPrompt.FixErrorsMessage(newErrors)));
                     continue;
                 }
@@ -192,9 +192,9 @@ public partial class ChatPanel : UserControl
         var waiting = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         waiting.Tick += (_, _) =>
         {
-            if (sb.Length == 0) liveText.Text = $"Esperando al modelo… {(int)(DateTime.Now - started).TotalSeconds} s";
+            if (sb.Length == 0) liveText.Text = Loc.T($"Esperando al modelo… {(int)(DateTime.Now - started).TotalSeconds} s", $"Waiting for the model… {(int)(DateTime.Now - started).TotalSeconds} s");
         };
-        liveText.Text = "Esperando al modelo…";
+        liveText.Text = Loc.T("Esperando al modelo…", "Waiting for the model…");
         liveText.Foreground = Brush("MutedText");
         waiting.Start();
         try
@@ -210,13 +210,13 @@ public partial class ChatPanel : UserControl
         catch (OperationCanceledException)
         {
             RenderInto(bubble, sb.ToString());
-            AddNote("Respuesta detenida.", NoteKind.Info);
+            AddNote(Loc.T("Respuesta detenida.", "Answer stopped."), NoteKind.Info);
             return null;
         }
         catch (LlmException ex)
         {
             Messages.Children.Remove(bubble);
-            AddNote(ex.Message, NoteKind.Error, ("Configuración", OpenSettings));
+            AddNote(ex.Message, NoteKind.Error, (Loc.T("Configuración", "Settings"), OpenSettings));
             return null;
         }
         finally
@@ -228,7 +228,7 @@ public partial class ChatPanel : UserControl
         if (reply.Trim().Length == 0)
         {
             Messages.Children.Remove(bubble);
-            AddNote("El modelo no ha devuelto texto.", NoteKind.Error);
+            AddNote(Loc.T("El modelo no ha devuelto texto.", "The model has returned no text."), NoteKind.Error);
             return null;
         }
         RenderInto(bubble, reply);
@@ -260,7 +260,7 @@ public partial class ChatPanel : UserControl
             _cancel = null;
         }
         SendGlyph.Text = busy ? "" : ""; // stop / send
-        SendButton.ToolTip = busy ? "Detener la respuesta" : "Enviar (Intro)";
+        SendButton.ToolTip = busy ? Loc.T("Detener la respuesta", "Stop the answer") : Loc.T("Enviar (Intro)", "Send (Enter)");
     }
 
     // ----- Change card ----------------------------------------------------------------
@@ -271,14 +271,14 @@ public partial class ChatPanel : UserControl
         int changed = preview.Changes.Count(c => c.Kind == PatchChangeKind.Changed);
         int deleted = preview.Changes.Count(c => c.Kind == PatchChangeKind.Deleted);
         var summary = new List<string>();
-        if (added > 0) summary.Add(Plural(added, "nueva", "nuevas"));
-        if (changed > 0) summary.Add(Plural(changed, "modificada", "modificadas"));
-        if (deleted > 0) summary.Add(Plural(deleted, "borrada", "borradas"));
+        if (added > 0) summary.Add(Loc.IsEnglish ? Plural(added, "new", "new") : Plural(added, "nueva", "nuevas"));
+        if (changed > 0) summary.Add(Loc.IsEnglish ? Plural(changed, "changed", "changed") : Plural(changed, "modificada", "modificadas"));
+        if (deleted > 0) summary.Add(Loc.IsEnglish ? Plural(deleted, "deleted", "deleted") : Plural(deleted, "borrada", "borradas"));
 
         var panel = new StackPanel();
         panel.Children.Add(new TextBlock
         {
-            Text = "Cambios propuestos: " + string.Join(", ", summary),
+            Text = Loc.T("Cambios propuestos: ", "Proposed changes: ") + string.Join(", ", summary),
             FontWeight = FontWeights.SemiBold,
             Margin = new Thickness(0, 0, 0, 6),
         });
@@ -305,32 +305,32 @@ public partial class ChatPanel : UserControl
         if (errors.Count > 0)
             panel.Children.Add(new TextBlock
             {
-                Text = "Aún tiene errores de sintaxis:\n" + string.Join("\n", errors.Select(e => "• " + e)),
+                Text = Loc.T("Aún tiene errores de sintaxis:\n", "It still has syntax errors:\n") + string.Join("\n", errors.Select(e => "• " + e)),
                 Foreground = Brush("IconRed"),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 6, 0, 0),
             });
 
         var status = new TextBlock { Foreground = Brush("MutedText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-        var apply = new Button { Content = "Aplicar", MinWidth = 90, Style = (Style)FindResource("AccentButtonStyle") };
-        var discard = new Button { Content = "Descartar", MinWidth = 90, Margin = new Thickness(6, 0, 0, 0) };
+        var apply = new Button { Content = Loc.T("Aplicar", "Apply"), MinWidth = 90, Style = (Style)FindResource("AccentButtonStyle") };
+        var discard = new Button { Content = Loc.T("Descartar", "Discard"), MinWidth = 90, Margin = new Thickness(6, 0, 0, 0) };
         apply.Click += (_, _) =>
         {
             // Apply to the program as it is now, in case it was edited since the proposal.
             var result = BasicPatch.Apply(_host!.Source, patch);
             if (result.Changes.Count == 0)
             {
-                status.Text = "No hay nada que cambiar.";
+                status.Text = Loc.T("No hay nada que cambiar.", "There is nothing to change.");
                 return;
             }
             _host.ApplySource(result.NewSource, result.Changes.Count);
             apply.IsEnabled = discard.IsEnabled = false;
-            status.Text = "Aplicado. Ctrl+Z lo deshace.";
+            status.Text = Loc.T("Aplicado. Ctrl+Z lo deshace.", "Applied. Ctrl+Z undoes it.");
         };
         discard.Click += (_, _) =>
         {
             apply.IsEnabled = discard.IsEnabled = false;
-            status.Text = "Descartado.";
+            status.Text = Loc.T("Descartado.", "Discarded.");
         };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         buttons.Children.Add(apply);
@@ -368,18 +368,18 @@ public partial class ChatPanel : UserControl
         var panel = new StackPanel { Tag = "welcome", Margin = new Thickness(0, 6, 0, 0) };
         panel.Children.Add(new TextBlock
         {
-            Text = "Pregunta lo que quieras sobre tu programa o pide cambios. El asistente verá el programa del editor " +
-                   "(y lo que tengas seleccionado), y antes de tocar nada te enseñará las líneas que cambia.",
+            Text = Loc.T("Pregunta lo que quieras sobre tu programa o pide cambios. El asistente verá el programa del editor ", "Ask anything about your program or ask for changes. The assistant will see the program in the editor ") +
+                   Loc.T("(y lo que tengas seleccionado), y antes de tocar nada te enseñará las líneas que cambia.", "(and whatever you have selected), and before touching anything it will show you the lines it changes."),
             TextWrapping = TextWrapping.Wrap,
             Foreground = Brush("MutedText"),
             Margin = new Thickness(0, 0, 0, 10),
         });
         foreach (var q in new[]
                  {
-                     "Explícame qué hace este programa",
-                     "¿Por qué falla al ejecutarlo?",
-                     "Busca errores y cosas que se puedan mejorar",
-                     "Añade un marcador de puntos en la parte superior",
+                     Loc.T("Explícame qué hace este programa", "Explain what this program does"),
+                     Loc.T("¿Por qué falla al ejecutarlo?", "Why does it fail when I run it?"),
+                     Loc.T("Busca errores y cosas que se puedan mejorar", "Look for bugs and things that could be improved"),
+                     Loc.T("Añade un marcador de puntos en la parte superior", "Add a score display at the top"),
                  })
         {
             var button = new Button
@@ -400,7 +400,7 @@ public partial class ChatPanel : UserControl
         var panel = new StackPanel();
         panel.Children.Add(SelectableText(text));
         if (withSelection)
-            panel.Children.Add(new TextBlock { Text = "(con la selección del editor)", FontSize = 11, Foreground = Brush("MutedText") });
+            panel.Children.Add(new TextBlock { Text = Loc.T("(con la selección del editor)", "(with the editor selection)"), FontSize = 11, Foreground = Brush("MutedText") });
         Messages.Children.Add(new Border
         {
             Child = panel,

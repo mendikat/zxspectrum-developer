@@ -96,7 +96,7 @@ public partial class UdgEditorWindow : Window
         if (UdgList.SelectedItem is not UdgItem item) return;
         _current = item.Index;
         Pixels.Rows = _udgs[(_current * 8)..(_current * 8 + 8)];
-        EditorTitle.Text = $"UDG {item.Letter}   ·   en cadenas: \\{item.Letter.ToLowerInvariant()}   ·   dirección: USR \"{item.Letter.ToLowerInvariant()}\"";
+        EditorTitle.Text = Loc.T($"UDG {item.Letter}   ·   en cadenas: \\{item.Letter.ToLowerInvariant()}   ·   dirección: USR \"{item.Letter.ToLowerInvariant()}\"", $"UDG {item.Letter}   ·   in strings: \\{item.Letter.ToLowerInvariant()}   ·   address: USR \"{item.Letter.ToLowerInvariant()}\"");
         RefreshCurrent();
     }
 
@@ -215,13 +215,13 @@ public partial class UdgEditorWindow : Window
     private void ReadFromSpectrum_Click(object sender, RoutedEventArgs e)
     {
         LoadAll(_host.ReadUdgsFromSpectrum());
-        ResultText.Text = "UDG leídos de la memoria del Spectrum.";
+        ResultText.Text = Loc.T("UDG leídos de la memoria del Spectrum.", "UDGs read from the Spectrum memory.");
     }
 
     private void Defaults_Click(object sender, RoutedEventArgs e)
     {
         LoadAll(_host.DefaultUdgs());
-        ResultText.Text = "UDG restaurados a las letras A-U, como en un Spectrum recién encendido.";
+        ResultText.Text = Loc.T("UDG restaurados a las letras A-U, como en un Spectrum recién encendido.", "UDGs reset to the letters A-U, as on a freshly switched-on Spectrum.");
     }
 
     // ----- Code generation -----------------------------------------------------
@@ -235,13 +235,13 @@ public partial class UdgEditorWindow : Window
         int first = FirstCombo.SelectedIndex, last = LastCombo.SelectedIndex;
         if (last < first)
         {
-            error = "La letra final debe ser igual o posterior a la inicial.";
+            error = Loc.T("La letra final debe ser igual o posterior a la inicial.", "The last letter must be the same as or after the first one.");
             return null;
         }
         if (!int.TryParse(StartLineBox.Text, out int start) || start is < 1 or > 9999 ||
             !int.TryParse(StepBox.Text, out int step) || step is < 1 or > 1000)
         {
-            error = "Escribe una línea inicial (1-9999) y un paso (1-1000) válidos.";
+            error = Loc.T("Escribe una línea inicial (1-9999) y un paso (1-1000) válidos.", "Type a valid start line (1-9999) and step (1-1000).");
             return null;
         }
 
@@ -275,7 +275,7 @@ public partial class UdgEditorWindow : Window
         if (r.GoSub != null) text = r.GoSub + "\n...\n" + text;
         CodePreview.Text = text;
         ResultText.Text = SubroutineRadio.IsChecked == true
-            ? "La subrutina usa las variables q y w. Asegúrate de que el programa no llega a ella sin GO SUB (pon STOP antes)."
+            ? Loc.T("La subrutina usa las variables q y w. Asegúrate de que el programa no llega a ella sin GO SUB (pon STOP antes).", "The subroutine uses the variables q and w. Make sure the program does not reach it without GO SUB (put STOP before it).")
             : "";
     }
 
@@ -288,7 +288,7 @@ public partial class UdgEditorWindow : Window
         }
         var lines = r.GoSub != null ? [r.GoSub, .. r.Lines] : r.Lines;
         Clipboard.SetText(UdgCode.ToText(lines));
-        ResultText.Text = "Código copiado al portapapeles.";
+        ResultText.Text = Loc.T("Código copiado al portapapeles.", "Code copied to the clipboard.");
     }
 
     private void Insert_Click(object sender, RoutedEventArgs e)
@@ -305,6 +305,6 @@ public partial class UdgEditorWindow : Window
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
         _host.ApplyUdgs((byte[])_udgs.Clone(), 0);
-        ResultText.Text = "Los 21 UDG se han escrito en la memoria del Spectrum. Se verán al imprimirlos (PRINT \"\\a\"...).";
+        ResultText.Text = Loc.T("Los 21 UDG se han escrito en la memoria del Spectrum. Se verán al imprimirlos (PRINT \"\\a\"...).", "The 21 UDGs have been written to the Spectrum memory. They will show when printed (PRINT \"\\a\"...).");
     }
 }

@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
         xmlns:local="clr-namespace:ZxSpectrum.Ide"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
         xmlns:assistant="clr-namespace:ZxSpectrum.Ide.Assistant"
         Title="ZX Developer" Height="860" Width="1440" MinWidth="900" MinHeight="600"
         Icon="{StaticResource AppIcon}"
@@ -56,112 +57,112 @@
 
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top">
-            <MenuItem Header="_Archivo">
-                <MenuItem Header="_Nuevo" Command="ApplicationCommands.New">
+            <MenuItem Header="{l:T '_Archivo', '_File'}">
+                <MenuItem Header="{l:T '_Nuevo', '_New'}" Command="ApplicationCommands.New">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Abrir..." Command="ApplicationCommands.Open">
+                <MenuItem Header="{l:T '_Abrir...', '_Open...'}" Command="ApplicationCommands.Open">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8E5;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Guardar" Command="ApplicationCommands.Save">
+                <MenuItem Header="{l:T '_Guardar', '_Save'}" Command="ApplicationCommands.Save">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74E;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Guardar _como..." Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Mayús+S">
+                <MenuItem Header="{l:T 'Guardar _como...', 'Save _As...'}" Command="ApplicationCommands.SaveAs" InputGestureText="{l:T 'Ctrl+Mayús+S', 'Ctrl+Shift+S'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE792;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Cerrar" Command="ApplicationCommands.Close" InputGestureText="Ctrl+W">
+                <MenuItem Header="{l:T '_Cerrar', '_Close'}" Command="ApplicationCommands.Close" InputGestureText="Ctrl+W">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" Foreground="{StaticResource IconRed}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem x:Name="RecentMenu" Header="Archivos _recientes" SubmenuOpened="RecentMenu_SubmenuOpened">
+                <MenuItem x:Name="RecentMenu" Header="{l:T 'Archivos _recientes', '_Recent files'}" SubmenuOpened="RecentMenu_SubmenuOpened">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
-                    <MenuItem Header="(ninguno)" IsEnabled="False" />
+                    <MenuItem Header="{l:T '(ninguno)', '(none)'}" IsEnabled="False" />
                 </MenuItem>
-                <MenuItem x:Name="RecentFoldersMenu" Header="Carpe_tas recientes" SubmenuOpened="RecentFoldersMenu_SubmenuOpened">
+                <MenuItem x:Name="RecentFoldersMenu" Header="{l:T 'Carpe_tas recientes', 'Recent fol_ders'}" SubmenuOpened="RecentFoldersMenu_SubmenuOpened">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE838;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
-                    <MenuItem Header="(ninguna)" IsEnabled="False" />
+                    <MenuItem Header="{l:T '(ninguna)', '(none)'}" IsEnabled="False" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Importar snapshot o cinta (.z80, .sna, .tap, .tzx, .zip)..." Command="local:IdeCommands.ImportSnapshot">
+                <MenuItem Header="{l:T '_Importar snapshot o cinta (.z80, .sna, .tap, .tzx, .zip)...', '_Import snapshot or tape (.z80, .sna, .tap, .tzx, .zip)...'}" Command="local:IdeCommands.ImportSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Configuración..." Click="Settings_Click">
+                <MenuItem Header="{l:T '_Configuración...', 'Se_ttings...'}" Click="Settings_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Salir" Click="Exit_Click" InputGestureText="Alt+F4">
+                <MenuItem Header="{l:T '_Salir', 'E_xit'}" Click="Exit_Click" InputGestureText="Alt+F4">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7E8;" Foreground="{StaticResource IconRed}" /></MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
-            <MenuItem Header="E_dición">
-                <MenuItem Header="_Deshacer" Command="ApplicationCommands.Undo" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+            <MenuItem Header="{l:T 'E_dición', '_Edit'}">
+                <MenuItem Header="{l:T '_Deshacer', '_Undo'}" Command="ApplicationCommands.Undo" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7A7;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Rehacer" Command="ApplicationCommands.Redo" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                <MenuItem Header="{l:T '_Rehacer', '_Redo'}" Command="ApplicationCommands.Redo" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7A6;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="Cor_tar" Command="ApplicationCommands.Cut" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                <MenuItem Header="{l:T 'Cor_tar', 'Cu_t'}" Command="ApplicationCommands.Cut" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C6;" Foreground="{StaticResource IconRed}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Copiar" Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                <MenuItem Header="{l:T '_Copiar', '_Copy'}" Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Pegar" Command="ApplicationCommands.Paste" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                <MenuItem Header="{l:T '_Pegar', '_Paste'}" Command="ApplicationCommands.Paste" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE77F;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Seleccionar todo" Command="ApplicationCommands.SelectAll" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
+                <MenuItem Header="{l:T '_Seleccionar todo', 'Select _All'}" Command="ApplicationCommands.SelectAll" CommandTarget="{Binding ElementName=Editor, Path=TextArea}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B3;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Buscar..." Command="local:IdeCommands.Find" InputGestureText="Ctrl+F">
+                <MenuItem Header="{l:T '_Buscar...', '_Find...'}" Command="local:IdeCommands.Find" InputGestureText="Ctrl+F">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Buscar si_guiente" Command="local:IdeCommands.FindNext" InputGestureText="F3">
+                <MenuItem Header="{l:T 'Buscar si_guiente', 'Find _Next'}" Command="local:IdeCommands.FindNext" InputGestureText="F3">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Buscar a_nterior" Command="local:IdeCommands.FindPrevious" InputGestureText="Mayús+F3">
+                <MenuItem Header="{l:T 'Buscar a_nterior', 'Find Pre_vious'}" Command="local:IdeCommands.FindPrevious" InputGestureText="{l:T 'Mayús+F3', 'Shift+F3'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70E;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="R_eemplazar..." Command="local:IdeCommands.Replace" InputGestureText="Ctrl+H">
+                <MenuItem Header="{l:T 'R_eemplazar...', 'R_eplace...'}" Command="local:IdeCommands.Replace" InputGestureText="Ctrl+H">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8AB;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="Ir al _principio" Command="local:IdeCommands.GoToStart" InputGestureText="Ctrl+Inicio">
+                <MenuItem Header="{l:T 'Ir al _principio', 'Go to _Start'}" Command="local:IdeCommands.GoToStart" InputGestureText="{l:T 'Ctrl+Inicio', 'Ctrl+Home'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74A;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Ir al _final" Command="local:IdeCommands.GoToEnd" InputGestureText="Ctrl+Fin">
+                <MenuItem Header="{l:T 'Ir al _final', 'Go to En_d'}" Command="local:IdeCommands.GoToEnd" InputGestureText="{l:T 'Ctrl+Fin', 'Ctrl+End'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE74B;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Asistente LLM" Command="local:IdeCommands.Assistant" InputGestureText="Ctrl+Mayús+A">
+                <MenuItem Header="{l:T '_Asistente LLM', 'LLM _Assistant'}" Command="local:IdeCommands.Assistant" InputGestureText="{l:T 'Ctrl+Mayús+A', 'Ctrl+Shift+A'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8F2;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="Re_numerar líneas (RENUM)..." Command="local:IdeCommands.Renumber" InputGestureText="Ctrl+R">
+                <MenuItem Header="{l:T 'Re_numerar líneas (RENUM)...', 'Re_number Lines (RENUM)...'}" Command="local:IdeCommands.Renumber" InputGestureText="Ctrl+R">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8EF;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem x:Name="ColorSyntaxItem" Header="C_olorear la sintaxis BASIC" IsCheckable="True" IsChecked="True"
+                <MenuItem x:Name="ColorSyntaxItem" Header="{l:T 'C_olorear la sintaxis BASIC', 'C_olour BASIC Syntax'}" IsCheckable="True" IsChecked="True"
                           Click="ColorSyntaxItem_Click" />
             </MenuItem>
-            <MenuItem Header="_Ejecutar">
-                <MenuItem Header="_Ejecutar programa" Command="local:IdeCommands.Run">
+            <MenuItem Header="{l:T '_Ejecutar', '_Run'}">
+                <MenuItem Header="{l:T '_Ejecutar programa', '_Run Program'}" Command="local:IdeCommands.Run">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Detener (BREAK)" Command="local:IdeCommands.Break">
+                <MenuItem Header="{l:T '_Detener (BREAK)', '_Stop (BREAK)'}" Command="local:IdeCommands.Break">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE71A;" Foreground="{StaticResource IconRed}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Reiniciar Spectrum" Command="local:IdeCommands.Reset">
+                <MenuItem Header="{l:T '_Reiniciar Spectrum', 'R_eset Spectrum'}" Command="local:IdeCommands.Reset">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem StaysOpenOnClick="True"
-                          ToolTip="50 % = velocidad real del Spectrum (3,5 MHz). A la izquierda más lenta (hasta x0,1), a la derecha más rápida (hasta x10). Fuera de x1 no hay sonido.">
+                          ToolTip="{l:T '50 % = velocidad real del Spectrum (3,5 MHz). A la izquierda más lenta (hasta x0,1), a la derecha más rápida (hasta x10). Fuera de x1 no hay sonido.', '50 % = real Spectrum speed (3.5 MHz). To the left slower (down to x0.1), to the right faster (up to x10). There is no sound away from x1.'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE916;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                     <MenuItem.Header>
                         <StackPanel Margin="0,4,0,4">
                             <DockPanel LastChildFill="False">
-                                <TextBlock DockPanel.Dock="Left" Text="Velocidad de la CPU" />
+                                <TextBlock DockPanel.Dock="Left" Text="{l:T 'Velocidad de la CPU', 'CPU speed'}" />
                                 <TextBlock x:Name="SpeedText" DockPanel.Dock="Right" Margin="16,0,0,0"
                                            Foreground="{StaticResource MutedText}" Text="50 %  ·  x1  ·  3,5 MHz" />
                             </DockPanel>
@@ -170,92 +171,92 @@
                                     TickFrequency="25" TickPlacement="BottomRight"
                                     ValueChanged="SpeedSlider_ValueChanged" />
                             <DockPanel Width="300" HorizontalAlignment="Left" LastChildFill="False">
-                                <TextBlock DockPanel.Dock="Left" Text="x0,1" FontSize="11" Foreground="{StaticResource MutedText}" />
+                                <TextBlock DockPanel.Dock="Left" Text="{l:T 'x0,1', 'x0.1'}" FontSize="11" Foreground="{StaticResource MutedText}" />
                                 <TextBlock DockPanel.Dock="Right" Text="x10" FontSize="11" Foreground="{StaticResource MutedText}" />
                             </DockPanel>
                         </StackPanel>
                     </MenuItem.Header>
                 </MenuItem>
-                <MenuItem Header="Velocidad _normal (x1)" Click="NormalSpeed_Click">
+                <MenuItem Header="{l:T 'Velocidad _normal (x1)', '_Normal Speed (x1)'}" Click="NormalSpeed_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem x:Name="JoystickMenu" Header="_Joystick (flechas + Ctrl izq.)">
+                <MenuItem x:Name="JoystickMenu" Header="{l:T '_Joystick (flechas + Ctrl izq.)', '_Joystick (arrows + left Ctrl)'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7FC;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
-                    <MenuItem Header="_Ninguno (flechas = CAPS SHIFT + 5 6 7 8, para editar)" Tag="None" Click="Joystick_Click" />
-                    <MenuItem Header="_Cursor (teclas 5 6 7 8 y 0)" Tag="Cursor" IsChecked="True" Click="Joystick_Click" />
+                    <MenuItem Header="{l:T '_Ninguno (flechas = CAPS SHIFT + 5 6 7 8, para editar)', '_None (arrows = CAPS SHIFT + 5 6 7 8, for editing)'}" Tag="None" Click="Joystick_Click" />
+                    <MenuItem Header="{l:T '_Cursor (teclas 5 6 7 8 y 0)', '_Cursor (keys 5 6 7 8 and 0)'}" Tag="Cursor" IsChecked="True" Click="Joystick_Click" />
                     <MenuItem Header="_Kempston (IN 31)" Tag="Kempston" Click="Joystick_Click" />
-                    <MenuItem Header="Sinclair _1 (teclas 6 7 8 9 0)" Tag="Sinclair1" Click="Joystick_Click" />
-                    <MenuItem Header="Sinclair _2 (teclas 1 2 3 4 5)" Tag="Sinclair2" Click="Joystick_Click" />
+                    <MenuItem Header="{l:T 'Sinclair _1 (teclas 6 7 8 9 0)', 'Sinclair _1 (keys 6 7 8 9 0)'}" Tag="Sinclair1" Click="Joystick_Click" />
+                    <MenuItem Header="{l:T 'Sinclair _2 (teclas 1 2 3 4 5)', 'Sinclair _2 (keys 1 2 3 4 5)'}" Tag="Sinclair2" Click="Joystick_Click" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="Reanudar el _snapshot importado tal cual / volver a cargar la cinta" Command="local:IdeCommands.ResumeSnapshot">
+                <MenuItem Header="{l:T 'Reanudar el _snapshot importado tal cual / volver a cargar la cinta', 'Resume the imported _snapshot as it was / reload the tape'}" Command="local:IdeCommands.ResumeSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Con_tenido de la cinta: elegir programa..." Command="local:IdeCommands.BrowseTape">
+                <MenuItem Header="{l:T 'Con_tenido de la cinta: elegir programa...', '_Tape contents: choose program...'}" Command="local:IdeCommands.BrowseTape">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem x:Name="UseSnapshotMemoryItem" Header="Ejecutar con la _memoria del snapshot (código máquina, UDG, LOAD &quot;&quot; CODE)"
+                <MenuItem x:Name="UseSnapshotMemoryItem" Header="{l:T 'Ejecutar con la _memoria del snapshot (código máquina, UDG, LOAD &quot;&quot; CODE)', 'Run with the snapshot _memory (machine code, UDG, LOAD &quot;&quot; CODE)'}"
                           IsCheckable="True" IsEnabled="False" />
                 <Separator />
-                <MenuItem Header="_Introducir POKEs (trucos)..." Command="local:IdeCommands.Pokes" InputGestureText="F9">
+                <MenuItem Header="{l:T '_Introducir POKEs (trucos)...', 'Enter _POKEs (cheats)...'}" Command="local:IdeCommands.Pokes" InputGestureText="F9">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem x:Name="SoundItem" Header="S_onido" IsCheckable="True" IsChecked="True" Click="SoundItem_Click" />
+                <MenuItem x:Name="SoundItem" Header="{l:T 'S_onido', 'S_ound'}" IsCheckable="True" IsChecked="True" Click="SoundItem_Click" />
                 <Separator />
-                <MenuItem Header="Ir a la _pantalla (teclado)" Command="local:IdeCommands.FocusTv">
+                <MenuItem Header="{l:T 'Ir a la _pantalla (teclado)', 'Go to the _screen (keyboard)'}" Command="local:IdeCommands.FocusTv">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Ir al _editor" Command="local:IdeCommands.FocusEditor">
+                <MenuItem Header="{l:T 'Ir al _editor', 'Go to the _editor'}" Command="local:IdeCommands.FocusEditor">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Pantalla _completa" Command="local:IdeCommands.FullScreen" InputGestureText="F11">
+                <MenuItem Header="{l:T 'Pantalla _completa', '_Full Screen'}" Command="local:IdeCommands.FullScreen" InputGestureText="F11">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE740;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
-            <MenuItem Header="_Gráficos">
-                <MenuItem Header="_Editor de gráficos UDG..." Command="local:IdeCommands.UdgEditor" InputGestureText="F7">
+            <MenuItem Header="{l:T '_Gráficos', '_Graphics'}">
+                <MenuItem Header="{l:T '_Editor de gráficos UDG...', '_UDG Editor...'}" Command="local:IdeCommands.UdgEditor" InputGestureText="F7">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem x:Name="ShowGraphicsItem" Header="_Mostrar UDG y gráficos de bloque en el editor"
+                <MenuItem x:Name="ShowGraphicsItem" Header="{l:T '_Mostrar UDG y gráficos de bloque en el editor', '_Show UDGs and block graphics in the editor'}"
                           IsCheckable="True" IsChecked="True" Click="ShowGraphicsItem_Click" />
             </MenuItem>
             <MenuItem Header="_Z80">
-                <MenuItem Header="_Ensamblador Z80..." Command="local:IdeCommands.Assembler" InputGestureText="F8">
+                <MenuItem Header="{l:T '_Ensamblador Z80...', 'Z80 _Assembler...'}" Command="local:IdeCommands.Assembler" InputGestureText="F8">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Desensamblar la memoria del Spectrum..." Click="Disassembler_Click">
+                <MenuItem Header="{l:T '_Desensamblar la memoria del Spectrum...', '_Disassemble the Spectrum memory...'}" Click="Disassembler_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Desensamblar el _programa en código máquina..." Command="local:IdeCommands.DisassembleSnapshot" InputGestureText="Ctrl+F8"
-                          ToolTip="Código fuente del programa: del .z80/.sna importado sigue el flujo desde el PC, la interrupción, la pila y los USR del BASIC; sin snapshot (una cinta, un cargador), la memoria del Spectrum desde los USR del BASIC">
+                <MenuItem Header="{l:T 'Desensamblar el _programa en código máquina...', 'Disassemble the machine code _program...'}" Command="local:IdeCommands.DisassembleSnapshot" InputGestureText="Ctrl+F8"
+                          ToolTip="{l:T 'Código fuente del programa: del .z80/.sna importado sigue el flujo desde el PC, la interrupción, la pila y los USR del BASIC; sin snapshot (una cinta, un cargador), la memoria del Spectrum desde los USR del BASIC', 'Source code of the program: for an imported .z80/.sna it follows the flow from the PC, the interrupt, the stack and the BASIC USRs; without a snapshot (a tape, a loader), the Spectrum memory from the BASIC USRs'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Registros de la CPU..." Click="CpuRegisters_Click">
+                <MenuItem Header="{l:T '_Registros de la CPU...', 'CPU _Registers...'}" Click="CpuRegisters_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE950;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
-            <MenuItem Header="A_yuda">
-                <MenuItem Header="_Referencia de BASIC" Command="ApplicationCommands.Help" InputGestureText="F1">
+            <MenuItem Header="{l:T 'A_yuda', '_Help'}">
+                <MenuItem Header="{l:T '_Referencia de BASIC', 'BASIC _Reference'}" Command="ApplicationCommands.Help" InputGestureText="F1">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE897;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Teclado y escapes" Click="HelpKeyboard_Click">
+                <MenuItem Header="{l:T '_Teclado y escapes', '_Keyboard and escapes'}" Click="HelpKeyboard_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE765;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Joystick (flechas + Ctrl izq.)" Click="HelpJoystick_Click">
+                <MenuItem Header="{l:T '_Joystick (flechas + Ctrl izq.)', '_Joystick (arrows + left Ctrl)'}" Click="HelpJoystick_Click">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7FC;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Introducción al ZX Spectrum (manual PDF)" Click="OpenManual_Click" Tag="spectrum-48K-intro.pdf">
+                <MenuItem Header="{l:T '_Introducción al ZX Spectrum (manual PDF)', '_Introduction to the ZX Spectrum (PDF manual)'}" Click="OpenManual_Click" Tag="spectrum-48K-intro.pdf">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE736;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Manual de programación BASIC (PDF)" Click="OpenManual_Click" Tag="spectrum-48k-basic.pdf">
+                <MenuItem Header="{l:T '_Manual de programación BASIC (PDF)', 'BASIC _programming manual (PDF)'}" Click="OpenManual_Click" Tag="spectrum-48k-basic.pdf">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE736;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Acerca de" Click="About_Click">
+                <MenuItem Header="{l:T '_Acerca de', '_About'}" Click="About_Click">
                     <MenuItem.Icon><Image Source="{StaticResource AppIcon}" Width="16" Height="16" /></MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
@@ -263,72 +264,72 @@
 
         <ToolBarTray x:Name="MainToolBar" DockPanel.Dock="Top">
             <ToolBar>
-                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.New" ToolTip="Nuevo (Ctrl+U)">
+                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.New" ToolTip="{l:T 'Nuevo (Ctrl+U)', 'New (Ctrl+U)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8A5;" Foreground="{StaticResource IconGray}" />
-                        <TextBlock Text="Nuevo" />
+                        <TextBlock Text="{l:T 'Nuevo', 'New'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Open" ToolTip="Abrir programa, snapshot o cinta">
+                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Open" ToolTip="{l:T 'Abrir programa, snapshot o cinta', 'Open program, snapshot or tape'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8E5;" Foreground="{StaticResource IconYellow}" />
-                        <TextBlock Text="Abrir" />
+                        <TextBlock Text="{l:T 'Abrir', 'Open'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Save" ToolTip="Guardar">
+                <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Save" ToolTip="{l:T 'Guardar', 'Save'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE74E;" Foreground="{StaticResource IconBlue}" />
-                        <TextBlock Text="Guardar" />
+                        <TextBlock Text="{l:T 'Guardar', 'Save'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.ImportSnapshot" ToolTip="Importar snapshot .z80 / .sna o cinta .tap / .tzx, también dentro de un .zip (Ctrl+I)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.ImportSnapshot" ToolTip="{l:T 'Importar snapshot .z80 / .sna o cinta .tap / .tzx, también dentro de un .zip (Ctrl+I)', 'Import a .z80 / .sna snapshot or a .tap / .tzx tape, also inside a .zip (Ctrl+I)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" />
-                        <TextBlock Text="Importar .z80" />
+                        <TextBlock Text="{l:T 'Importar .z80', 'Import .z80'}" />
                     </StackPanel>
                 </Button>
                 <Separator />
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Run" ToolTip="Ejecutar (F5)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Run" ToolTip="{l:T 'Ejecutar (F5)', 'Run (F5)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE768;" Foreground="{StaticResource IconGreen}" />
-                        <TextBlock Text="Ejecutar" />
+                        <TextBlock Text="{l:T 'Ejecutar', 'Run'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Break" ToolTip="BREAK (Mayús+F5)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Break" ToolTip="{l:T 'BREAK (Mayús+F5)', 'BREAK (Shift+F5)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE71A;" Foreground="{StaticResource IconRed}" />
-                        <TextBlock Text="Detener" />
+                        <TextBlock Text="{l:T 'Detener', 'Stop'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Reset" ToolTip="Reiniciar el Spectrum (Ctrl+Mayús+F5)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Reset" ToolTip="{l:T 'Reiniciar el Spectrum (Ctrl+Mayús+F5)', 'Reset the Spectrum (Ctrl+Shift+F5)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE72C;" Foreground="{StaticResource IconYellow}" />
-                        <TextBlock Text="Reiniciar" />
+                        <TextBlock Text="{l:T 'Reiniciar', 'Reset'}" />
                     </StackPanel>
                 </Button>
                 <Separator />
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.UdgEditor" ToolTip="Editor de gráficos UDG (F7)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.UdgEditor" ToolTip="{l:T 'Editor de gráficos UDG (F7)', 'UDG Editor (F7)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE790;" Foreground="{StaticResource IconMagenta}" />
                         <TextBlock Text="UDG" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Assembler" ToolTip="Ensamblador Z80 (F8)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Assembler" ToolTip="{l:T 'Ensamblador Z80 (F8)', 'Z80 Assembler (F8)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE943;" Foreground="{StaticResource IconCyan}" />
                         <TextBlock Text="Z80" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Assistant" ToolTip="Asistente LLM (Ctrl+Mayús+A)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.Assistant" ToolTip="{l:T 'Asistente LLM (Ctrl+Mayús+A)', 'LLM Assistant (Ctrl+Shift+A)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8F2;" Foreground="{StaticResource IconMagenta}" />
-                        <TextBlock Text="Asistente" />
+                        <TextBlock Text="{l:T 'Asistente', 'Assistant'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.FullScreen" ToolTip="Pantalla completa (F11 o Alt+Intro)">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.FullScreen" ToolTip="{l:T 'Pantalla completa (F11 o Alt+Intro)', 'Full screen (F11 or Alt+Enter)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE740;" Foreground="{StaticResource IconGreen}" />
-                        <TextBlock Text="Pantalla completa" />
+                        <TextBlock Text="{l:T 'Pantalla completa', 'Full screen'}" />
                     </StackPanel>
                 </Button>
             </ToolBar>
@@ -338,13 +339,13 @@
             <StatusBarItem>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" FontSize="12" Margin="2,0,8,0" Foreground="{StaticResource IconMagenta}" />
-                    <TextBlock x:Name="StatusText" Text="Listo" />
+                    <TextBlock x:Name="StatusText" Text="{l:T 'Listo', 'Ready'}" />
                 </StackPanel>
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <StackPanel Orientation="Horizontal">
                     <StackPanel x:Name="SpeedStatus" Orientation="Horizontal" Margin="0,0,20,0" Visibility="Collapsed"
-                                ToolTip="La CPU no va a la velocidad real. Ejecutar → Velocidad normal (x1) para volver.">
+                                ToolTip="{l:T 'La CPU no va a la velocidad real. Ejecutar → Velocidad normal (x1) para volver.', 'The CPU is not running at real speed. Run → Normal Speed (x1) to go back.'}">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE916;" FontSize="12" Margin="0,0,6,0" Foreground="{StaticResource IconCyan}" />
                         <TextBlock x:Name="SpeedStatusText" Foreground="{StaticResource IconCyan}" />
                     </StackPanel>
@@ -384,7 +385,7 @@
                             BorderThickness="0,0,0,1" Padding="8,4">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" FontSize="13" Margin="0,0,8,0" Foreground="{StaticResource IconYellow}" />
-                            <TextBlock x:Name="ProblemsHeader" Text="Problemas" FontWeight="SemiBold" />
+                            <TextBlock x:Name="ProblemsHeader" Text="{l:T 'Problemas', 'Problems'}" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
                     <ListView x:Name="ProblemList" BorderThickness="0" Background="Transparent"
@@ -399,19 +400,19 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Línea" Width="64" DisplayMemberBinding="{Binding BasicLine}" />
+                                <GridViewColumn Header="{l:T 'Línea', 'Line'}" Width="64" DisplayMemberBinding="{Binding BasicLine}" />
                                 <GridViewColumn Header="" Width="44">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <Button Click="ProblemHelp_Click" Visibility="{Binding HelpVisibility}" Padding="4,1"
                                                     Background="Transparent" BorderThickness="0" Focusable="False"
-                                                    ToolTip="Ver la ayuda de esta orden o de este error">
+                                                    ToolTip="{l:T 'Ver la ayuda de esta orden o de este error', 'See the help for this command or this error'}">
                                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE897;" FontSize="13" Foreground="{StaticResource IconCyan}" />
                                             </Button>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Descripción" Width="640" DisplayMemberBinding="{Binding Message}" />
+                                <GridViewColumn Header="{l:T 'Descripción', 'Description'}" Width="640" DisplayMemberBinding="{Binding Message}" />
                             </GridView>
                         </ListView.View>
                     </ListView>
@@ -426,7 +427,7 @@
                     <DockPanel x:Name="TvDock" Margin="12">
                         <TextBlock x:Name="TvHint" DockPanel.Dock="Bottom" Foreground="{StaticResource MutedText}" Margin="0,8,0,0"
                                    TextAlignment="Center" TextWrapping="Wrap"
-                                   Text="Haz clic en la pantalla para usar el teclado del Spectrum (F6). Esc = BREAK. Doble clic o F11: pantalla completa." />
+                                   Text="{l:T 'Haz clic en la pantalla para usar el teclado del Spectrum (F6). Esc = BREAK. Doble clic o F11: pantalla completa.', 'Click on the screen to use the Spectrum keyboard (F6). Esc = BREAK. Double click or F11: full screen.'}" />
                         <Border x:Name="TvFrame" BorderThickness="2" BorderBrush="#33333A" CornerRadius="4"
                                 Focusable="True" FocusVisualStyle="{x:Null}" Background="Black"
                                 MouseDown="Tv_MouseDown" KeyDown="Tv_KeyDown" KeyUp="Tv_KeyUp"
@@ -445,7 +446,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE73F;" Margin="0,0,10,0" Foreground="{StaticResource IconGreen}" />
                             <TextBlock Foreground="White" FontSize="14"
-                                       Text="Pantalla completa · F11, Alt+Intro o Esc para salir · Mayús+F5 = BREAK" />
+                                       Text="{l:T 'Pantalla completa · F11, Alt+Intro o Esc para salir · Mayús+F5 = BREAK', 'Full screen · F11, Alt+Enter or Esc to leave · Shift+F5 = BREAK'}" />
                         </StackPanel>
                     </Border>
                 </Grid>

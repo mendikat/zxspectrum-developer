@@ -21,7 +21,7 @@ public static class SpectrumNumber
     public static byte[] Encode(double value)
     {
         if (double.IsNaN(value) || double.IsInfinity(value) || Math.Abs(value) > MaxValue)
-            throw new OverflowException("Número demasiado grande para el Spectrum.");
+            throw new OverflowException(Loc.T("Número demasiado grande para el Spectrum.", "Number too big for the Spectrum."));
 
         if (value == Math.Floor(value) && value is >= -65535 and <= 65535)
         {
@@ -44,7 +44,7 @@ public static class SpectrumNumber
 
         int biased = exponent + 128;
         if (biased <= 0) return [0, 0, 0, 0, 0]; // underflow: the ROM also gives zero
-        if (biased > 255) throw new OverflowException("Número demasiado grande para el Spectrum.");
+        if (biased > 255) throw new OverflowException(Loc.T("Número demasiado grande para el Spectrum.", "Number too big for the Spectrum."));
 
         return
         [

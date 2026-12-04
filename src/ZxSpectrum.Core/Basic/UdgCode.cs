@@ -22,7 +22,7 @@ public static class UdgCode
     public static IReadOnlyList<GeneratedLine> Generate(ReadOnlySpan<byte> udgs, int first, int last,
         int startLine, int step, UdgCodeStyle style, bool binary)
     {
-        if (first < 0 || last > 20 || first > last) throw new ArgumentOutOfRangeException(nameof(first), "Rango de UDG no válido (A-U).");
+        if (first < 0 || last > 20 || first > last) throw new ArgumentOutOfRangeException(nameof(first), Loc.T("Rango de UDG no válido (A-U).", "Invalid UDG range (A-U)."));
         if (step < 1) throw new ArgumentOutOfRangeException(nameof(step));
 
         var lines = new List<GeneratedLine>();
@@ -56,7 +56,7 @@ public static class UdgCode
         }
 
         if (lines[^1].Number > BasicCompiler.MaxLineNumber)
-            throw new ArgumentOutOfRangeException(nameof(startLine), $"Las líneas generadas pasarían de {BasicCompiler.MaxLineNumber}.");
+            throw new ArgumentOutOfRangeException(nameof(startLine), Loc.T($"Las líneas generadas pasarían de {BasicCompiler.MaxLineNumber}.", $"The generated lines would go past {BasicCompiler.MaxLineNumber}."));
         return lines;
     }
 

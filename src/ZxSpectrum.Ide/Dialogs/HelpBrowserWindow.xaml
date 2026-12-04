@@ -1,7 +1,8 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.HelpBrowserWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Referencia de BASIC — ZX Developer" Icon="{StaticResource AppIcon}"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
+        Title="{l:T 'Referencia de BASIC — ZX Developer', 'BASIC Reference — ZX Developer'}" Icon="{StaticResource AppIcon}"
         Width="1180" Height="820" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
@@ -32,10 +33,10 @@
             <Border DockPanel.Dock="Top" Padding="12,12,12,8">
                 <Grid>
                     <TextBox x:Name="SearchBox" Padding="30,6,8,6" FontSize="14" TextChanged="SearchBox_TextChanged"
-                             KeyDown="SearchBox_KeyDown" ToolTip="Busca por orden o por lo que quieres hacer: «color», «tecla», «aleatorio»..." />
+                             KeyDown="SearchBox_KeyDown" ToolTip="{l:T 'Busca por orden o por lo que quieres hacer: «color», «tecla», «aleatorio»...', 'Search by command or by what you want to do: «colour», «key», «random»...'}" />
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="13" HorizontalAlignment="Left" Margin="10,0,0,0"
                                Foreground="{StaticResource MutedText}" IsHitTestVisible="False" />
-                    <TextBlock x:Name="SearchHint" Text="Buscar (Ctrl+F)" Margin="31,0,0,0" VerticalAlignment="Center"
+                    <TextBlock x:Name="SearchHint" Text="{l:T 'Buscar (Ctrl+F)', 'Search (Ctrl+F)'}" Margin="31,0,0,0" VerticalAlignment="Center"
                                Foreground="{StaticResource MutedText}" IsHitTestVisible="False" />
                 </Grid>
             </Border>
@@ -71,21 +72,21 @@
             <Border DockPanel.Dock="Top" Background="{StaticResource PanelHeader}" Padding="10,6">
                 <DockPanel>
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                        <Button x:Name="BackButton" Style="{StaticResource NavButton}" Click="Back_Click" ToolTip="Atrás (Alt+←)">
+                        <Button x:Name="BackButton" Style="{StaticResource NavButton}" Click="Back_Click" ToolTip="{l:T 'Atrás (Alt+←)', 'Back (Alt+←)'}">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72B;" />
                         </Button>
-                        <Button x:Name="ForwardButton" Style="{StaticResource NavButton}" Click="Forward_Click" ToolTip="Adelante (Alt+→)">
+                        <Button x:Name="ForwardButton" Style="{StaticResource NavButton}" Click="Forward_Click" ToolTip="{l:T 'Adelante (Alt+→)', 'Forward (Alt+→)'}">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72A;" />
                         </Button>
-                        <Button Style="{StaticResource NavButton}" Click="Home_Click" ToolTip="Inicio de la referencia">
+                        <Button Style="{StaticResource NavButton}" Click="Home_Click" ToolTip="{l:T 'Inicio de la referencia', 'Reference home'}">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE80F;" />
                         </Button>
                     </StackPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource NavButton}" Click="Manual_Click"
-                            ToolTip="Abrir el manual de programación BASIC del Spectrum (PDF)">
+                            ToolTip="{l:T 'Abrir el manual de programación BASIC del Spectrum (PDF)', 'Open the Spectrum BASIC programming manual (PDF, in Spanish)'}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE736;" Margin="0,0,6,0" Foreground="{StaticResource IconBlue}" />
-                            <TextBlock Text="Manual (PDF)" />
+                            <TextBlock Text="{l:T 'Manual (PDF)', 'Manual (PDF)'}" />
                         </StackPanel>
                     </Button>
                     <TextBlock x:Name="Breadcrumb" VerticalAlignment="Center" Margin="10,0" Foreground="{StaticResource MutedText}" />

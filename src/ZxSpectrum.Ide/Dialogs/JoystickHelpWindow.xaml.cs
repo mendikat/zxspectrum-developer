@@ -37,11 +37,11 @@ public partial class JoystickHelpWindow : Window
         InitializeComponent();
         CurrentMode.Text = current switch
         {
-            JoystickType.None => "Ahora mismo no hay joystick conectado (Ejecutar → Joystick → Ninguno): las flechas son los cursores del Spectrum.",
-            JoystickType.Kempston => "Joystick conectado ahora: Kempston.",
-            JoystickType.Sinclair1 => "Joystick conectado ahora: Sinclair 1 (teclas 6 7 8 9 0).",
-            JoystickType.Cursor => "Joystick conectado ahora: Cursor (teclas 5 6 7 8 0).",
-            _ => "Joystick conectado ahora: Sinclair 2 (teclas 1 2 3 4 5).",
+            JoystickType.None => Loc.T("Ahora mismo no hay joystick conectado (Ejecutar → Joystick → Ninguno): las flechas son los cursores del Spectrum.", "No joystick is connected right now (Run → Joystick → None): the arrows are the Spectrum cursors."),
+            JoystickType.Kempston => Loc.T("Joystick conectado ahora: Kempston.", "Joystick connected now: Kempston."),
+            JoystickType.Sinclair1 => Loc.T("Joystick conectado ahora: Sinclair 1 (teclas 6 7 8 9 0).", "Joystick connected now: Sinclair 1 (keys 6 7 8 9 0)."),
+            JoystickType.Cursor => Loc.T("Joystick conectado ahora: Cursor (teclas 5 6 7 8 0).", "Joystick connected now: Cursor (keys 5 6 7 8 0)."),
+            _ => Loc.T("Joystick conectado ahora: Sinclair 2 (teclas 1 2 3 4 5).", "Joystick connected now: Sinclair 2 (keys 1 2 3 4 5)."),
         };
         DrawInterface();
         DrawJoystick();
@@ -140,11 +140,11 @@ public partial class JoystickHelpWindow : Window
         Drawing.Children.Add(stick);
 
         // Direction arrows with the PC key that emulates each one.
-        AddArrow(JoystickInput.Up, "▲", 307, 18, "Flecha ↑", 372, 30);
-        AddArrow(JoystickInput.Down, "▼", 307, 452, "Flecha ↓", 372, 466);
-        AddArrow(JoystickInput.Left, "◀", 215, 108, "Flecha ←", 92, 120);
-        AddArrow(JoystickInput.Right, "▶", 405, 108, "Flecha →", 470, 120);
-        AddSticker("Ctrl izq. = DISPARO", 150, 382, -3);
+        AddArrow(JoystickInput.Up, "▲", 307, 18, Loc.T("Flecha ↑", "Arrow ↑"), 372, 30);
+        AddArrow(JoystickInput.Down, "▼", 307, 452, Loc.T("Flecha ↓", "Arrow ↓"), 372, 466);
+        AddArrow(JoystickInput.Left, "◀", 215, 108, Loc.T("Flecha ←", "Arrow ←"), 92, 120);
+        AddArrow(JoystickInput.Right, "▶", 405, 108, Loc.T("Flecha →", "Arrow →"), 470, 120);
+        AddSticker(Loc.T("Ctrl izq. = DISPARO", "Left Ctrl = FIRE"), 150, 382, -3);
     }
 
     private void DrawInterface()
@@ -171,7 +171,7 @@ public partial class JoystickHelpWindow : Window
                 {
                     new TextBlock { Text = "KEMPSTON", FontSize = 34, FontWeight = FontWeights.Black, Foreground = Brushes.White,
                                     HorizontalAlignment = HorizontalAlignment.Center },
-                    new TextBlock { Text = "interfaz de joystick", FontSize = 15, Foreground = Frozen(Color.FromRgb(0xB8, 0xB8, 0xC0)),
+                    new TextBlock { Text = Loc.T("interfaz de joystick", "joystick interface"), FontSize = 15, Foreground = Frozen(Color.FromRgb(0xB8, 0xB8, 0xC0)),
                                     HorizontalAlignment = HorizontalAlignment.Center },
                 },
             },
@@ -189,10 +189,10 @@ public partial class JoystickHelpWindow : Window
 
         Place(new TextBlock
         {
-            Text = "Se enchufa detrás del Spectrum.\nEl programa lo lee con IN 31.", FontSize = 15, TextAlignment = TextAlignment.Center,
+            Text = Loc.T("Se enchufa detrás del Spectrum.\nEl programa lo lee con IN 31.", "It plugs into the back of the Spectrum.\nThe program reads it with IN 31."), FontSize = 15, TextAlignment = TextAlignment.Center,
             Width = 280, Foreground = Frozen(Color.FromRgb(0x9A, 0x9A, 0xA5)),
         }, 650, 375);
-        AddSticker("Emulado: flechas + Ctrl izq.", 680, 205, 2);
+        AddSticker(Loc.T("Emulado: flechas + Ctrl izq.", "Emulated: arrows + left Ctrl"), 680, 205, 2);
     }
 
     private void AddArrow(JoystickInput input, string glyph, double x, double y, string label, double labelX, double labelY)

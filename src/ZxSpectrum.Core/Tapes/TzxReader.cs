@@ -11,7 +11,7 @@ internal static class TzxReader
 
     public static TapeFile Read(byte[] data)
     {
-        if (!HasSignature(data) || data.Length < 10) throw new InvalidDataException("El archivo no tiene la firma de un .tzx.");
+        if (!HasSignature(data) || data.Length < 10) throw new InvalidDataException(Loc.T("El archivo no tiene la firma de un .tzx.", "The file does not have a .tzx signature."));
 
         var blocks = new List<TapeBlock>();
         var r = new Reader(data) { Position = 10 };
@@ -21,9 +21,9 @@ internal static class TzxReader
         }
         catch (EndOfStreamException)
         {
-            throw new InvalidDataException("El archivo .tzx está incompleto.");
+            throw new InvalidDataException(Loc.T("El archivo .tzx está incompleto.", "The .tzx file is incomplete."));
         }
-        if (blocks.Count == 0) throw new InvalidDataException("El archivo .tzx no contiene ningún bloque.");
+        if (blocks.Count == 0) throw new InvalidDataException(Loc.T("El archivo .tzx no contiene ningún bloque.", "The .tzx file does not contain any block."));
         return new TapeFile { Blocks = blocks, Format = $".tzx {data[8]}.{data[9]:00}" };
     }
 
@@ -52,12 +52,12 @@ internal static class TzxReader
                 };
             }
             case 0x12:
-                return new TapeBlock { Description = "Tono", PilotPulse = r.Word(), PilotCount = r.Word() };
+                return new TapeBlock { Description = Loc.T("Tono", "Tone"), PilotPulse = r.Word(), PilotCount = r.Word() };
             case 0x13:
             {
                 var pulses = new (int, TapeEdge)[r.Byte()];
                 for (int i = 0; i < pulses.Length; i++) pulses[i] = (r.Word(), TapeEdge.Toggle);
-                return new TapeBlock { Description = "Secuencia de pulsos", Pulses = pulses };
+                return new TapeBlock { Description = Loc.T("Secuencia de pulsos", "Pulse sequence"), Pulses = pulses };
             }
             case 0x14:
             {
@@ -65,7 +65,7 @@ internal static class TzxReader
                 var bytes = r.Bytes(r.Triple());
                 return new TapeBlock
                 {
-                    Description = $"Datos sin cabecera: {bytes.Length} bytes",
+                    Description = Loc.T($"Datos sin cabecera: {bytes.Length} bytes", $"Headerless data: {bytes.Length} bytes"),
                     ZeroPulse = zero, OnePulse = one, UsedBitsInLastByte = UsedBits(usedBits), Data = bytes, PauseMs = pause,
                 };
             }
@@ -75,7 +75,7 @@ internal static class TzxReader
                 var samples = r.Bytes(r.Triple());
                 return new TapeBlock
                 {
-                    Description = "Grabación directa",
+                    Description = Loc.T("Grabación directa", "Direct recording"),
                     Samples = samples, SampleLength = sampleLength, UsedBitsInLastByte = UsedBits(usedBits), PauseMs = pause,
                 };
             }
@@ -85,39 +85,39 @@ internal static class TzxReader
             {
                 int pause = r.Word();
                 return pause == 0
-                    ? new TapeBlock { Kind = TapeBlockKind.Stop, Description = "Parar la cinta" }
-                    : new TapeBlock { Description = $"Pausa de {pause} ms", PauseMs = pause };
+                    ? new TapeBlock { Kind = TapeBlockKind.Stop, Description = Loc.T("Parar la cinta", "Stop the tape") }
+                    : new TapeBlock { Description = Loc.T($"Pausa de {pause} ms", $"Pause of {pause} ms"), PauseMs = pause };
             }
             case 0x21:
             {
                 string name = r.Text(r.Byte());
-                return new TapeBlock { Kind = TapeBlockKind.Info, Description = "Grupo: " + name, Text = name };
+                return new TapeBlock { Kind = TapeBlockKind.Info, Description = Loc.T("Grupo: ", "Group: ") + name, Text = name };
             }
             case 0x22:
-                return Info("Fin de grupo");
+                return Info(Loc.T("Fin de grupo", "Group end"));
             case 0x23:
-                return new TapeBlock { Kind = TapeBlockKind.Jump, Description = "Salto", Count = (short)r.Word() };
+                return new TapeBlock { Kind = TapeBlockKind.Jump, Description = Loc.T("Salto", "Jump"), Count = (short)r.Word() };
             case 0x24:
-                return new TapeBlock { Kind = TapeBlockKind.LoopStart, Description = "Inicio de bucle", Count = r.Word() };
+                return new TapeBlock { Kind = TapeBlockKind.LoopStart, Description = Loc.T("Inicio de bucle", "Loop start"), Count = r.Word() };
             case 0x25:
-                return new TapeBlock { Kind = TapeBlockKind.LoopEnd, Description = "Fin de bucle" };
+                return new TapeBlock { Kind = TapeBlockKind.LoopEnd, Description = Loc.T("Fin de bucle", "Loop end") };
             case 0x26:
                 r.Skip(r.Word() * 2);
-                return Info("Secuencia de llamadas (no soportada)");
+                return Info(Loc.T("Secuencia de llamadas (no soportada)", "Call sequence (not supported)"));
             case 0x27:
-                return Info("Retorno de secuencia");
+                return Info(Loc.T("Retorno de secuencia", "Return from sequence"));
             case 0x28:
                 r.Skip(r.Word());
-                return Info("Menú de selección");
+                return Info(Loc.T("Menú de selección", "Select menu"));
             case 0x2A:
                 r.Skip(r.DWord());
-                return new TapeBlock { Kind = TapeBlockKind.Stop, Description = "Parar la cinta en 48K" };
+                return new TapeBlock { Kind = TapeBlockKind.Stop, Description = Loc.T("Parar la cinta en 48K", "Stop the tape in 48K mode") };
             case 0x2B:
             {
                 int length = r.DWord();
                 int level = length > 0 ? r.Byte() : 0;
                 r.Skip(length - 1);
-                return new TapeBlock { Description = "Nivel de la señal", Pulses = [(0, level != 0 ? TapeEdge.High : TapeEdge.Low)] };
+                return new TapeBlock { Description = Loc.T("Nivel de la señal", "Signal level"), Pulses = [(0, level != 0 ? TapeEdge.High : TapeEdge.Low)] };
             }
             case 0x30:
                 return Text(r.Text(r.Byte()));
@@ -126,28 +126,28 @@ internal static class TzxReader
                 return Text(r.Text(r.Byte()));
             case 0x32:
                 r.Skip(r.Word());
-                return Info("Información del archivo");
+                return Info(Loc.T("Información del archivo", "Archive info"));
             case 0x33:
                 r.Skip(r.Byte() * 3);
                 return Info("Hardware");
             case 0x34:
                 r.Skip(8);
-                return Info("Información de emulación");
+                return Info(Loc.T("Información de emulación", "Emulation info"));
             case 0x35:
                 r.Skip(16);
                 r.Skip(r.DWord());
-                return Info("Información a medida");
+                return Info(Loc.T("Información a medida", "Custom info"));
             case 0x40:
                 r.Skip(1);
                 r.Skip(r.Triple());
                 return Info("Snapshot");
             case 0x5A:
                 r.Skip(9);
-                return Info("Unión de archivos");
+                return Info(Loc.T("Unión de archivos", "Glue block"));
             default:
                 // 0x16-0x18 (C64 and CSW recordings) and any future block start with their length.
                 r.Skip(r.DWord());
-                return Info($"Bloque {id:X2} (no soportado)");
+                return Info(Loc.T($"Bloque {id:X2} (no soportado)", $"Block {id:X2} (not supported)"));
         }
     }
 
@@ -175,7 +175,7 @@ internal static class TzxReader
             for (int i = 0; i < pilotSymbols; i++)
             {
                 int symbol = r.Byte(), repeat = r.Word();
-                if (symbol >= symbols.Length) throw new InvalidDataException("Símbolo desconocido en un bloque de datos generalizado del .tzx.");
+                if (symbol >= symbols.Length) throw new InvalidDataException(Loc.T("Símbolo desconocido en un bloque de datos generalizado del .tzx.", "Unknown symbol in a generalized data block of the .tzx."));
                 for (int n = 0; n < repeat; n++) pulses.AddRange(symbols[symbol]);
             }
         }
@@ -192,13 +192,13 @@ internal static class TzxReader
                 int symbol = 0;
                 for (int b = 0; b < bitsPerSymbol; b++, bit++)
                     symbol = symbol << 1 | (stream[bit >> 3] >> (int)(7 - (bit & 7)) & 1);
-                if (symbol >= symbols.Length) throw new InvalidDataException("Símbolo desconocido en un bloque de datos generalizado del .tzx.");
+                if (symbol >= symbols.Length) throw new InvalidDataException(Loc.T("Símbolo desconocido en un bloque de datos generalizado del .tzx.", "Unknown symbol in a generalized data block of the .tzx."));
                 pulses.AddRange(symbols[symbol]);
             }
         }
 
         r.Position = end;
-        return new TapeBlock { Description = "Datos generalizados", Pulses = pulses.ToArray(), PauseMs = pause };
+        return new TapeBlock { Description = Loc.T("Datos generalizados", "Generalized data"), Pulses = pulses.ToArray(), PauseMs = pause };
     }
 
     private static int Alphabet(int size) => size == 0 ? 256 : size;

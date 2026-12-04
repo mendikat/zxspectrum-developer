@@ -96,7 +96,7 @@ public sealed class TapeBlock
                 _ => $"Bytes: {name} CODE {param1},{length}",
             };
         }
-        return data.Length < 2 ? "Bloque vacío" : $"Datos: {data.Length - 2} bytes";
+        return data.Length < 2 ? Loc.T("Bloque vacío", "Empty block") : Loc.T($"Datos: {data.Length - 2} bytes", $"Data: {data.Length - 2} bytes");
     }
 
     /// <summary>The signal of the block. The trailing pause already belongs to the next block.</summary>
@@ -177,8 +177,8 @@ public sealed class TapeFile
         return extension.ToLowerInvariant() switch
         {
             ".tap" => ReadTap(data),
-            ".tzx" => throw new InvalidDataException("El archivo no tiene la firma de un .tzx."),
-            _ => throw new InvalidDataException($"Formato de cinta no soportado: {extension}"),
+            ".tzx" => throw new InvalidDataException(Loc.T("El archivo no tiene la firma de un .tzx.", "The file does not have a .tzx signature.")),
+            _ => throw new InvalidDataException(Loc.T($"Formato de cinta no soportado: {extension}", $"Unsupported tape format: {extension}")),
         };
     }
 
@@ -190,11 +190,11 @@ public sealed class TapeFile
         {
             int length = data[pos] | data[pos + 1] << 8;
             pos += 2;
-            if (pos + length > data.Length) throw new InvalidDataException("El archivo .tap está incompleto.");
+            if (pos + length > data.Length) throw new InvalidDataException(Loc.T("El archivo .tap está incompleto.", "The .tap file is incomplete."));
             blocks.Add(TapeBlock.Standard(data.AsSpan(pos, length).ToArray()));
             pos += length;
         }
-        if (blocks.Count == 0) throw new InvalidDataException("El archivo .tap no contiene ningún bloque.");
+        if (blocks.Count == 0) throw new InvalidDataException(Loc.T("El archivo .tap no contiene ningún bloque.", "The .tap file does not contain any block."));
         return new TapeFile { Blocks = blocks, Format = ".tap" };
     }
 

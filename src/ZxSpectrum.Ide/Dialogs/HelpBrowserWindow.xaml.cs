@@ -24,12 +24,12 @@ public sealed record HelpListItem(string Id, string Title, string Subtitle, stri
 public partial class HelpBrowserWindow : Window
 {
     public const string HomeId = "";
-    private const string ErrorsGroup = "Informes de error";
+    private static string ErrorsGroup => Loc.T("Informes de error", "Error reports");
 
     private static readonly string[] CategoryOrder =
     [
-        "Conceptos", "Pantalla y texto", "Colores", "Gráficos y sonido", "Control del programa", "Variables y datos",
-        "Funciones numéricas", "Cadenas", "Memoria y código máquina", "Cinta y periféricos",
+        Loc.T("Conceptos", "Concepts"), Loc.T("Pantalla y texto", "Screen and text"), Loc.T("Colores", "Colours"), Loc.T("Gráficos y sonido", "Graphics and sound"), Loc.T("Control del programa", "Program control"), Loc.T("Variables y datos", "Variables and data"),
+        Loc.T("Funciones numéricas", "Numeric functions"), Loc.T("Cadenas", "Strings"), Loc.T("Memoria y código máquina", "Memory and machine code"), Loc.T("Cinta y periféricos", "Tape and peripherals"),
     ];
 
     private static readonly Brush TextBrush = Frozen(0xE2, 0xE2, 0xE6);
@@ -62,12 +62,12 @@ public partial class HelpBrowserWindow : Window
         [
             .. _help.Entries
                 .OrderBy(e => Array.IndexOf(CategoryOrder, e.Category) is var i && i < 0 ? 99 : i)
-                .ThenBy(e => e.Category == "Conceptos" ? "" : e.Title, StringComparer.CurrentCulture)
+                .ThenBy(e => e.Category == Loc.T("Conceptos", "Concepts") ? "" : e.Title, StringComparer.CurrentCulture)
                 .Select(e => new HelpListItem(e.Id, e.Title, e.Summary, e.Category)),
             .. _help.Errors.Select(e => new HelpListItem(e.Id, $"{e.Code}  {e.Message}", e.Title, ErrorsGroup)),
         ];
         Pages.Source = _index;
-        ResultCount.Text = $"{_help.Entries.Count} fichas y {_help.Errors.Count} informes de error";
+        ResultCount.Text = Loc.T($"{_help.Entries.Count} fichas y {_help.Errors.Count} informes de error", $"{_help.Entries.Count} pages and {_help.Errors.Count} error reports");
         ShowPage(HomeId, record: false);
     }
 
@@ -100,7 +100,7 @@ public partial class HelpBrowserWindow : Window
     {
         BackButton.IsEnabled = _back.Count > 0;
         ForwardButton.IsEnabled = _forward.Count > 0;
-        Breadcrumb.Text = _current == HomeId ? "Referencia de BASIC"
+        Breadcrumb.Text = _current == HomeId ? Loc.T("Referencia de BASIC", "BASIC Reference")
             : _current.StartsWith("error:", StringComparison.Ordinal) ? $"{ErrorsGroup}  ›  {_current[6..]}"
             : _help.Find(_current) is { } e ? $"{e.Category}  ›  {e.Title}" : "";
     }
@@ -154,18 +154,18 @@ public partial class HelpBrowserWindow : Window
         if (query.Length == 0)
         {
             Pages.Source = _index;
-            ResultCount.Text = $"{_help.Entries.Count} fichas y {_help.Errors.Count} informes de error";
+            ResultCount.Text = Loc.T($"{_help.Entries.Count} fichas y {_help.Errors.Count} informes de error", $"{_help.Entries.Count} pages and {_help.Errors.Count} error reports");
             return;
         }
 
         var results = _help.Search(query).Select(r => r switch
         {
-            HelpEntry entry => new HelpListItem(entry.Id, entry.Title, entry.Summary, "Resultados"),
-            HelpError error => new HelpListItem(error.Id, $"{error.Code}  {error.Message}", error.Title, "Resultados"),
+            HelpEntry entry => new HelpListItem(entry.Id, entry.Title, entry.Summary, Loc.T("Resultados", "Results")),
+            HelpError error => new HelpListItem(error.Id, $"{error.Code}  {error.Message}", error.Title, Loc.T("Resultados", "Results")),
             _ => null,
         }).OfType<HelpListItem>().ToList();
         Pages.Source = results;
-        ResultCount.Text = results.Count == 0 ? $"Nada encontrado para «{query}»" : $"{results.Count} resultados · Intro abre el primero";
+        ResultCount.Text = results.Count == 0 ? Loc.T($"Nada encontrado para «{query}»", $"Nothing found for «{query}»") : Loc.T($"{results.Count} resultados · Intro abre el primero", $"{results.Count} results · Enter opens the first one");
     }
 
     private void SearchBox_KeyDown(object sender, KeyEventArgs e)
@@ -188,9 +188,9 @@ public partial class HelpBrowserWindow : Window
     private FlowDocument HomePage()
     {
         var doc = NewDocument();
-        doc.Blocks.Add(PageTitle("Referencia de BASIC"));
-        doc.Blocks.Add(Lead("Todas las órdenes y funciones del Sinclair BASIC del ZX Spectrum 48K, con ejemplos que puedes probar al momento."));
-        doc.Blocks.Add(Rich("Pulsa `F1` sobre cualquier palabra del editor para ir directo a su ficha. En la lista de problemas, el botón de ayuda explica cada error. Escribe en el buscador lo que quieras hacer: «color», «tecla», «aleatorio», «sonido»…"));
+        doc.Blocks.Add(PageTitle(Loc.T("Referencia de BASIC", "BASIC Reference")));
+        doc.Blocks.Add(Lead(Loc.T("Todas las órdenes y funciones del Sinclair BASIC del ZX Spectrum 48K, con ejemplos que puedes probar al momento.", "Every command and function of ZX Spectrum 48K Sinclair BASIC, with examples you can try right away.")));
+        doc.Blocks.Add(Rich(Loc.T("Pulsa `F1` sobre cualquier palabra del editor para ir directo a su ficha. En la lista de problemas, el botón de ayuda explica cada error. Escribe en el buscador lo que quieras hacer: «color», «tecla», «aleatorio», «sonido»…", "Press `F1` on any word in the editor to go straight to its page. In the problem list, the help button explains each error. Type in the search box what you want to do: «colour», «key», «random», «sound»…")));
 
         foreach (var group in _help.Entries.GroupBy(e => e.Category)
                      .OrderBy(g => Array.IndexOf(CategoryOrder, g.Key) is var i && i < 0 ? 99 : i))
@@ -198,7 +198,7 @@ public partial class HelpBrowserWindow : Window
             doc.Blocks.Add(SectionTitle(group.Key));
             var paragraph = new Paragraph { Margin = new Thickness(0, 0, 0, 4), LineHeight = 26 };
             bool first = true;
-            foreach (var entry in group.OrderBy(e => group.Key == "Conceptos" ? "" : e.Title, StringComparer.CurrentCulture))
+            foreach (var entry in group.OrderBy(e => group.Key == Loc.T("Conceptos", "Concepts") ? "" : e.Title, StringComparer.CurrentCulture))
             {
                 if (!first) paragraph.Inlines.Add(new Run("   ·   ") { Foreground = MutedBrush });
                 paragraph.Inlines.Add(Link(entry.Title, entry.Id));
@@ -227,30 +227,30 @@ public partial class HelpBrowserWindow : Window
 
         if (entry.Syntax.Count > 0)
         {
-            doc.Blocks.Add(SectionTitle("Sintaxis"));
+            doc.Blocks.Add(SectionTitle(Loc.T("Sintaxis", "Syntax")));
             doc.Blocks.Add(CodeBlock(string.Join("\n", entry.Syntax), hasLineNumbers: false));
         }
 
-        doc.Blocks.Add(SectionTitle("Descripción"));
+        doc.Blocks.Add(SectionTitle(Loc.T("Descripción", "Description")));
         foreach (string paragraph in entry.Description) doc.Blocks.Add(Rich(paragraph));
 
         if (entry.Parameters.Count > 0)
         {
-            doc.Blocks.Add(SectionTitle("Parámetros"));
+            doc.Blocks.Add(SectionTitle(Loc.T("Parámetros", "Parameters")));
             doc.Blocks.Add(ParameterTable(entry.Parameters));
         }
 
         if (entry.Examples.Count > 0)
         {
-            doc.Blocks.Add(SectionTitle(entry.Examples.Count == 1 ? "Ejemplo" : "Ejemplos"));
+            doc.Blocks.Add(SectionTitle(entry.Examples.Count == 1 ? Loc.T("Ejemplo", "Example") : Loc.T("Ejemplos", "Examples")));
             foreach (var example in entry.Examples) AddExample(doc, example);
         }
 
-        if (entry.Notes.Count > 0) doc.Blocks.Add(Callout("A tener en cuenta", entry.Notes, NoteBorder));
+        if (entry.Notes.Count > 0) doc.Blocks.Add(Callout(Loc.T("A tener en cuenta", "Things to bear in mind"), entry.Notes, NoteBorder));
 
         if (entry.Errors.Count > 0)
         {
-            doc.Blocks.Add(SectionTitle("Errores que puede dar"));
+            doc.Blocks.Add(SectionTitle(Loc.T("Errores que puede dar", "Errors it can give")));
             var list = new Paragraph { LineHeight = 26 };
             foreach (string code in entry.Errors)
             {
@@ -269,22 +269,22 @@ public partial class HelpBrowserWindow : Window
     private FlowDocument ErrorPage(HelpError error)
     {
         var doc = NewDocument();
-        doc.Blocks.Add(Chip("Informe de error del Spectrum"));
+        doc.Blocks.Add(Chip(Loc.T("Informe de error del Spectrum", "Spectrum error report")));
         var title = PageTitle($"{error.Code} {error.Message}");
         title.FontFamily = CodeFont;
         doc.Blocks.Add(title);
         doc.Blocks.Add(Lead(error.Title));
         doc.Blocks.Add(Rich(error.Description));
 
-        if (error.Causes.Count > 0) doc.Blocks.Add(Callout("Causas habituales", error.Causes, ErrorBorder));
-        if (error.Fixes.Count > 0) doc.Blocks.Add(Callout("Cómo arreglarlo", error.Fixes, Frozen(0x3D, 0xD6, 0x6B)));
+        if (error.Causes.Count > 0) doc.Blocks.Add(Callout(Loc.T("Causas habituales", "Common causes"), error.Causes, ErrorBorder));
+        if (error.Fixes.Count > 0) doc.Blocks.Add(Callout(Loc.T("Cómo arreglarlo", "How to fix it"), error.Fixes, Frozen(0x3D, 0xD6, 0x6B)));
         if (error.Example is { } example)
         {
-            doc.Blocks.Add(SectionTitle("Ejemplo que lo provoca"));
+            doc.Blocks.Add(SectionTitle(Loc.T("Ejemplo que lo provoca", "Example that causes it")));
             AddExample(doc, example);
         }
-        doc.Blocks.Add(Rich("El Spectrum muestra el informe abajo con el número de línea y de sentencia donde ocurrió, por ejemplo `" +
-                            $"{error.Code} {error.Message}, 20:1`: línea 20, primera sentencia."));
+        doc.Blocks.Add(Rich(Loc.T("El Spectrum muestra el informe abajo con el número de línea y de sentencia donde ocurrió, por ejemplo `", "The Spectrum shows the report at the bottom with the line and statement number where it happened, for example `") +
+                            Loc.T($"{error.Code} {error.Message}, 20:1`: línea 20, primera sentencia.", $"{error.Code} {error.Message}, 20:1`: line 20, first statement.")));
         AddRelated(doc, error.Related);
         return doc;
     }
@@ -301,17 +301,17 @@ public partial class HelpBrowserWindow : Window
             Children =
             {
                 new TextBlock { Text = "", FontFamily = (FontFamily)FindResource("IconFont"), Foreground = Frozen(0x3D, 0xD6, 0x6B), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center },
-                new TextBlock { Text = "Probar en el Spectrum" },
+                new TextBlock { Text = Loc.T("Probar en el Spectrum", "Try it on the Spectrum") },
             },
         };
-        run.ToolTip = "Ejecuta este ejemplo en la pantalla del Spectrum. Tu programa del editor no se toca.";
+        run.ToolTip = Loc.T("Ejecuta este ejemplo en la pantalla del Spectrum. Tu programa del editor no se toca.", "Runs this example on the Spectrum screen. Your program in the editor is not touched.");
         run.Click += (_, _) => _host.RunExample(example.Code);
 
-        var copy = new Button { Content = "Copiar", Padding = new Thickness(12, 5, 12, 5) };
+        var copy = new Button { Content = Loc.T("Copiar", "Copy"), Padding = new Thickness(12, 5, 12, 5) };
         copy.Click += (_, _) =>
         {
             Clipboard.SetText(example.Code + "\n");
-            copy.Content = "Copiado ✓";
+            copy.Content = Loc.T("Copiado ✓", "Copied ✓");
         };
         doc.Blocks.Add(new BlockUIContainer(new StackPanel { Orientation = Orientation.Horizontal, Children = { run, copy } })
         {
@@ -331,7 +331,7 @@ public partial class HelpBrowserWindow : Window
     {
         var links = related.Select(id => _help.Find(id)).OfType<HelpEntry>().ToList();
         if (links.Count == 0) return;
-        doc.Blocks.Add(SectionTitle("Ver también"));
+        doc.Blocks.Add(SectionTitle(Loc.T("Ver también", "See also")));
         var paragraph = new Paragraph { LineHeight = 26 };
         for (int i = 0; i < links.Count; i++)
         {

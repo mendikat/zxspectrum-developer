@@ -30,12 +30,12 @@ public partial class PokeDialog : Window
     {
         TrainerList.ItemsSource = _rows;
         NoPokText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        PokTitle.Text = _pokName is null ? "Trucos de un fichero .pok" : $"Trucos de {_pokName}";
+        PokTitle.Text = _pokName is null ? Loc.T("Trucos de un fichero .pok", "Cheats from a .pok file") : Loc.T($"Trucos de {_pokName}", $"Cheats from {_pokName}");
     }
 
     private void LoadPok_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Trucos (*.pok)|*.pok|Todos los archivos (*.*)|*.*", Title = "Cargar trucos .pok" };
+        var dialog = new OpenFileDialog { Filter = Loc.T("Trucos (*.pok)|*.pok|Todos los archivos (*.*)|*.*", "Cheats (*.pok)|*.pok|All files (*.*)|*.*"), Title = Loc.T("Cargar trucos .pok", "Load .pok cheats") };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
@@ -44,12 +44,12 @@ public partial class PokeDialog : Window
             _pokName = Path.GetFileName(dialog.FileName);
             ShowTrainers();
             StatusText.Text = trainers.Count == 0
-                ? "El fichero no tiene ningún truco."
-                : $"{trainers.Count} {(trainers.Count == 1 ? "truco" : "trucos")}. Marca los que quieras y pulsa Aplicar.";
+                ? Loc.T("El fichero no tiene ningún truco.", "The file has no cheats.")
+                : Loc.T($"{trainers.Count} {(trainers.Count == 1 ? "truco" : "trucos")}. Marca los que quieras y pulsa Aplicar.", $"{trainers.Count} {(trainers.Count == 1 ? "cheat" : "cheats")}. Tick the ones you want and press Apply.");
         }
         catch (Exception ex) when (ex is IOException or FormatException or UnauthorizedAccessException)
         {
-            StatusText.Text = $"No se pudo leer el .pok: {ex.Message}";
+            StatusText.Text = Loc.T($"No se pudo leer el .pok: {ex.Message}", $"The .pok could not be read: {ex.Message}");
         }
     }
 
@@ -62,7 +62,7 @@ public partial class PokeDialog : Window
             int asked = 0;
             if (row.Trainer.AsksValue && !(int.TryParse(row.AskedValue, out asked) && asked is >= 0 and <= 255))
             {
-                errors.Add($"«{row.Trainer.Name}» necesita un valor entre 0 y 255.");
+                errors.Add(Loc.T($"«{row.Trainer.Name}» necesita un valor entre 0 y 255.", $"«{row.Trainer.Name}» needs a value between 0 and 255."));
                 continue;
             }
             trainers++;
@@ -72,17 +72,17 @@ public partial class PokeDialog : Window
 
         if (errors.Count > 0)
         {
-            StatusText.Text = "No se ha aplicado nada:\n• " + string.Join("\n• ", errors);
+            StatusText.Text = Loc.T("No se ha aplicado nada:\n• ", "Nothing has been applied:\n• ") + string.Join("\n• ", errors);
             return;
         }
         if (pokes.Count == 0)
         {
-            StatusText.Text = "No hay ningún POKE que aplicar: escribe alguno o marca un truco.";
+            StatusText.Text = Loc.T("No hay ningún POKE que aplicar: escribe alguno o marca un truco.", "There are no POKEs to apply: type some or tick a cheat.");
             return;
         }
         _emulator.LoadMachineCode(pokes.Select(p => (p.Address, new[] { p.Value })));
         _typed = TypedBox.Text;
-        StatusText.Text = $"Aplicados {pokes.Count} POKEs" + (trainers > 0 ? $" ({trainers} {(trainers == 1 ? "truco" : "trucos")} del .pok)." : ".");
+        StatusText.Text = Loc.T($"Aplicados {pokes.Count} POKEs", $"Applied {pokes.Count} POKEs") + (trainers > 0 ? Loc.T($" ({trainers} {(trainers == 1 ? "truco" : "trucos")} del .pok).", $" ({trainers} {(trainers == 1 ? "cheat" : "cheats")} from the .pok).") : ".");
     }
 
     private sealed class Row(Trainer trainer)
@@ -91,7 +91,7 @@ public partial class PokeDialog : Window
         public bool IsChecked { get; set; }
         public string AskedValue { get; set; } = "";
         public bool Works48K => Trainer.Works48K;
-        public string Label => Trainer.Works48K ? Trainer.Name : Trainer.Name + "  (solo 128K)";
+        public string Label => Trainer.Works48K ? Trainer.Name : Trainer.Name + Loc.T("  (solo 128K)", "  (128K only)");
         public Visibility ValueVisibility => Trainer.AsksValue ? Visibility.Visible : Visibility.Collapsed;
     }
 }

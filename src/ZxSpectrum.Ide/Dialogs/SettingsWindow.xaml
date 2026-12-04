@@ -1,23 +1,39 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Configuración" Icon="{StaticResource AppIcon}"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
+        Title="{l:T 'Configuración', 'Settings'}" Icon="{StaticResource AppIcon}"
         SizeToContent="Height" Width="640" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Guardar" MinWidth="110" IsDefault="True" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />
-            <Button Content="Cancelar" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
+            <Button Content="{l:T 'Guardar', 'Save'}" MinWidth="110" IsDefault="True" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="{l:T 'Cancelar', 'Cancel'}" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
         </StackPanel>
 
-        <TabControl>
-            <TabItem Header="Configuración LLM">
+        <TabControl x:Name="Tabs">
+            <TabItem Header="{l:T 'General', 'General'}">
                 <StackPanel Margin="6,14,6,6">
-                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedText}" Margin="0,0,0,14">
-                        Asistente para programar (Edición → Asistente LLM). Puedes usar Claude (Anthropic) o cualquier servicio
-                        compatible con la API de OpenAI (<Run FontFamily="Consolas" Text="/v1/chat/completions" />): NVIDIA, Mistral,
-                        OpenAI, Ollama o LM Studio en local...
-                    </TextBlock>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:T 'Idioma', 'Language'}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ComboBox x:Name="LanguageBox" Grid.Column="1" SelectionChanged="Language_Changed">
+                            <ComboBoxItem Content="Español" Tag="es" />
+                            <ComboBoxItem Content="English" Tag="en" />
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock x:Name="LanguageHint" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedText}" Margin="0,8,0,0"
+                               Text="{l:T 'El idioma de los menús, los mensajes, la ayuda de BASIC y el asistente. Se aplica al reiniciar ZX Developer.', 'The language of the menus, the messages, the BASIC help and the assistant. It takes effect when ZX Developer restarts.'}" />
+                </StackPanel>
+            </TabItem>
+
+            <TabItem x:Name="LlmTab" Header="{l:T 'Configuración LLM', 'LLM settings'}">
+                <StackPanel Margin="6,14,6,6">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedText}" Margin="0,0,0,14"
+                               Text="{l:T 'Asistente para programar (Edición → Asistente LLM). Puedes usar Claude (Anthropic) o cualquier servicio compatible con la API de OpenAI (/v1/chat/completions): NVIDIA, Mistral, OpenAI, Ollama o LM Studio en local...', 'Programming assistant (Edit → LLM Assistant). You can use Claude (Anthropic) or any service compatible with the OpenAI API (/v1/chat/completions): NVIDIA, Mistral, OpenAI, or Ollama and LM Studio running locally...'}" />
 
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -39,17 +55,17 @@
                             </Style>
                         </Grid.Resources>
 
-                        <TextBlock Grid.Row="0" Text="Proveedor" />
+                        <TextBlock Grid.Row="0" Text="{l:T 'Proveedor', 'Provider'}" />
                         <ComboBox x:Name="ProviderBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8"
                                   SelectionChanged="Provider_Changed">
                             <ComboBoxItem Content="Anthropic (Claude)" Tag="Anthropic" />
-                            <ComboBoxItem Content="Compatible con OpenAI (NVIDIA, Mistral, OpenAI, Ollama...)" Tag="OpenAiCompatible" />
+                            <ComboBoxItem Content="{l:T 'Compatible con OpenAI (NVIDIA, Mistral, OpenAI, Ollama...)', 'OpenAI compatible (NVIDIA, Mistral, OpenAI, Ollama...)'}" Tag="OpenAiCompatible" />
                         </ComboBox>
 
                         <TextBlock x:Name="UrlLabel" Grid.Row="1" Text="URL" />
                         <TextBox x:Name="UrlBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" FontFamily="Consolas" />
 
-                        <TextBlock Grid.Row="2" Text="Modelo" />
+                        <TextBlock Grid.Row="2" Text="{l:T 'Modelo', 'Model'}" />
                         <TextBox x:Name="ModelBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" FontFamily="Consolas" />
 
                         <TextBlock Grid.Row="3" Text="API key" />
@@ -58,7 +74,7 @@
                             <TextBox x:Name="KeyText" FontFamily="Consolas" Visibility="Collapsed" />
                         </Grid>
                         <ToggleButton x:Name="ShowKeyButton" Grid.Row="3" Grid.Column="2" Margin="8,0,0,8" Padding="8,4"
-                                      ToolTip="Mostrar u ocultar la API key" Checked="ShowKey_Changed" Unchecked="ShowKey_Changed">
+                                      ToolTip="{l:T 'Mostrar u ocultar la API key', 'Show or hide the API key'}" Checked="ShowKey_Changed" Unchecked="ShowKey_Changed">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B3;" Margin="0" />
                         </ToggleButton>
 
@@ -67,11 +83,11 @@
                     </Grid>
 
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <Button x:Name="TestButton" Content="Probar conexión" MinWidth="130" Click="Test_Click" />
+                        <Button x:Name="TestButton" Content="{l:T 'Probar conexión', 'Test connection'}" MinWidth="130" Click="Test_Click" />
                         <Button Content="Claude Haiku 5.5" Margin="8,0,0,0" Click="ClaudeDefaults_Click"
-                                ToolTip="Anthropic con el modelo pequeño y barato claude-haiku-5-5 (no toca la API key)" />
+                                ToolTip="{l:T 'Anthropic con el modelo pequeño y barato claude-haiku-5-5 (no toca la API key)', 'Anthropic with the small, cheap claude-haiku-5-5 model (leaves the API key alone)'}" />
                         <Button Content="NVIDIA + Mistral" Margin="8,0,0,0" Click="NvidiaDefaults_Click"
-                                ToolTip="La URL de NVIDIA con Mistral Large (no toca la API key)" />
+                                ToolTip="{l:T 'La URL de NVIDIA con Mistral Large (no toca la API key)', 'The NVIDIA URL with Mistral Large (leaves the API key alone)'}" />
                     </StackPanel>
                     <TextBlock x:Name="TestResult" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="20" />
                 </StackPanel>

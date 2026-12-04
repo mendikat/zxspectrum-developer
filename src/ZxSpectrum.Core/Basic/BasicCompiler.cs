@@ -31,7 +31,7 @@ public sealed class BasicCompilation
     /// <summary>The program in the Spectrum's memory format, lines sorted by number.</summary>
     public byte[] ToProgramBytes()
     {
-        if (HasErrors) throw new InvalidOperationException("El programa tiene errores de sintaxis.");
+        if (HasErrors) throw new InvalidOperationException(Loc.T("El programa tiene errores de sintaxis.", "The program has syntax errors."));
 
         // A repeated line number replaces the earlier one, as when typing it on a Spectrum.
         var lines = Lines.GroupBy(l => l.Number).Select(g => g.Last()).OrderBy(l => l.Number);
@@ -73,7 +73,7 @@ public static class BasicCompiler
             if (i == numberStart)
             {
                 diagnostics.Add(new Diagnostic(index, numberStart, text.Length - numberStart,
-                    "Falta el número de línea: cada línea debe empezar por un número (1-9999).", DiagnosticSeverity.Error));
+                    Loc.T("Falta el número de línea: cada línea debe empezar por un número (1-9999).", "Missing line number: every line must start with a number (1-9999)."), DiagnosticSeverity.Error));
                 continue;
             }
 
@@ -81,10 +81,10 @@ public static class BasicCompiler
             int number = numberLength > 5 ? int.MaxValue : int.Parse(text.AsSpan(numberStart, numberLength));
             if (number > MaxLineNumber)
                 diagnostics.Add(new Diagnostic(index, numberStart, numberLength,
-                    $"Número de línea fuera de rango: debe estar entre 1 y {MaxLineNumber}.", DiagnosticSeverity.Error));
+                    Loc.T($"Número de línea fuera de rango: debe estar entre 1 y {MaxLineNumber}.", $"Line number out of range: it must be between 1 and {MaxLineNumber}."), DiagnosticSeverity.Error));
             else if (number == 0)
                 diagnostics.Add(new Diagnostic(index, numberStart, numberLength,
-                    "La línea 0 funciona, pero en un Spectrum real no se puede escribir ni editar.", DiagnosticSeverity.Warning));
+                    Loc.T("La línea 0 funciona, pero en un Spectrum real no se puede escribir ni editar.", "Line 0 works, but on a real Spectrum it cannot be typed or edited."), DiagnosticSeverity.Warning));
 
             var tokens = BasicLexer.Lex(text, i, index, diagnostics);
             for (int t = 1; t < tokens.Count; t++)
@@ -103,7 +103,7 @@ public static class BasicCompiler
             if (tokens.Count == 0)
             {
                 diagnostics.Add(new Diagnostic(index, numberStart, numberLength,
-                    "Línea vacía: en el Spectrum, un número de línea solo no hace nada (borra esa línea).", DiagnosticSeverity.Warning));
+                    Loc.T("Línea vacía: en el Spectrum, un número de línea solo no hace nada (borra esa línea).", "Empty line: on the Spectrum, a line number on its own does nothing (it deletes that line)."), DiagnosticSeverity.Warning));
                 continue;
             }
 
@@ -132,13 +132,13 @@ public static class BasicCompiler
             if (seen.TryGetValue(line.Number, out var earlier))
             {
                 diagnostics.Add(new Diagnostic(line.SourceIndex, line.NumberColumn, line.NumberLength,
-                    $"La línea {line.Number} está repetida (también en la fila {earlier.SourceIndex + 1}); se usará la última.",
+                    Loc.T($"La línea {line.Number} está repetida (también en la fila {earlier.SourceIndex + 1}); se usará la última.", $"Line {line.Number} is duplicated (also on row {earlier.SourceIndex + 1}); the last one will be used."),
                     DiagnosticSeverity.Warning));
             }
             else if (line.Number < previous)
             {
                 diagnostics.Add(new Diagnostic(line.SourceIndex, line.NumberColumn, line.NumberLength,
-                    $"La línea {line.Number} está después de la {previous}: el Spectrum la ordenará por número.",
+                    Loc.T($"La línea {line.Number} está después de la {previous}: el Spectrum la ordenará por número.", $"Line {line.Number} comes after line {previous}: the Spectrum will sort it by number."),
                     DiagnosticSeverity.Warning));
             }
             seen[line.Number] = line;
@@ -156,8 +156,8 @@ public static class BasicCompiler
             if (reference.Command is "LIST" or "LLIST" or "RESTORE" or "RUN" && reference.TargetLine == 0) continue;
 
             string message = reference.TargetLine > MaxLineNumber
-                ? $"{reference.Command} {reference.TargetLine}: el número de línea máximo es {MaxLineNumber}."
-                : $"{reference.Command} {reference.TargetLine}: esa línea no existe (el Spectrum seguirá en la siguiente que exista).";
+                ? Loc.T($"{reference.Command} {reference.TargetLine}: el número de línea máximo es {MaxLineNumber}.", $"{reference.Command} {reference.TargetLine}: the highest line number is {MaxLineNumber}.")
+                : Loc.T($"{reference.Command} {reference.TargetLine}: esa línea no existe (el Spectrum seguirá en la siguiente que exista).", $"{reference.Command} {reference.TargetLine}: that line does not exist (the Spectrum will go on at the next one that exists).");
             diagnostics.Add(new Diagnostic(sourceIndex, reference.Token.Start, reference.Token.Length, message,
                 reference.TargetLine > MaxLineNumber ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning));
         }

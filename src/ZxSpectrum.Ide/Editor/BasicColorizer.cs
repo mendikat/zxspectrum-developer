@@ -16,16 +16,16 @@ public sealed partial class BasicColorizer : DocumentColorizingTransformer
 {
     public static readonly (string Name, Brush Brush)[] Legend =
     [
-        ("Número de línea", LineNumber = Frozen(0x85, 0x85, 0x85)),
-        ("Orden (PRINT, GO TO...)", Command = Frozen(0x56, 0x9C, 0xD6)),
-        ("Función (SIN, LEN, AND...)", Function = Frozen(0xC5, 0x86, 0xC0)),
-        ("Variable numérica", NumericVariable = Frozen(0x9C, 0xDC, 0xFE)),
-        ("Variable de cadena (a$)", StringVariable = Frozen(0x4E, 0xC9, 0xB0)),
-        ("Número", Number = Frozen(0xB5, 0xCE, 0xA8)),
-        ("Cadena", StringBrush = Frozen(0xCE, 0x91, 0x78)),
-        ("Escape (\\a, \\::...)", Escape = Frozen(0xD7, 0xBA, 0x7D)),
-        ("Operador", Operator = Frozen(0xE8, 0xE8, 0xE8)),
-        ("Comentario REM", Comment = Frozen(0x6A, 0x99, 0x55)),
+        (Loc.T("Número de línea", "Line number"), LineNumber = Frozen(0x85, 0x85, 0x85)),
+        (Loc.T("Orden (PRINT, GO TO...)", "Command (PRINT, GO TO...)"), Command = Frozen(0x56, 0x9C, 0xD6)),
+        (Loc.T("Función (SIN, LEN, AND...)", "Function (SIN, LEN, AND...)"), Function = Frozen(0xC5, 0x86, 0xC0)),
+        (Loc.T("Variable numérica", "Numeric variable"), NumericVariable = Frozen(0x9C, 0xDC, 0xFE)),
+        (Loc.T("Variable de cadena (a$)", "String variable (a$)"), StringVariable = Frozen(0x4E, 0xC9, 0xB0)),
+        (Loc.T("Número", "Number"), Number = Frozen(0xB5, 0xCE, 0xA8)),
+        (Loc.T("Cadena", "String"), StringBrush = Frozen(0xCE, 0x91, 0x78)),
+        (Loc.T("Escape (\\a, \\::...)", "Escape (\\a, \\::...)"), Escape = Frozen(0xD7, 0xBA, 0x7D)),
+        (Loc.T("Operador", "Operator"), Operator = Frozen(0xE8, 0xE8, 0xE8)),
+        (Loc.T("Comentario REM", "REM comment"), Comment = Frozen(0x6A, 0x99, 0x55)),
     ];
 
     private static readonly Brush LineNumber, Command, Function, NumericVariable, StringVariable,

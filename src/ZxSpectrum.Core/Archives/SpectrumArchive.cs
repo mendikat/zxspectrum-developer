@@ -54,7 +54,7 @@ public sealed class SpectrumArchive
         }
         catch (InvalidDataException)
         {
-            throw new InvalidDataException("El archivo no es un .zip válido.");
+            throw new InvalidDataException(Loc.T("El archivo no es un .zip válido.", "The file is not a valid .zip."));
         }
 
         using (zip)
@@ -88,7 +88,7 @@ public sealed class SpectrumArchive
         }
         catch (InvalidDataException)
         {
-            throw new InvalidDataException($"No se pudo descomprimir {entry.FullName} (¿zip dañado o con un método de compresión no soportado?).");
+            throw new InvalidDataException(Loc.T($"No se pudo descomprimir {entry.FullName} (¿zip dañado o con un método de compresión no soportado?).", $"Could not decompress {entry.FullName} (damaged zip or unsupported compression method?)."));
         }
     }
 

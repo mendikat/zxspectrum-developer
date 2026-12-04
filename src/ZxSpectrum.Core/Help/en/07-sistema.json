@@ -1,0 +1,163 @@
+{
+  "entries": [
+    {
+      "id": "poke",
+      "title": "POKE",
+      "names": [ "POKE" ],
+      "category": "Memory and machine code",
+      "summary": "Writes a byte at a memory address.",
+      "syntax": [ "POKE address,value" ],
+      "description": [
+        "Stores a value from 0 to 255 at a memory address (0 to 65535). Below 16384 is the ROM, which cannot be changed.",
+        "It is used to change system variables, define UDG graphics, change the screen colours directly or put in machine code.",
+        "Some useful addresses: 16384-22527 screen (pixels), 22528-23295 attributes (colours), 23560 last key, 23609 length of the keyboard click, 23672 frame counter, 23675 address of the UDGs."
+      ],
+      "examples": [
+        {
+          "title": "Random colours all over the screen",
+          "code": "10 FOR a=22528 TO 23295\n20 POKE a,8*INT (RND*8)\n30 NEXT a",
+          "explanation": "Each attribute byte is the colour of a cell; 8×colour changes the paper."
+        },
+        {
+          "title": "Longer keyboard click",
+          "code": "10 POKE 23609,100\n20 PRINT \"Now the key click sounds longer\"",
+          "explanation": "Press some keys on the Spectrum screen to hear it."
+        }
+      ],
+      "related": [ "peek", "usr", "graficos", "clear" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "peek",
+      "title": "PEEK",
+      "names": [ "PEEK" ],
+      "category": "Memory and machine code",
+      "summary": "Reads the byte at a memory address.",
+      "syntax": [ "PEEK address" ],
+      "description": [ "Returns the value (0 to 255) stored at that address. Two-byte numbers are read like this: `PEEK n+256*PEEK (n+1)`." ],
+      "examples": [
+        {
+          "title": "Reading system variables",
+          "code": "10 PRINT \"Frames since power-on: \";PEEK 23672+256*PEEK 23673\n20 PRINT \"First byte of the ROM: \";PEEK 0\n30 PRINT \"RAMTOP: \";PEEK 23730+256*PEEK 23731"
+        }
+      ],
+      "related": [ "poke", "usr" ]
+    },
+    {
+      "id": "usr",
+      "title": "USR",
+      "names": [ "USR" ],
+      "category": "Memory and machine code",
+      "summary": "Runs machine code, or gives the address of a UDG graphic.",
+      "syntax": [ "USR address", "USR \"letter\"" ],
+      "description": [
+        "`USR n` runs the machine code routine that starts at n. When it ends (with RET), it returns the value of the BC register. It is usually written `RANDOMIZE USR n` or `PRINT USR n`.",
+        "`USR \"a\"` returns the address of the 8 bytes of user defined graphic A (up to U). POKEs at those addresses draw the UDGs.",
+        "To write machine code comfortably use the Z80 → Assembler menu (F8)."
+      ],
+      "examples": [
+        {
+          "title": "Defining a UDG graphic",
+          "code": "10 FOR i=0 TO 7\n20 READ b: POKE USR \"a\"+i,b\n30 NEXT i\n40 PRINT \"\\a\\a\\a\"\n50 DATA 60,66,165,129,165,153,66,60",
+          "explanation": "Each number is a row of 8 dots. The result is a smiling face."
+        },
+        {
+          "title": "A machine code routine",
+          "code": "10 POKE 32000,1: POKE 32001,57: POKE 32002,48: POKE 32003,201\n20 PRINT USR 32000",
+          "explanation": "The bytes are LD BC,12345 and RET: USR returns 12345."
+        }
+      ],
+      "notes": [ "Machine code with bugs can hang the Spectrum: in ZX Developer just Reset it (Ctrl+Shift+F5)." ],
+      "related": [ "poke", "clear", "graficos", "randomize" ]
+    },
+    {
+      "id": "in-out",
+      "title": "IN and OUT: the ports",
+      "names": [ "IN", "OUT" ],
+      "category": "Memory and machine code",
+      "summary": "Read from and write to the input/output ports.",
+      "syntax": [ "IN port", "OUT port,value" ],
+      "description": [
+        "`IN` reads a byte from a port and `OUT` writes it. Ports connect the CPU to the keyboard, the speaker, the border and the peripherals.",
+        "Even ports (such as 254) read the keyboard and, when written, change the border (bits 0-2) and the speaker (bit 4).",
+        "`IN 31` reads the Kempston joystick: 1 right, 2 left, 4 down, 8 up and 16 fire (they add up)."
+      ],
+      "examples": [
+        {
+          "title": "Kempston joystick",
+          "code": "10 PRINT AT 0,0;\"Joystick: \";IN 31;\"   \"\n20 GO TO 10",
+          "explanation": "Click on the screen and use the arrows and left Ctrl (Help → Joystick)."
+        },
+        {
+          "title": "Coloured border with OUT",
+          "code": "10 FOR n=1 TO 300\n20 OUT 254,n-8*INT (n/8)\n30 NEXT n"
+        }
+      ],
+      "related": [ "inkey", "border" ]
+    },
+    {
+      "id": "cinta",
+      "title": "LOAD, SAVE, VERIFY and MERGE: the tape",
+      "names": [ "LOAD", "SAVE", "VERIFY", "MERGE" ],
+      "category": "Tape and peripherals",
+      "summary": "Save and load programs, data and screens on tape.",
+      "syntax": [
+        "SAVE \"name\"", "SAVE \"name\" LINE line", "SAVE \"name\" CODE start,length", "SAVE \"name\" SCREEN$",
+        "SAVE \"name\" DATA a()", "LOAD \"name\"", "LOAD \"\" CODE", "VERIFY \"name\"", "MERGE \"name\""
+      ],
+      "description": [
+        "`SAVE` records on tape the program (with `LINE n` it runs by itself when loaded), a block of memory (`CODE`), the screen (`SCREEN$`) or an array (`DATA`).",
+        "`LOAD` loads what was recorded; with an empty name `\"\"` it loads the first thing it finds. `VERIFY` checks that the recording is correct and `MERGE` mixes a program from the tape with the one in memory.",
+        "In ZX Developer programs are saved as .bas files with File → Save (`SAVE` records nothing). To load, open a .tap or .tzx tape with File → Open: it loads by itself with `LOAD \"\"`, its BASIC program appears in the editor and the `LOAD`s read from it. If you import a .z80 snapshot, the `LOAD \"\" CODE`s take the code from that snapshot (Run → Run with the snapshot memory)."
+      ],
+      "examples": [
+        {
+          "title": "A typical loader",
+          "code": "10 CLEAR 29999\n20 LOAD \"\" CODE\n30 RANDOMIZE USR 30000",
+          "explanation": "Reserves memory, loads the machine code and runs it."
+        }
+      ],
+      "related": [ "clear", "usr", "line" ],
+      "errors": [ "R", "F" ]
+    },
+    {
+      "id": "microdrive",
+      "title": "Streams and Microdrive",
+      "names": [ "OPEN #", "CLOSE #", "CAT", "FORMAT", "MOVE", "ERASE" ],
+      "category": "Tape and peripherals",
+      "summary": "Output streams and the commands of the Interface 1 and the Microdrives.",
+      "syntax": [ "OPEN #stream,\"type\"", "CLOSE #stream", "PRINT #stream; items", "CAT", "FORMAT", "MOVE", "ERASE" ],
+      "description": [
+        "`OPEN #` and `CLOSE #` attach a stream number (4 to 15) to a device. Without peripherals only \"k\" (bottom part of the screen), \"s\" (screen) and \"p\" (printer) exist.",
+        "`CAT`, `FORMAT`, `MOVE` and `ERASE` need the Interface 1 with Microdrives: on a 48K without them they give an error."
+      ],
+      "examples": [
+        {
+          "title": "Writing through a stream",
+          "code": "10 OPEN #4,\"s\"\n20 PRINT #4;\"Written through stream 4\"\n30 CLOSE #4\n40 PRINT #1;\"And this at the bottom\": PAUSE 0"
+        }
+      ],
+      "related": [ "print", "impresora" ],
+      "errors": [ "O", "J" ]
+    },
+    {
+      "id": "impresora",
+      "title": "LPRINT, LLIST and COPY: the printer",
+      "names": [ "LPRINT", "LLIST", "COPY" ],
+      "category": "Tape and peripherals",
+      "summary": "Send text, the listing or the screen to the ZX Printer.",
+      "syntax": [ "LPRINT items", "LLIST", "LLIST line", "COPY" ],
+      "description": [
+        "`LPRINT` works like PRINT but writes on the printer; `LLIST` prints the program listing and `COPY` makes a copy of the screen.",
+        "ZX Developer does not emulate the printer: these commands work, but the result is not shown anywhere."
+      ],
+      "examples": [
+        {
+          "title": "Printing a result",
+          "code": "10 LPRINT \"Result: \";2+2\n20 PRINT \"Sent to the printer\""
+        }
+      ],
+      "related": [ "print", "list" ]
+    }
+  ]
+}

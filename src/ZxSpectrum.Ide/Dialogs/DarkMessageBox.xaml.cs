@@ -34,20 +34,20 @@ public partial class DarkMessageBox : Window
         switch (buttons)
         {
             case MessageBoxButton.OK:
-                dialog.AddButton("Aceptar", MessageBoxResult.OK, isDefault: true, isCancel: true);
+                dialog.AddButton(Loc.T("Aceptar", "OK"), MessageBoxResult.OK, isDefault: true, isCancel: true);
                 break;
             case MessageBoxButton.OKCancel:
-                dialog.AddButton("Aceptar", MessageBoxResult.OK, isDefault: true);
-                dialog.AddButton("Cancelar", MessageBoxResult.Cancel, isCancel: true);
+                dialog.AddButton(Loc.T("Aceptar", "OK"), MessageBoxResult.OK, isDefault: true);
+                dialog.AddButton(Loc.T("Cancelar", "Cancel"), MessageBoxResult.Cancel, isCancel: true);
                 break;
             case MessageBoxButton.YesNo:
-                dialog.AddButton("Sí", MessageBoxResult.Yes, isDefault: true);
+                dialog.AddButton(Loc.T("Sí", "Yes"), MessageBoxResult.Yes, isDefault: true);
                 dialog.AddButton("No", MessageBoxResult.No, isCancel: true);
                 break;
             case MessageBoxButton.YesNoCancel:
-                dialog.AddButton("Sí", MessageBoxResult.Yes, isDefault: true);
+                dialog.AddButton(Loc.T("Sí", "Yes"), MessageBoxResult.Yes, isDefault: true);
                 dialog.AddButton("No", MessageBoxResult.No);
-                dialog.AddButton("Cancelar", MessageBoxResult.Cancel, isCancel: true);
+                dialog.AddButton(Loc.T("Cancelar", "Cancel"), MessageBoxResult.Cancel, isCancel: true);
                 break;
         }
 

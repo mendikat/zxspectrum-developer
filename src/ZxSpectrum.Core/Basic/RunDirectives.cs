@@ -39,22 +39,22 @@ public sealed record RunDirectives(double? Speed)
 
                 if (!key.Equals("speed", StringComparison.OrdinalIgnoreCase))
                 {
-                    Warn(diagnostics, line, col, item.Length, $"Opción de {Prefix} desconocida: '{key}'. La única que hay es speed=n (por ejemplo speed=2.5).");
+                    Warn(diagnostics, line, col, item.Length, Loc.T($"Opción de {Prefix} desconocida: '{key}'. La única que hay es speed=n (por ejemplo speed=2.5).", $"Unknown {Prefix} option: '{key}'. The only one is speed=n (for example speed=2.5)."));
                     continue;
                 }
                 if (!TryParseSpeed(value, out double s))
                 {
-                    Warn(diagnostics, line, col, item.Length, $"{Prefix} speed: '{value}' no es un número; escribe por ejemplo speed=2 o speed=2.5.");
+                    Warn(diagnostics, line, col, item.Length, Loc.T($"{Prefix} speed: '{value}' no es un número; escribe por ejemplo speed=2 o speed=2.5.", $"{Prefix} speed: '{value}' is not a number; write for example speed=2 or speed=2.5."));
                     continue;
                 }
                 if (s < MinSpeed || s > MaxSpeed)
                 {
-                    Warn(diagnostics, line, col, item.Length, $"{Prefix} speed debe estar entre {MinSpeed.ToString(CultureInfo.InvariantCulture)} y {MaxSpeed}; se ignora.");
+                    Warn(diagnostics, line, col, item.Length, Loc.T($"{Prefix} speed debe estar entre {MinSpeed.ToString(CultureInfo.InvariantCulture)} y {MaxSpeed}; se ignora.", $"{Prefix} speed must be between {MinSpeed.ToString(CultureInfo.InvariantCulture)} and {MaxSpeed}; it is ignored."));
                     continue;
                 }
                 if (speed != null)
                 {
-                    Warn(diagnostics, line, col, item.Length, $"La velocidad ya está fijada en otro REM {Prefix}; se usará la primera.");
+                    Warn(diagnostics, line, col, item.Length, Loc.T($"La velocidad ya está fijada en otro REM {Prefix}; se usará la primera.", $"The speed is already set in another REM {Prefix}; the first one will be used."));
                     continue;
                 }
                 speed = s;

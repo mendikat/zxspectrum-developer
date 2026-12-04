@@ -1,0 +1,168 @@
+{
+  "entries": [
+    {
+      "id": "editor",
+      "title": "How BASIC is written in ZX Developer",
+      "category": "Concepts",
+      "summary": "Differences between typing in this editor and on a real Spectrum.",
+      "description": [
+        "On the original Spectrum each keyword is typed with a single key. Here they are typed letter by letter, as in any editor, in capitals or small letters: `print` is the same as `PRINT`.",
+        "You can write `GOTO` and `GOSUB` as one word. The symbols `<=`, `>=` and `<>` are typed as two characters.",
+        "Special characters are written with escapes inside strings and REMs: `\\a` to `\\u` for the UDG graphics, `\\::` and combinations of ` `, `'`, `.` and `:` for the block graphics, `\\*` for ©, `£` for the pound and `\\{n}` for any code.",
+        "As you type, errors are underlined. Press F1 on any word to see its help, and F5 to run the program."
+      ],
+      "examples": [
+        {
+          "title": "Small letters, GOTO and graphics",
+          "code": "10 print \"Block graphic: \\::\\.'\"\n20 for n=1 to 3: print n: next n\n30 goto 50\n40 print \"this is not shown\"\n50 print \"End\""
+        }
+      ],
+      "related": [ "lineas", "graficos", "print" ]
+    },
+    {
+      "id": "lineas",
+      "title": "Line numbers and statements",
+      "category": "Concepts",
+      "summary": "Every line of a BASIC program starts with a number.",
+      "description": [
+        "Lines are numbered from 1 to 9999 and the program runs in number order, not in the order they are written. It is customary to number them in tens so lines can be added in between.",
+        "A line can hold several statements separated by `:`, for example `10 CLS: PRINT \"Hello\": BEEP 1,0`.",
+        "If you write two lines with the same number, the last one stays, just as on the Spectrum.",
+        "Edit → Renumber (Ctrl+R) renumbers the program and fixes the GO TOs and GO SUBs."
+      ],
+      "examples": [
+        {
+          "title": "The numbers set the order",
+          "code": "30 PRINT \"third\"\n10 PRINT \"first\"\n20 PRINT \"second\": PRINT \"second again\"",
+          "explanation": "It runs 10, 20 and 30 even though they are out of order."
+        }
+      ],
+      "related": [ "goto", "rem", "editor" ]
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "category": "Concepts",
+      "summary": "Names that hold numbers or texts while the program runs.",
+      "description": [
+        "Numeric variables: the name starts with a letter and can go on with letters and digits (`x`, `lives`, `pos2`). They hold numbers with about 9 digits of precision.",
+        "String variables: a single letter followed by `$` (`a$`, `n$`). They hold texts of any length.",
+        "Arrays: a single letter, created with `DIM` (`a(10)`, `n$(5,10)`).",
+        "FOR variables are always a single letter. It doesn't matter whether you write in capitals or small letters: `Lives` and `lives` are the same variable.",
+        "A variable does not exist until it is given a value with LET, INPUT, READ or FOR: using it before gives error 2."
+      ],
+      "examples": [
+        {
+          "title": "Kinds of variables",
+          "code": "10 LET points=100\n20 LET n$=\"Ann\"\n30 DIM t(3)\n40 LET t(1)=5\n50 PRINT n$;\": \";points+t(1)"
+        }
+      ],
+      "related": [ "let", "dim", "cadenas", "for" ],
+      "errors": [ "2" ]
+    },
+    {
+      "id": "cadenas",
+      "title": "Strings and substrings",
+      "category": "Concepts",
+      "summary": "Texts in quotes, how to join them and how to take pieces.",
+      "description": [
+        "A string is a text in quotes. To put quotes inside, write two in a row: `\"He said \"\"hello\"\"\"`.",
+        "They are joined with `+`: `\"ZX \"+\"Spectrum\"`.",
+        "`TO` takes pieces: `a$(2 TO 5)` are the characters from 2 to 5, `a$( TO 3)` the first three, `a$(4 TO )` from the fourth to the end and `a$(3)` just the third. The first character is number 1.",
+        "Useful functions: `LEN` (length), `CODE` and `CHR$` (codes), `STR$` and `VAL` (numbers and texts)."
+      ],
+      "examples": [
+        {
+          "title": "Slicing a string",
+          "code": "10 LET a$=\"ZX SPECTRUM\"\n20 PRINT a$( TO 2)\n30 PRINT a$(4 TO )\n40 PRINT a$(4 TO 7)\n50 PRINT a$(1)+a$(4)"
+        },
+        {
+          "title": "Scrolling text",
+          "code": "10 LET a$=\"   Welcome to ZX Developer   \"\n20 PRINT AT 10,0;a$( TO 20)\n30 LET a$=a$(2 TO )+a$(1)\n40 PAUSE 5\n50 GO TO 20"
+        }
+      ],
+      "related": [ "len", "code", "chr", "str", "val", "variables" ],
+      "errors": [ "3" ]
+    },
+    {
+      "id": "expresiones",
+      "title": "Operators and priority",
+      "category": "Concepts",
+      "summary": "What is worked out first in an expression.",
+      "description": [
+        "Operators: `+` adds (or joins strings), `-` subtracts, `*` multiplies, `/` divides and `^` raises to a power.",
+        "Order of calculation, from highest to lowest priority: functions (SIN, INT, LEN...), `^`, the minus sign, `*` and `/`, `+` and `-`, comparisons (`= < > <= >= <>`), NOT, AND and OR. Brackets change the order.",
+        "Functions only apply to what comes right after them: `SQR 9+16` is 3+16 = 19, but `SQR (9+16)` is 5."
+      ],
+      "examples": [
+        {
+          "title": "Why brackets matter",
+          "code": "10 PRINT 2+3*4,(2+3)*4\n20 PRINT SQR 9+16,SQR (9+16)\n30 PRINT -2^2,(-2)^2"
+        }
+      ],
+      "related": [ "matematicas", "comparaciones", "logicos" ],
+      "errors": [ "6" ]
+    },
+    {
+      "id": "colores",
+      "title": "Colours and attributes",
+      "category": "Concepts",
+      "summary": "The 8 Spectrum colours and how they are stored.",
+      "description": [
+        "There are 8 colours: 0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow and 7 white. Each has a bright version (BRIGHT 1).",
+        "The screen is divided into 32×24 cells of 8×8 dots. Each cell has an attribute: an ink colour, a paper colour, brightness and flash. All the dots of a cell share those two colours, which is why when two drawings of different colours cross, the colour of the whole cell «clashes».",
+        "The attribute is a byte: ink + 8×paper + 64×bright + 128×flash. It is read with `ATTR` and lives in memory from address 22528."
+      ],
+      "examples": [
+        {
+          "title": "Every paper combination",
+          "code": "10 FOR b=0 TO 1\n20 FOR p=0 TO 7\n30 PRINT PAPER p; BRIGHT b; INK 9;\" \";p;\" \";\n40 NEXT p\n50 PRINT\n60 NEXT b"
+        }
+      ],
+      "related": [ "ink", "paper", "bright", "flash", "border", "leer-pantalla" ],
+      "errors": [ "K" ]
+    },
+    {
+      "id": "coordenadas",
+      "title": "Screen coordinates",
+      "category": "Concepts",
+      "summary": "Rows and columns for text; dots for graphics.",
+      "description": [
+        "Text (PRINT AT, SCREEN$, ATTR): 24 rows and 32 columns. PRINT uses rows 0 to 21, counted from the top; the last two are for messages.",
+        "Graphics (PLOT, DRAW, CIRCLE, POINT): 256 dots wide (x from 0 to 255) by 176 high (y from 0 to 175), counted from the bottom left. The 16 lines of dots at the very bottom cannot be used with PLOT.",
+        "A text cell is 8×8 dots: the cell at row r and column c starts at the dot x = 8×c, y = 175 - 8×r."
+      ],
+      "examples": [
+        {
+          "title": "Text and graphics lined up",
+          "code": "10 PRINT AT 10,15;\"O\"\n20 CIRCLE 8*15+4,175-8*10-4,8",
+          "explanation": "The circle surrounds the letter written at row 10, column 15."
+        }
+      ],
+      "related": [ "at", "plot", "draw", "circle" ],
+      "errors": [ "5", "B" ]
+    },
+    {
+      "id": "graficos",
+      "title": "Graphic characters: UDGs and blocks",
+      "category": "Concepts",
+      "summary": "8×8 dot drawings that are written as if they were letters.",
+      "description": [
+        "Block graphics (codes 128 to 143): squares split into four parts. In ZX Developer they are written with a backslash and two characters, one for the left half and one for the right: space (empty), `'` (top), `.` (bottom) or `:` (whole). For example, `\\::` is a full block.",
+        "UDGs or user defined graphics (codes 144 to 164): 21 characters, from A to U, that you can draw as you like. They are written as `\\a` to `\\u` inside strings and defined with `POKE USR \"a\"+row,value`.",
+        "The ZX Developer editor shows the graphics drawn in the code, and Graphics → UDG Editor (F7) lets you draw them with the mouse and generates the BASIC."
+      ],
+      "examples": [
+        {
+          "title": "Block graphics",
+          "code": "10 PRINT \"\\::\\::\\::\\::\"\n20 PRINT \"\\: \\ :\\''\\..\"\n30 PRINT \"\\'.\\.'\\':\\:.\""
+        },
+        {
+          "title": "A UDG figure",
+          "code": "10 FOR i=0 TO 7: READ b: POKE USR \"a\"+i,b: NEXT i\n20 PRINT AT 10,15;\"\\a\"\n30 DATA 24,24,126,153,24,36,36,102"
+        }
+      ],
+      "related": [ "usr", "bin", "chr", "poke" ]
+    }
+  ]
+}

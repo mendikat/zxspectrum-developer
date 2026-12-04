@@ -1,7 +1,8 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.KeyboardHelpWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Teclado del ZX Spectrum — ZX Developer" Icon="{StaticResource AppIcon}"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
+        Title="{l:T 'Teclado del ZX Spectrum — ZX Developer', 'ZX Spectrum keyboard — ZX Developer'}" Icon="{StaticResource AppIcon}"
         Width="1220" Height="860" MinWidth="800" MinHeight="560"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
 
@@ -16,10 +17,10 @@
         <!-- Title and sticker switch -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <CheckBox x:Name="ShowStickers" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="True"
-                      Content="Mostrar las etiquetas con las teclas del PC"
+                      Content="{l:T 'Mostrar las etiquetas con las teclas del PC', 'Show the labels with the PC keys'}"
                       Checked="ShowStickers_Changed" Unchecked="ShowStickers_Changed" />
             <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
-                       Text="Teclado del ZX Spectrum 48K y su equivalencia en el PC" />
+                       Text="{l:T 'Teclado del ZX Spectrum 48K y su equivalencia en el PC', 'ZX Spectrum 48K keyboard and its PC equivalent'}" />
         </DockPanel>
 
         <!-- Legend and editor help -->
@@ -31,37 +32,37 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" Text="Cómo leer cada tecla" />
+                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" Text="{l:T 'Cómo leer cada tecla', 'How to read each key'}" />
                 <TextBlock Style="{StaticResource LegendText}">
-                    <Run Foreground="White" FontWeight="Bold" Text="Letra o número grande" />: lo que escribe en modo L (o C con BLOQ MAYÚS).
+                    <Run Foreground="White" FontWeight="Bold" Text="{l:T 'Letra o número grande', 'Big letter or digit'}" /><Run Text="{l:T ': lo que escribe en modo L (o C con BLOQ MAYÚS).', ': what it types in L mode (or C with CAPS LOCK).'}" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource LegendText}">
-                    <Run Foreground="White" FontWeight="Bold" Text="Palabra blanca" />: la orden en modo K (al empezar una línea). En los números, la función con CAPS SHIFT.
+                    <Run Foreground="White" FontWeight="Bold" Text="{l:T 'Palabra blanca', 'White word'}" /><Run Text="{l:T ': la orden en modo K (al empezar una línea). En los números, la función con CAPS SHIFT.', ': the command in K mode (at the start of a line). On the digits, the function with CAPS SHIFT.'}" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource LegendText}">
-                    <Run Foreground="#FF5A5A" FontWeight="Bold" Text="Rojo sobre la tecla" />: símbolo o palabra con SYMBOL SHIFT.
+                    <Run Foreground="#FF5A5A" FontWeight="Bold" Text="{l:T 'Rojo sobre la tecla', 'Red on the key'}" /><Run Text="{l:T ': símbolo o palabra con SYMBOL SHIFT.', ': symbol or word with SYMBOL SHIFT.'}" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource LegendText}">
-                    <Run Foreground="#4CD964" FontWeight="Bold" Text="Verde encima" />: modo extendido E.
-                    <Run Foreground="#FF5A5A" FontWeight="Bold" Text="Rojo debajo" />: modo E + SYMBOL SHIFT.
+                    <Run Foreground="#4CD964" FontWeight="Bold" Text="{l:T 'Verde encima', 'Green above'}" /><Run Text="{l:T ': modo extendido E.', ': extended mode E.'}" />
+                    <Run Foreground="#FF5A5A" FontWeight="Bold" Text="{l:T 'Rojo debajo', 'Red below'}" /><Run Text="{l:T ': modo E + SYMBOL SHIFT.', ': E mode + SYMBOL SHIFT.'}" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource LegendText}">
-                    <Run Background="#F7DF6E" Foreground="#3A2E00" FontWeight="Bold" Text=" Etiqueta amarilla " />: tecla especial del PC que la pulsa. Letras, números y símbolos se teclean igual que en el PC.
+                    <Run Background="#F7DF6E" Foreground="#3A2E00" FontWeight="Bold" Text="{l:T ' Etiqueta amarilla ', ' Yellow label '}" /><Run Text="{l:T ': tecla especial del PC que la pulsa. Letras, números y símbolos se teclean igual que en el PC.', ': the special PC key that presses it. Letters, digits and symbols are typed as on the PC.'}" />
                 </TextBlock>
             </StackPanel>
 
             <StackPanel Grid.Column="2">
-                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" Text="En la pantalla del emulador (F6 o clic para darle el teclado)" />
-                <TextBlock Style="{StaticResource LegendText}" Text="• Mayús izq. = CAPS SHIFT; Ctrl dcha. o Mayús dcha. = SYMBOL SHIFT (Ctrl izq. también, si no hay joystick)." />
-                <TextBlock Style="{StaticResource LegendText}" Text="• Tab = modo extendido (CAPS SHIFT + SYMBOL SHIFT a la vez)." />
-                <TextBlock Style="{StaticResource LegendText}" Text="• Retroceso = DELETE, Esc = BREAK. Flechas = cursores (solo con el joystick en «Ninguno»)." />
-                <TextBlock Style="{StaticResource LegendText}" Text="• Los símbolos del PC (&quot; ; , = + - etc.) se teclean solos: no hace falta SYMBOL SHIFT." />
+                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" Text="{l:T 'En la pantalla del emulador (F6 o clic para darle el teclado)', 'On the emulator screen (F6 or click to give it the keyboard)'}" />
+                <TextBlock Style="{StaticResource LegendText}" Text="{l:T '• Mayús izq. = CAPS SHIFT; Ctrl dcha. o Mayús dcha. = SYMBOL SHIFT (Ctrl izq. también, si no hay joystick).', '• Left Shift = CAPS SHIFT; right Ctrl or right Shift = SYMBOL SHIFT (left Ctrl too, if there is no joystick).'}" />
+                <TextBlock Style="{StaticResource LegendText}" Text="{l:T '• Tab = modo extendido (CAPS SHIFT + SYMBOL SHIFT a la vez).', '• Tab = extended mode (CAPS SHIFT + SYMBOL SHIFT together).'}" />
+                <TextBlock Style="{StaticResource LegendText}" Text="{l:T '• Retroceso = DELETE, Esc = BREAK. Flechas = cursores (solo con el joystick en «Ninguno»).', '• Backspace = DELETE, Esc = BREAK. Arrows = cursors (only with the joystick set to «None»).'}" />
+                <TextBlock Style="{StaticResource LegendText}" Text="{l:T '• Los símbolos del PC (&quot; ; , = + - etc.) se teclean solos: no hace falta SYMBOL SHIFT.', '• PC symbols (&quot; ; , = + - etc.) are typed directly: no SYMBOL SHIFT needed.'}" />
                 <TextBlock Style="{StaticResource LegendText}">
                     <Run FontFamily="{StaticResource IconFont}" Foreground="{StaticResource IconGreen}" Text="&#xE7FC;" />
-                    <Run Text=" El joystick (Kempston o Sinclair) está emulado con las flechas y Ctrl izq.: ver Ayuda → Joystick." />
+                    <Run Text="{l:T ' El joystick (Kempston o Sinclair) está emulado con las flechas y Ctrl izq.: ver Ayuda → Joystick.', ' The joystick (Kempston or Sinclair) is emulated with the arrows and left Ctrl: see Help → Joystick.'}" />
                 </TextBlock>
 
-                <Expander Header="Editor y caracteres especiales" Margin="0,4,0,0">
+                <Expander Header="{l:T 'Editor y caracteres especiales', 'Editor and special characters'}" Margin="0,4,0,0">
                     <TextBlock x:Name="EditorHelp" Margin="0,6,0,0" TextWrapping="Wrap" />
                 </Expander>
             </StackPanel>

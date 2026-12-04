@@ -1,7 +1,8 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.FindReplaceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Buscar y reemplazar" Icon="{StaticResource AppIcon}"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
+        Title="{l:T 'Buscar y reemplazar', 'Find and replace'}" Icon="{StaticResource AppIcon}"
         SizeToContent="Height" Width="520" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
 
@@ -24,35 +25,35 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock Text="Buscar" VerticalAlignment="Center" Margin="0,0,12,10" />
+            <TextBlock Text="{l:T 'Buscar', 'Find'}" VerticalAlignment="Center" Margin="0,0,12,10" />
             <TextBox x:Name="FindBox" Grid.Column="1" Margin="0,0,0,10" FontFamily="Consolas" FontSize="14" />
-            <TextBlock x:Name="ReplaceLabel" Grid.Row="1" Text="Reemplazar por" VerticalAlignment="Center" Margin="0,0,12,10" />
+            <TextBlock x:Name="ReplaceLabel" Grid.Row="1" Text="{l:T 'Reemplazar por', 'Replace with'}" VerticalAlignment="Center" Margin="0,0,12,10" />
             <TextBox x:Name="ReplaceBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,10" FontFamily="Consolas" FontSize="14" />
         </Grid>
 
         <WrapPanel Margin="0,0,0,10">
-            <CheckBox x:Name="MatchCase" Content="Distinguir mayúsculas" Margin="0,0,18,0" />
-            <CheckBox x:Name="WholeWord" Content="Palabra completa" Margin="0,0,18,0" />
-            <CheckBox x:Name="UseRegex" Content="Expresión regular" />
+            <CheckBox x:Name="MatchCase" Content="{l:T 'Distinguir mayúsculas', 'Match case'}" Margin="0,0,18,0" />
+            <CheckBox x:Name="WholeWord" Content="{l:T 'Palabra completa', 'Whole word'}" Margin="0,0,18,0" />
+            <CheckBox x:Name="UseRegex" Content="{l:T 'Expresión regular', 'Regular expression'}" />
         </WrapPanel>
 
         <TextBlock x:Name="ResultText" Foreground="{StaticResource MutedText}" Margin="0,0,0,10" TextWrapping="Wrap" />
 
         <WrapPanel HorizontalAlignment="Right">
-            <Button Margin="8,0,0,0" Click="FindPrevious_Click" ToolTip="Mayús+F3">
+            <Button Margin="8,0,0,0" Click="FindPrevious_Click" ToolTip="{l:T 'Mayús+F3', 'Shift+F3'}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE70E;" Margin="0,0,6,0" FontSize="12" />
-                    <TextBlock Text="Anterior" />
+                    <TextBlock Text="{l:T 'Anterior', 'Previous'}" />
                 </StackPanel>
             </Button>
             <Button Margin="8,0,0,0" Click="FindNext_Click" IsDefault="True" Style="{StaticResource AccentButtonStyle}" ToolTip="F3">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" Margin="0,0,6,0" FontSize="12" />
-                    <TextBlock Text="Siguiente" />
+                    <TextBlock Text="{l:T 'Siguiente', 'Next'}" />
                 </StackPanel>
             </Button>
-            <Button x:Name="ReplaceButton" Margin="8,0,0,0" Content="Reemplazar" Click="Replace_Click" />
-            <Button x:Name="ReplaceAllButton" Margin="8,0,0,0" Content="Reemplazar todo" Click="ReplaceAll_Click" />
+            <Button x:Name="ReplaceButton" Margin="8,0,0,0" Content="{l:T 'Reemplazar', 'Replace'}" Click="Replace_Click" />
+            <Button x:Name="ReplaceAllButton" Margin="8,0,0,0" Content="{l:T 'Reemplazar todo', 'Replace all'}" Click="ReplaceAll_Click" />
         </WrapPanel>
     </StackPanel>
 </Window>

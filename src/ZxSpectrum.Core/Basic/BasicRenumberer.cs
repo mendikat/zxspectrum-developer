@@ -11,25 +11,25 @@ public static class BasicRenumberer
     public static RenumberResult Renumber(string source, int start = 10, int step = 10)
     {
         if (start is < 1 or > BasicCompiler.MaxLineNumber)
-            throw new ArgumentOutOfRangeException(nameof(start), $"La primera línea debe estar entre 1 y {BasicCompiler.MaxLineNumber}.");
+            throw new ArgumentOutOfRangeException(nameof(start), Loc.T($"La primera línea debe estar entre 1 y {BasicCompiler.MaxLineNumber}.", $"The first line must be between 1 and {BasicCompiler.MaxLineNumber}."));
         if (step is < 1 or > 1000)
-            throw new ArgumentOutOfRangeException(nameof(step), "El incremento debe estar entre 1 y 1000.");
+            throw new ArgumentOutOfRangeException(nameof(step), Loc.T("El incremento debe estar entre 1 y 1000.", "The step must be between 1 and 1000."));
 
         var compilation = BasicCompiler.Analyze(source);
         if (compilation.HasErrors)
-            throw new InvalidOperationException("Corrige primero los errores de sintaxis: sin ellos no se pueden localizar todos los saltos.");
+            throw new InvalidOperationException(Loc.T("Corrige primero los errores de sintaxis: sin ellos no se pueden localizar todos los saltos.", "Fix the syntax errors first: until then not every jump can be found."));
 
         var lines = compilation.Lines;
         var duplicate = lines.GroupBy(l => l.Number).FirstOrDefault(g => g.Count() > 1);
         if (duplicate != null)
-            throw new InvalidOperationException($"La línea {duplicate.Key} está repetida: deja solo una antes de renumerar.");
+            throw new InvalidOperationException(Loc.T($"La línea {duplicate.Key} está repetida: deja solo una antes de renumerar.", $"Line {duplicate.Key} is duplicated: keep only one before renumbering."));
 
         var ordered = lines.OrderBy(l => l.Number).ToList();
         if (ordered.Count == 0) return new RenumberResult(source, 0, []);
         int lastNew = start + (ordered.Count - 1) * step;
         if (lastNew > BasicCompiler.MaxLineNumber)
             throw new InvalidOperationException(
-                $"Con {ordered.Count} líneas, empezando en {start} y de {step} en {step}, la última sería la {lastNew} (máximo {BasicCompiler.MaxLineNumber}).");
+                Loc.T($"Con {ordered.Count} líneas, empezando en {start} y de {step} en {step}, la última sería la {lastNew} (máximo {BasicCompiler.MaxLineNumber}).", $"With {ordered.Count} lines, starting at {start} in steps of {step}, the last one would be {lastNew} (maximum {BasicCompiler.MaxLineNumber})."));
 
         var newNumber = new Dictionary<int, int>();
         for (int i = 0; i < ordered.Count; i++) newNumber[ordered[i].Number] = start + i * step;
@@ -43,8 +43,8 @@ public static class BasicRenumberer
             if (oldTarget == 0 && reference.Command is "RUN" or "RESTORE" or "LIST" or "LLIST") return 0;
             var next = ordered.FirstOrDefault(l => l.Number > oldTarget);
             int mapped = next != null ? newNumber[next.Number] : Math.Min(BasicCompiler.MaxLineNumber, lastNew + 1);
-            notes.Add($"Línea {oldLine} → {newNumber[oldLine]}: {reference.Command} {oldTarget} no existía; ahora apunta a la {mapped}" +
-                      (next != null ? $" (la antigua {next.Number})." : " (después del final del programa)."));
+            notes.Add(Loc.T($"Línea {oldLine} → {newNumber[oldLine]}: {reference.Command} {oldTarget} no existía; ahora apunta a la {mapped}", $"Line {oldLine} → {newNumber[oldLine]}: {reference.Command} {oldTarget} did not exist; it now points to {mapped}") +
+                      (next != null ? Loc.T($" (la antigua {next.Number}).", $" (formerly {next.Number}).") : Loc.T(" (después del final del programa).", " (after the end of the program).")));
             return mapped;
         }
 
@@ -61,8 +61,8 @@ public static class BasicRenumberer
             {
                 if (reference.IsComputed)
                 {
-                    notes.Add($"Línea {line.Number} → {newNumber[line.Number]}: {reference.Command} usa una expresión " +
-                              $"(«{textLines[line.SourceIndex][reference.Token.Start..].Trim()}»); revísala a mano.");
+                    notes.Add(Loc.T($"Línea {line.Number} → {newNumber[line.Number]}: {reference.Command} usa una expresión ", $"Line {line.Number} → {newNumber[line.Number]}: {reference.Command} uses an expression ") +
+                              Loc.T($"(«{textLines[line.SourceIndex][reference.Token.Start..].Trim()}»); revísala a mano.", $"(«{textLines[line.SourceIndex][reference.Token.Start..].Trim()}»); check it by hand."));
                     continue;
                 }
                 int target = MapTarget(reference.TargetLine, reference, line.Number);
@@ -84,7 +84,7 @@ public static class BasicRenumberer
         else
         {
             result = string.Join(newline, ordered.Select(l => textLines[l.SourceIndex])) + newline;
-            notes.Insert(0, "Las líneas no estaban en orden: se han ordenado por número.");
+            notes.Insert(0, Loc.T("Las líneas no estaban en orden: se han ordenado por número.", "The lines were not in order: they have been sorted by number."));
         }
 
         return new RenumberResult(result, ordered.Count, notes);

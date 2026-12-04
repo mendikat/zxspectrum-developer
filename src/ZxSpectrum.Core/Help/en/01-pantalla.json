@@ -1,0 +1,157 @@
+{
+  "entries": [
+    {
+      "id": "print",
+      "title": "PRINT",
+      "names": [ "PRINT" ],
+      "category": "Screen and text",
+      "summary": "Writes texts, numbers and results on the screen.",
+      "syntax": [ "PRINT item separator item ...", "PRINT AT row,column; items", "PRINT INK colour; PAPER colour; items" ],
+      "description": [
+        "It is the most used command on the Spectrum. It writes numbers, strings in quotes, variables or the result of any expression on the screen.",
+        "Between one item and the next you put a separator, which decides where the next one goes: `;` writes it right after, `,` jumps to the next half line (column 0 or 16) and `'` (apostrophe) moves to the next line.",
+        "If the command ends in `;` or `,`, the next PRINT carries on at that position. Otherwise, the next PRINT starts on a new line. A PRINT on its own, with nothing, leaves a blank line.",
+        "Inside a PRINT you can place the text with `AT` and `TAB`, and change the colours of just what that command writes with `INK`, `PAPER`, `FLASH`, `BRIGHT`, `INVERSE` and `OVER`."
+      ],
+      "parameters": [
+        { "name": "item", "text": "A number (`2*3`), a string (`\"Hello\"`), a variable (`n$`), or a position or colour modifier (`AT 5,10`, `INK 2`)." },
+        { "name": "separator", "text": "`;` right after, `,` to the next half line, `'` to the next line." }
+      ],
+      "examples": [
+        {
+          "title": "Texts and numbers",
+          "code": "10 PRINT \"Hello, Spectrum\"\n20 PRINT \"2 + 3 = \";2+3\n30 LET n$=\"Ann\"\n40 PRINT \"My name is \";n$",
+          "explanation": "The `;` sticks each item to the previous one: that is how texts and results are mixed."
+        },
+        {
+          "title": "The three separators",
+          "code": "10 PRINT \"A\";\"B\";\"C\"\n20 PRINT \"Left\",\"Right\"\n30 PRINT \"Line 1\"'\"Line 2\"",
+          "explanation": "`;` writes ABC together; `,` takes «Right» to column 16; `'` goes down to the next line."
+        },
+        {
+          "title": "Colours for just one text",
+          "code": "10 PRINT INK 2;\"Red \";INK 4;\"green \";PAPER 6;INK 0;\"on yellow\"\n20 PRINT \"And this is back to the normal colour\"",
+          "explanation": "Colours inside a PRINT only last until the end of that command."
+        }
+      ],
+      "notes": [
+        "The PRINT area has 22 lines (0 to 21) of 32 columns (0 to 31). The two bottom lines are for messages and INPUT.",
+        "When the screen fills up, the Spectrum asks «scroll?»: press any key to go on, or N, SPACE or STOP to stop.",
+        "To read what is written at a position, use `SCREEN$`."
+      ],
+      "related": [ "at", "tab", "cls", "ink", "paper", "coordenadas", "cadenas" ],
+      "errors": [ "5", "K" ]
+    },
+    {
+      "id": "at",
+      "title": "AT",
+      "names": [ "AT" ],
+      "category": "Screen and text",
+      "summary": "Places the text of PRINT or INPUT at a given row and column.",
+      "syntax": [ "PRINT AT row,column; items" ],
+      "description": [
+        "`AT` is not a command on its own: it is used inside `PRINT`, `LPRINT` or `INPUT` and moves the print position to the given row (0 to 21) and column (0 to 31).",
+        "Row 0 is the top one and column 0 the leftmost one. If the numbers have decimals, they are rounded.",
+        "Writing a space at the same position erases what was there: that is how characters move in games."
+      ],
+      "parameters": [
+        { "name": "row", "text": "From 0 (top) to 21 (bottom)." },
+        { "name": "column", "text": "From 0 (left) to 31 (right)." }
+      ],
+      "examples": [
+        {
+          "title": "Text anywhere",
+          "code": "10 CLS\n20 PRINT AT 10,11;\"CENTRE\"\n30 PRINT AT 0,0;\"Top\";AT 21,26;\"Bottom\"",
+          "explanation": "You can use several ATs in the same PRINT."
+        },
+        {
+          "title": "Moving an asterisk",
+          "code": "10 FOR c=0 TO 31\n20 PRINT AT 10,c;\"*\"\n30 PAUSE 2\n40 PRINT AT 10,c;\" \"\n50 NEXT c",
+          "explanation": "The asterisk is written, the program waits a little and erases it with a space before drawing it in the next column."
+        }
+      ],
+      "notes": [
+        "If the row or the column is off the screen, error 5 «Out of screen» happens.",
+        "In `INPUT AT` the rows are counted in the bottom area of the screen."
+      ],
+      "related": [ "print", "tab", "coordenadas" ],
+      "errors": [ "5", "B" ]
+    },
+    {
+      "id": "tab",
+      "title": "TAB",
+      "names": [ "TAB" ],
+      "category": "Screen and text",
+      "summary": "Moves on to a column of the current line (to make tables).",
+      "syntax": [ "PRINT TAB column; items" ],
+      "description": [
+        "Moves the PRINT position to the given column (0 to 31), filling with spaces.",
+        "If that column has already been passed, it jumps to the same column of the next line."
+      ],
+      "examples": [
+        {
+          "title": "A tidy table",
+          "code": "10 PRINT \"Name\";TAB 12;\"Points\"\n20 PRINT \"Ann\";TAB 12;150\n30 PRINT \"Luis\";TAB 12;90\n40 PRINT \"Martha\";TAB 12;210",
+          "explanation": "All the scores are lined up in column 12."
+        }
+      ],
+      "notes": [ "The number is taken modulo 32: `TAB 33` is the same as `TAB 1`." ],
+      "related": [ "print", "at" ],
+      "errors": [ "B" ]
+    },
+    {
+      "id": "cls",
+      "title": "CLS",
+      "names": [ "CLS" ],
+      "category": "Screen and text",
+      "summary": "Clears the screen.",
+      "syntax": [ "CLS" ],
+      "description": [
+        "Clears the whole screen (except the border) and paints it with the current `PAPER` and `INK` colours. The PRINT position goes back to the top left corner.",
+        "To get a screen of one colour, first change `PAPER` and then do `CLS`."
+      ],
+      "examples": [
+        {
+          "title": "Blue screen",
+          "code": "10 BORDER 1: PAPER 1: INK 7\n20 CLS\n30 PRINT \"Blue screen with white letters\"",
+          "explanation": "Without the CLS, only the colour of what is written from then on would change."
+        }
+      ],
+      "related": [ "paper", "ink", "border", "print" ]
+    },
+    {
+      "id": "leer-pantalla",
+      "title": "SCREEN$, ATTR and POINT: reading the screen",
+      "names": [ "SCREEN$", "ATTR", "POINT" ],
+      "category": "Screen and text",
+      "summary": "Find out what is written, what colour it is or whether a dot is set.",
+      "syntax": [ "SCREEN$ (row,column)", "ATTR (row,column)", "POINT (x,y)" ],
+      "description": [
+        "`SCREEN$ (row,column)` returns the character written in that cell, or an empty string if it is not a normal character (for example, a UDG graphic).",
+        "`ATTR (row,column)` returns the colour number of the cell: INK + 8×PAPER + 64 if it has BRIGHT + 128 if it has FLASH.",
+        "`POINT (x,y)` returns 1 if the dot is set in ink and 0 if it is paper. It uses the same coordinates as `PLOT`.",
+        "They are very useful in games to know whether there is a wall, a coin or an enemy at a position."
+      ],
+      "examples": [
+        {
+          "title": "Detecting what is in a cell",
+          "code": "10 CLS\n20 PRINT AT 5,10;\"X\"\n30 IF SCREEN$ (5,10)=\"X\" THEN PRINT AT 7,0;\"There is an X on row 5\"",
+          "explanation": "This is how you check, for example, whether the player has bumped into something."
+        },
+        {
+          "title": "Reading the colour",
+          "code": "10 PRINT AT 0,0; PAPER 2; INK 7;\"A\"\n20 LET a=ATTR (0,0)\n30 PRINT AT 2,0;\"Attribute: \";a\n40 PRINT \"Ink: \";a-8*INT (a/8)",
+          "explanation": "Paper 2 and ink 7 give 7 + 8×2 = 23. The ink is the remainder of dividing by 8."
+        },
+        {
+          "title": "Checking a dot",
+          "code": "10 PLOT 100,100\n20 PRINT POINT (100,100);\" \";POINT (101,100)",
+          "explanation": "It writes 1 0: the first dot is set and the one next to it is not."
+        }
+      ],
+      "notes": [ "They are written with brackets: `SCREEN$ (5,10)`." ],
+      "related": [ "coordenadas", "colores", "plot", "print" ],
+      "errors": [ "5", "B" ]
+    }
+  ]
+}

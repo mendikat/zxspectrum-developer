@@ -1,7 +1,8 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.PokeDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Introducir POKEs" Icon="{StaticResource AppIcon}"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
+        Title="{l:T 'Introducir POKEs', 'Enter POKEs'}" Icon="{StaticResource AppIcon}"
         Width="560" Height="560" MinWidth="440" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Grid Margin="20,18">
@@ -14,7 +15,13 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,14">
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" l:Lang.Only="en">
+            POKEs are written into the Spectrum memory without stopping it: the game carries on where it was.
+            They are mainly for machine code games; in a BASIC program it is easier to
+            stop it (BREAK), change the variable with <Run FontFamily="Consolas" Text="LET" /> and carry on with
+            <Run FontFamily="Consolas" Text="CONTINUE" />.
+        </TextBlock>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" l:Lang.Only="es">
             Los POKEs se escriben en la memoria del Spectrum sin pararlo: el juego sigue donde estaba.
             Sirven sobre todo para juegos en código máquina; en un programa BASIC es más fácil
             pararlo (BREAK), cambiar la variable con <Run FontFamily="Consolas" Text="LET" /> y seguir con
@@ -22,13 +29,13 @@
         </TextBlock>
 
         <DockPanel Grid.Row="1" Margin="0,0,0,6">
-            <Button DockPanel.Dock="Right" Content="Cargar .pok..." MinWidth="110" Click="LoadPok_Click" />
-            <TextBlock x:Name="PokTitle" Text="Trucos de un fichero .pok" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button DockPanel.Dock="Right" Content="{l:T 'Cargar .pok...', 'Load .pok...'}" MinWidth="110" Click="LoadPok_Click" />
+            <TextBlock x:Name="PokTitle" Text="{l:T 'Trucos de un fichero .pok', 'Cheats from a .pok file'}" FontWeight="SemiBold" VerticalAlignment="Center" />
         </DockPanel>
         <Border Grid.Row="2" BorderBrush="{StaticResource MutedText}" BorderThickness="1" Padding="8,6">
             <Grid>
                 <TextBlock x:Name="NoPokText" Foreground="{StaticResource MutedText}" TextWrapping="Wrap"
-                           Text="Ningún fichero cargado. Los .pok traen los trucos conocidos de muchos juegos: marca los que quieras activar." />
+                           Text="{l:T 'Ningún fichero cargado. Los .pok traen los trucos conocidos de muchos juegos: marca los que quieras activar.', 'No file loaded. .pok files bring the known cheats of many games: tick the ones you want to turn on.'}" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl x:Name="TrainerList">
                         <ItemsControl.ItemTemplate>
@@ -36,7 +43,7 @@
                                 <DockPanel Margin="0,2">
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
                                                 Visibility="{Binding ValueVisibility}">
-                                        <TextBlock Text="Valor" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                        <TextBlock Text="{l:T 'Valor', 'Value'}" VerticalAlignment="Center" Margin="10,0,6,0" />
                                         <TextBox Width="56" Text="{Binding AskedValue, UpdateSourceTrigger=PropertyChanged}" />
                                     </StackPanel>
                                     <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding Works48K}"
@@ -49,7 +56,7 @@
             </Grid>
         </Border>
 
-        <TextBlock Grid.Row="3" Text="POKEs a mano (uno por línea: POKE 35136,0  ·  35136,0  ·  #8940,0)"
+        <TextBlock Grid.Row="3" Text="{l:T 'POKEs a mano (uno por línea: POKE 35136,0  ·  35136,0  ·  #8940,0)', 'POKEs by hand (one per line: POKE 35136,0  ·  35136,0  ·  #8940,0)'}"
                    FontWeight="SemiBold" Margin="0,14,0,6" />
         <TextBox x:Name="TypedBox" Grid.Row="4" FontFamily="Consolas" AcceptsReturn="True"
                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"
@@ -59,8 +66,8 @@
                    Foreground="{StaticResource MutedText}" />
 
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Aplicar" MinWidth="110" Click="Apply_Click" Style="{StaticResource AccentButtonStyle}" />
-            <Button Content="Cerrar" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
+            <Button Content="{l:T 'Aplicar', 'Apply'}" MinWidth="110" Click="Apply_Click" Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="{l:T 'Cerrar', 'Close'}" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
         </StackPanel>
     </Grid>
 </Window>

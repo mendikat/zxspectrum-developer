@@ -10,7 +10,7 @@ public static class SnaSnapshot
 
     public static SnapshotFile Read(byte[] data)
     {
-        if (data.Length < Size48K) throw new InvalidDataException("El archivo .sna es demasiado corto.");
+        if (data.Length < Size48K) throw new InvalidDataException(Loc.T("El archivo .sna es demasiado corto.", "The .sna file is too short."));
         bool is128K = data.Length > Size48K;
 
         var memory = SnapshotFile.NewImage();

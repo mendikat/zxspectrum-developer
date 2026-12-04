@@ -1,7 +1,8 @@
 <Window x:Class="ZxSpectrum.Ide.Dialogs.ArchiveDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Contenido del .zip" Icon="{StaticResource AppIcon}"
+        xmlns:l="clr-namespace:ZxSpectrum.Ide.Localization"
+        Title="{l:T 'Contenido del .zip', 'Contents of the .zip'}" Icon="{StaticResource AppIcon}"
         Width="760" Height="460" MinWidth="560" MinHeight="340"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Grid Margin="20,18">
@@ -18,21 +19,21 @@
         <ListView x:Name="ProgramList" Grid.Row="1" SelectionMode="Single" MouseDoubleClick="ProgramList_MouseDoubleClick">
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="Archivo" Width="190">
+                    <GridViewColumn Header="{l:T 'Archivo', 'File'}" Width="190">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Name}" FontFamily="Consolas" />
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
-                    <GridViewColumn Header="Tamaño" Width="80">
+                    <GridViewColumn Header="{l:T 'Tamaño', 'Size'}" Width="80">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Size}" TextAlignment="Right" Width="62" />
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
-                    <GridViewColumn Header="Tipo" Width="90" DisplayMemberBinding="{Binding Type}" />
+                    <GridViewColumn Header="{l:T 'Tipo', 'Type'}" Width="90" DisplayMemberBinding="{Binding Type}" />
                 </GridView>
             </ListView.View>
         </ListView>
@@ -46,8 +47,8 @@
             </ScrollViewer>
         </StackPanel>
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Cargar" MinWidth="120" IsDefault="True" Click="Ok_Click" Style="{StaticResource AccentButtonStyle}" />
-            <Button Content="Cancelar" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
+            <Button Content="{l:T 'Cargar', 'Load'}" MinWidth="120" IsDefault="True" Click="Ok_Click" Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="{l:T 'Cancelar', 'Cancel'}" MinWidth="96" Margin="8,0,0,0" IsCancel="True" />
         </StackPanel>
     </Grid>
 </Window>

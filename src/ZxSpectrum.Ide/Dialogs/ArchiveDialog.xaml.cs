@@ -13,7 +13,7 @@ public partial class ArchiveDialog : Window
     public ArchiveDialog(SpectrumArchive archive, string fileName)
     {
         InitializeComponent();
-        IntroText.Text = $"{fileName} tiene {archive.Programs.Count} programas. Elige cuál cargar.";
+        IntroText.Text = Loc.T($"{fileName} tiene {archive.Programs.Count} programas. Elige cuál cargar.", $"{fileName} has {archive.Programs.Count} programs. Choose which one to load.");
         ProgramList.ItemsSource = archive.Programs.Select(p => new Row(p)).ToList();
         ProgramList.SelectedIndex = 0;
 
@@ -55,6 +55,6 @@ public partial class ArchiveDialog : Window
         public ArchiveProgram Program { get; } = program;
         public string Name => Program.Path;
         public string Size => Program.Data.Length.ToString("N0");
-        public string Type => Program.IsTape ? "Cinta" : "Snapshot";
+        public string Type => Program.IsTape ? Loc.T("Cinta", "Tape") : "Snapshot";
     }
 }

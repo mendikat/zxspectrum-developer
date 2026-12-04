@@ -179,7 +179,7 @@ public static partial class Z80Assembler
             }
             catch (AsmException ex)
             {
-                if (pass == 2 || !ex.Message.StartsWith("Símbolo no definido", StringComparison.Ordinal))
+                if (pass == 2 || !ex.Message.StartsWith(Loc.T("Símbolo no definido", "Undefined symbol"), StringComparison.Ordinal))
                     diagnostics.Add(Error(line.Index, line.Source, ex.Message));
                 listing?.Add(new AsmListingLine(line.Index, lineAddress, [], line.Source));
             }
@@ -196,7 +196,7 @@ public static partial class Z80Assembler
         {
             if (mnemonic == "EQU")
             {
-                if (line.Operands.Count != 1) throw new AsmException("EQU necesita un valor: etiqueta EQU valor.");
+                if (line.Operands.Count != 1) throw new AsmException(Loc.T("EQU necesita un valor: etiqueta EQU valor.", "EQU needs a value: label EQU value."));
                 int value = Evaluate(line.Operands[0], state, mustResolve: false, out _);
                 Define(line.Label, value, state, isEqu: true);
                 return false;
@@ -208,7 +208,7 @@ public static partial class Z80Assembler
         switch (mnemonic)
         {
             case "EQU":
-                throw new AsmException("EQU necesita una etiqueta delante: nombre EQU valor.");
+                throw new AsmException(Loc.T("EQU necesita una etiqueta delante: nombre EQU valor.", "EQU needs a label before it: name EQU value."));
 
             case "ORG":
                 RequireOperands(line, 1);
@@ -236,7 +236,7 @@ public static partial class Z80Assembler
                         continue;
                     }
                     int value = Evaluate(o, state, mustResolve: state.Pass == 2, out _);
-                    CheckRange(value, -128, 255, "Byte fuera de rango (-128 a 255)");
+                    CheckRange(value, -128, 255, Loc.T("Byte fuera de rango (-128 a 255)", "Byte out of range (-128 to 255)"));
                     data.Add((byte)value);
                 }
                 bytes = [.. data];
@@ -249,7 +249,7 @@ public static partial class Z80Assembler
                 foreach (string operand in line.Operands)
                 {
                     int value = Evaluate(operand, state, mustResolve: state.Pass == 2, out _);
-                    CheckRange(value, -32768, 65535, "Palabra fuera de rango (-32768 a 65535)");
+                    CheckRange(value, -32768, 65535, Loc.T("Palabra fuera de rango (-32768 a 65535)", "Word out of range (-32768 to 65535)"));
                     data.Add((byte)value);
                     data.Add((byte)(value >> 8));
                 }
@@ -259,9 +259,9 @@ public static partial class Z80Assembler
 
             case "DEFS" or "DS" or "BLOCK":
             {
-                if (line.Operands.Count is < 1 or > 2) throw new AsmException("DEFS necesita un tamaño y, opcionalmente, un valor de relleno.");
+                if (line.Operands.Count is < 1 or > 2) throw new AsmException(Loc.T("DEFS necesita un tamaño y, opcionalmente, un valor de relleno.", "DEFS needs a size and, optionally, a fill value."));
                 int count = Evaluate(line.Operands[0], state, mustResolve: true, out _);
-                CheckRange(count, 0, 65535, "Tamaño de DEFS no válido");
+                CheckRange(count, 0, 65535, Loc.T("Tamaño de DEFS no válido", "Invalid DEFS size"));
                 int fill = line.Operands.Count == 2 ? Evaluate(line.Operands[1], state, mustResolve: state.Pass == 2, out _) : 0;
                 bytes = Enumerable.Repeat((byte)fill, count).ToArray();
                 break;
@@ -274,7 +274,7 @@ public static partial class Z80Assembler
 
         if (bytes.Length > 0)
         {
-            if (state.Address + bytes.Length > 0x10000) throw new AsmException("El código pasa de la dirección 65535.");
+            if (state.Address + bytes.Length > 0x10000) throw new AsmException(Loc.T("El código pasa de la dirección 65535.", "The code goes past address 65535."));
             state.FirstCode ??= state.Address;
             state.Address += bytes.Length;
         }
@@ -284,16 +284,16 @@ public static partial class Z80Assembler
     private static void Define(string label, int value, AssemblyState state, bool isEqu)
     {
         if (IsRegister(label) || IsMnemonic(label))
-            throw new AsmException($"«{label}» es un registro o una instrucción: no puede usarse como etiqueta.");
+            throw new AsmException(Loc.T($"«{label}» es un registro o una instrucción: no puede usarse como etiqueta.", $"«{label}» is a register or an instruction: it cannot be used as a label."));
         if (state.Pass == 1 && state.Symbols.ContainsKey(label))
-            throw new AsmException($"La etiqueta «{label}» está repetida.");
+            throw new AsmException(Loc.T($"La etiqueta «{label}» está repetida.", $"The label «{label}» is duplicated."));
         if (state.Pass == 1 || isEqu) state.Symbols[label] = value;
     }
 
     private static void RequireOperands(ParsedLine line, int count)
     {
         if (line.Operands.Count != count)
-            throw new AsmException($"{line.Mnemonic!.ToUpperInvariant()} necesita {count} {(count == 1 ? "valor" : "valores")}.");
+            throw new AsmException(Loc.T($"{line.Mnemonic!.ToUpperInvariant()} necesita {count} {(count == 1 ? "valor" : "valores")}.", $"{line.Mnemonic!.ToUpperInvariant()} needs {count} {(count == 1 ? "value" : "values")}."));
     }
 
     private static byte SpectrumChar(char c) => c switch { '£' => 0x60, '©' => 0x7F, _ => (byte)c };
@@ -303,7 +303,7 @@ public static partial class Z80Assembler
     private static byte[] AssembleInstruction(string mnemonic, List<string> operands, AssemblyState state)
     {
         if (!Mnemonics.Contains(mnemonic) && !Directives.Contains(mnemonic))
-            throw new AsmException($"Instrucción desconocida: «{mnemonic}».");
+            throw new AsmException(Loc.T($"Instrucción desconocida: «{mnemonic}».", $"Unknown instruction: «{mnemonic}»."));
 
         var attempts = new List<List<string>> { operands };
         // Accepted short and long forms: ADD B = ADD A,B; SUB A,B = SUB B; EX AF,AF = EX AF,AF'; JP HL = JP (HL).
@@ -322,7 +322,7 @@ public static partial class Z80Assembler
         }
 
         string written = operands.Count == 0 ? mnemonic : $"{mnemonic} {string.Join(",", operands.Select(o => o.Trim()))}";
-        throw new AsmException($"La instrucción «{written.Replace("AF_ALT", "AF'")}» no existe en el Z80 (revisa los registros y operandos).");
+        throw new AsmException(Loc.T($"La instrucción «{written.Replace("AF_ALT", "AF'")}» no existe en el Z80 (revisa los registros y operandos).", $"The instruction «{written.Replace("AF_ALT", "AF'")}» does not exist on the Z80 (check the registers and operands)."));
     }
 
     private static bool TryMatch(string mnemonic, List<string> operands, AssemblyState state,
@@ -359,7 +359,7 @@ public static partial class Z80Assembler
     private static List<Candidate> Candidates(string mnemonic, string operand, int position, AssemblyState state)
     {
         string compact = operand.Replace(" ", "").ToUpperInvariant();
-        if (compact.Length == 0) throw new AsmException("Falta un operando.");
+        if (compact.Length == 0) throw new AsmException(Loc.T("Falta un operando.", "An operand is missing."));
         if (compact == "AF_ALT") return [new("AF'", CandidateKind.Literal)];
         if (Registers.Contains(compact)) return [new(compact, CandidateKind.Literal)];
         if (compact is "(HL)" or "(BC)" or "(DE)" or "(SP)" or "(C)") return [new(compact, CandidateKind.Literal)];
@@ -429,22 +429,22 @@ public static partial class Z80Assembler
             switch (item.Kind)
             {
                 case EncodingKind.N:
-                    if (resolved) CheckRange(value, -128, 255, "Valor fuera de rango para un byte (-128 a 255)");
+                    if (resolved) CheckRange(value, -128, 255, Loc.T("Valor fuera de rango para un byte (-128 a 255)", "Value out of range for a byte (-128 to 255)"));
                     bytes.Add((byte)value);
                     break;
                 case EncodingKind.NN:
-                    if (resolved) CheckRange(value, -32768, 65535, "Valor fuera de rango para una palabra (-32768 a 65535)");
+                    if (resolved) CheckRange(value, -32768, 65535, Loc.T("Valor fuera de rango para una palabra (-32768 a 65535)", "Value out of range for a word (-32768 to 65535)"));
                     bytes.Add((byte)value);
                     bytes.Add((byte)(value >> 8));
                     break;
                 case EncodingKind.D:
-                    if (resolved) CheckRange(value, -128, 127, "Desplazamiento de índice fuera de rango (-128 a 127)");
+                    if (resolved) CheckRange(value, -128, 127, Loc.T("Desplazamiento de índice fuera de rango (-128 a 127)", "Index offset out of range (-128 to 127)"));
                     bytes.Add((byte)value);
                     break;
                 case EncodingKind.E:
                     int offset = value - (state.Address + form.Length);
                     if (resolved && state.Pass == 2)
-                        CheckRange(offset, -128, 127, $"Salto relativo demasiado lejos ({offset} bytes; máximo -128 a +127): usa JP");
+                        CheckRange(offset, -128, 127, Loc.T($"Salto relativo demasiado lejos ({offset} bytes; máximo -128 a +127): usa JP", $"Relative jump too far ({offset} bytes; maximum -128 to +127): use JP"));
                     bytes.Add((byte)offset);
                     break;
             }
@@ -470,7 +470,7 @@ public static partial class Z80Assembler
             int start = i;
             while (i < code.Length && IsIdentifierChar(code[i], i == start)) i++;
             string word = code[start..i];
-            if (word.Length == 0) throw new AsmException($"Carácter inesperado «{code[0]}».");
+            if (word.Length == 0) throw new AsmException(Loc.T($"Carácter inesperado «{code[0]}».", $"Unexpected character «{code[0]}»."));
             if (i < code.Length && code[i] == ':') { label = word; i++; }
             else if (IsMnemonic(word) || IsDirective(word)) i = start;
             else label = word;
@@ -491,8 +491,8 @@ public static partial class Z80Assembler
         int m = i;
         while (i < code.Length && char.IsAsciiLetterOrDigit(code[i])) i++;
         string mnemonic = code[m..i];
-        if (mnemonic.Length == 0) throw new AsmException($"Se esperaba una instrucción y se encontró «{code[m]}».");
-        if (label != null && IsRegister(label)) throw new AsmException($"«{label}» es un registro: no puede usarse como etiqueta.");
+        if (mnemonic.Length == 0) throw new AsmException(Loc.T($"Se esperaba una instrucción y se encontró «{code[m]}».", $"An instruction was expected and «{code[m]}» was found."));
+        if (label != null && IsRegister(label)) throw new AsmException(Loc.T($"«{label}» es un registro: no puede usarse como etiqueta.", $"«{label}» is a register: it cannot be used as a label."));
 
         return new ParsedLine(index, source, label, mnemonic, SplitOperands(code[i..]));
     }
@@ -563,7 +563,7 @@ public static partial class Z80Assembler
         int value = parser.Parse();
         resolved = !parser.Unresolved;
         if (parser.Unresolved && mustResolve)
-            throw new AsmException($"Símbolo no definido: «{parser.UnresolvedName}».");
+            throw new AsmException(Loc.T($"Símbolo no definido: «{parser.UnresolvedName}».", $"Undefined symbol: «{parser.UnresolvedName}»."));
         return value;
     }
 
@@ -577,10 +577,10 @@ public static partial class Z80Assembler
 
         public int Parse()
         {
-            if (string.IsNullOrWhiteSpace(text)) throw new AsmException("Falta un valor.");
+            if (string.IsNullOrWhiteSpace(text)) throw new AsmException(Loc.T("Falta un valor.", "A value is missing."));
             int value = Binary(0);
             SkipSpaces();
-            if (_pos < text.Length) throw new AsmException($"No se entiende «{text[_pos..].Trim()}» en «{text.Trim()}».");
+            if (_pos < text.Length) throw new AsmException(Loc.T($"No se entiende «{text[_pos..].Trim()}» en «{text.Trim()}».", $"Cannot understand «{text[_pos..].Trim()}» in «{text.Trim()}»."));
             return value;
         }
 
@@ -607,8 +607,8 @@ public static partial class Z80Assembler
                     "+" => left + right,
                     "-" => left - right,
                     "*" => left * right,
-                    "/" => right == 0 ? throw new AsmException("División entre cero.") : left / right,
-                    _ => right == 0 ? throw new AsmException("División entre cero.") : left % right,
+                    "/" => right == 0 ? throw new AsmException(Loc.T("División entre cero.", "Division by zero.")) : left / right,
+                    _ => right == 0 ? throw new AsmException(Loc.T("División entre cero.", "Division by zero.")) : left % right,
                 };
             }
         }
@@ -631,7 +631,7 @@ public static partial class Z80Assembler
         private int Primary()
         {
             SkipSpaces();
-            if (_pos >= text.Length) throw new AsmException($"Falta un valor en «{text.Trim()}».");
+            if (_pos >= text.Length) throw new AsmException(Loc.T($"Falta un valor en «{text.Trim()}».", $"A value is missing in «{text.Trim()}»."));
             char c = text[_pos];
 
             if (c == '(')
@@ -639,7 +639,7 @@ public static partial class Z80Assembler
                 _pos++;
                 int value = Binary(0);
                 SkipSpaces();
-                if (_pos >= text.Length || text[_pos] != ')') throw new AsmException($"Falta «)» en «{text.Trim()}».");
+                if (_pos >= text.Length || text[_pos] != ')') throw new AsmException(Loc.T($"Falta «)» en «{text.Trim()}».", $"Missing «)» in «{text.Trim()}»."));
                 _pos++;
                 return value;
             }
@@ -651,7 +651,7 @@ public static partial class Z80Assembler
                     _pos += 3;
                     return ch;
                 }
-                throw new AsmException($"Carácter mal escrito en «{text.Trim()}» (usa 'A').");
+                throw new AsmException(Loc.T($"Carácter mal escrito en «{text.Trim()}» (usa 'A').", $"Badly written character in «{text.Trim()}» (use 'A')."));
             }
             if (c == '$' || c == '#')
             {
@@ -671,19 +671,19 @@ public static partial class Z80Assembler
                 while (_pos < text.Length && (char.IsAsciiLetterOrDigit(text[_pos]) || text[_pos] is '_' or '.' or '@')) _pos++;
                 string name = text[start.._pos];
                 if (state.Symbols.TryGetValue(name, out int value)) return value;
-                if (IsRegister(name)) throw new AsmException($"«{name}» es un registro y aquí se esperaba un valor.");
+                if (IsRegister(name)) throw new AsmException(Loc.T($"«{name}» es un registro y aquí se esperaba un valor.", $"«{name}» is a register and a value was expected here."));
                 Unresolved = true;
                 UnresolvedName ??= name;
                 return 0;
             }
-            throw new AsmException($"Carácter inesperado «{c}» en «{text.Trim()}».");
+            throw new AsmException(Loc.T($"Carácter inesperado «{c}» en «{text.Trim()}».", $"Unexpected character «{c}» in «{text.Trim()}»."));
         }
 
         private int ReadDigits(int radix)
         {
             int start = _pos;
             while (_pos < text.Length && Uri.IsHexDigit(text[_pos]) && DigitValue(text[_pos]) < radix) _pos++;
-            if (_pos == start) throw new AsmException($"Número mal escrito en «{text.Trim()}».");
+            if (_pos == start) throw new AsmException(Loc.T($"Número mal escrito en «{text.Trim()}».", $"Badly written number in «{text.Trim()}»."));
             return Convert.ToInt32(text[start.._pos], radix);
         }
 
@@ -707,7 +707,7 @@ public static partial class Z80Assembler
             }
             catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentException)
             {
-                throw new AsmException($"Número mal escrito: «{token}».");
+                throw new AsmException(Loc.T($"Número mal escrito: «{token}».", $"Badly written number: «{token}»."));
             }
         }
 

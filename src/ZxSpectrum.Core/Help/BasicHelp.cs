@@ -50,15 +50,17 @@ public sealed record HelpError
     public int Number => Code[0] is >= '0' and <= '9' ? Code[0] - '0' : Code[0] - 'A' + 10;
 }
 
-/// <summary>The BASIC reference shipped with the program (Help/basic-help.json).</summary>
+/// <summary>The BASIC reference shipped with the program (Help/*.json in Spanish, Help/en/*.json in English).</summary>
 public sealed class BasicHelp
 {
-    private static readonly Lazy<BasicHelp> Shared = new(Load);
+    private static readonly Lazy<BasicHelp> Spanish = new(() => Load(Language.Spanish));
+    private static readonly Lazy<BasicHelp> English = new(() => Load(Language.English));
     private readonly Dictionary<string, HelpEntry> _byId;
     private readonly Dictionary<string, HelpEntry> _byKeyword;
     private readonly Dictionary<string, HelpError> _errors;
 
-    public static BasicHelp Instance => Shared.Value;
+    /// <summary>The reference in the current language (<see cref="Loc.Current"/>).</summary>
+    public static BasicHelp Instance => Loc.IsEnglish ? English.Value : Spanish.Value;
 
     public IReadOnlyList<HelpEntry> Entries { get; }
     public IReadOnlyList<HelpError> Errors { get; }
@@ -84,16 +86,15 @@ public sealed class BasicHelp
         AllowTrailingCommas = true,
     };
 
-    private const string ResourcePrefix = "ZxSpectrum.Core.Help.";
-
-    /// <summary>Loads and merges every Help/*.json file embedded in the assembly (one per topic).</summary>
-    public static BasicHelp Load()
+    /// <summary>Loads and merges every help file of a language embedded in the assembly (one per topic).</summary>
+    public static BasicHelp Load(Language language)
     {
+        string prefix = $"ZxSpectrum.Core.Help.{Loc.Code(language)}.";
         var assembly = Assembly.GetExecutingAssembly();
         var entries = new List<HelpEntry>();
         var errors = new List<HelpError>();
         foreach (string name in assembly.GetManifestResourceNames()
-                     .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
+                     .Where(n => n.StartsWith(prefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
                      .Order(StringComparer.Ordinal))
         {
             using var stream = assembly.GetManifestResourceStream(name)!;
@@ -105,10 +106,10 @@ public sealed class BasicHelp
             }
             catch (JsonException ex)
             {
-                throw new InvalidOperationException($"La ayuda {name[ResourcePrefix.Length..]} no es JSON válido: {ex.Message}", ex);
+                throw new InvalidOperationException(Loc.T($"La ayuda {name[prefix.Length..]} no es JSON válido: {ex.Message}", $"The help file {name[prefix.Length..]} is not valid JSON: {ex.Message}"), ex);
             }
         }
-        if (entries.Count == 0) throw new InvalidOperationException("No se encuentra la referencia de BASIC embebida.");
+        if (entries.Count == 0) throw new InvalidOperationException(Loc.T("No se encuentra la referencia de BASIC embebida.", "The embedded BASIC reference cannot be found."));
         return new BasicHelp(entries, errors);
     }
 

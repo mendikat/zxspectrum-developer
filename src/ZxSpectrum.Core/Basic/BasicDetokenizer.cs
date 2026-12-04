@@ -22,7 +22,7 @@ public static class BasicDetokenizer
 
         if (prog < 0x5C00 || vars < prog || vars > 0xFFFF)
         {
-            notes.Add("Las variables del sistema PROG/VARS no son válidas: el snapshot no parece contener un programa BASIC.");
+            notes.Add(Loc.T("Las variables del sistema PROG/VARS no son válidas: el snapshot no parece contener un programa BASIC.", "The PROG/VARS system variables are not valid: the snapshot does not seem to contain a BASIC program."));
             return new DetokenizeResult("", 0, notes);
         }
 
@@ -38,13 +38,13 @@ public static class BasicDetokenizer
             int bodyEnd = bodyStart + length;
             if (bodyEnd > vars)
             {
-                notes.Add($"La línea {number} está cortada (su longitud sale del área del programa).");
+                notes.Add(Loc.T($"La línea {number} está cortada (su longitud sale del área del programa).", $"Line {number} is truncated (its length goes past the program area)."));
                 bodyEnd = vars;
             }
             if (number > BasicCompiler.MaxLineNumber)
-                notes.Add($"La línea {number} supera 9999 (truco de protección); habrá que renumerarla.");
+                notes.Add(Loc.T($"La línea {number} supera 9999 (truco de protección); habrá que renumerarla.", $"Line {number} is above 9999 (a protection trick); it will have to be renumbered."));
             if (number == 0)
-                notes.Add("Hay una línea 0 (truco habitual para que no se pueda editar en el Spectrum).");
+                notes.Add(Loc.T("Hay una línea 0 (truco habitual para que no se pueda editar en el Spectrum).", "There is a line 0 (a common trick so it cannot be edited on the Spectrum)."));
 
             source.Append(number).Append(' ');
             source.Append(new LineWriter(memory, number, notes).Write(bodyStart, bodyEnd));
@@ -53,7 +53,7 @@ public static class BasicDetokenizer
             pos = bodyEnd;
         }
 
-        if (lines == 0) notes.Add("El snapshot no contiene ningún programa BASIC.");
+        if (lines == 0) notes.Add(Loc.T("El snapshot no contiene ningún programa BASIC.", "The snapshot does not contain any BASIC program."));
         return new DetokenizeResult(source.ToString(), lines, notes.Distinct().ToList());
     }
 
@@ -120,17 +120,17 @@ public static class BasicDetokenizer
 
                     case 0xA3 or 0xA4:
                         AppendKeyword(b);
-                        notes.Add("El programa usa comandos del 128K (SPECTRUM/PLAY), que no existen en el 48K.");
+                        notes.Add(Loc.T("El programa usa comandos del 128K (SPECTRUM/PLAY), que no existen en el 48K.", "The program uses 128K commands (SPECTRUM/PLAY), which do not exist on the 48K."));
                         i++;
                         break;
 
                     case >= 0x10 and <= 0x15: // INK/PAPER/... control code + 1 parameter (coloured listings)
-                        notes.Add("Se han quitado códigos de color incrustados en el listado (no afectan a la ejecución).");
+                        notes.Add(Loc.T("Se han quitado códigos de color incrustados en el listado (no afectan a la ejecución).", "Colour codes embedded in the listing have been removed (they do not affect execution)."));
                         i += 2;
                         break;
 
                     case 0x16 or 0x17: // AT / TAB control code + 2 parameters
-                        notes.Add("Se han quitado códigos AT/TAB incrustados en el listado (no afectan a la ejecución).");
+                        notes.Add(Loc.T("Se han quitado códigos AT/TAB incrustados en el listado (no afectan a la ejecución).", "AT/TAB codes embedded in the listing have been removed (they do not affect execution)."));
                         i += 3;
                         break;
 
@@ -231,8 +231,8 @@ public static class BasicDetokenizer
             if (!same)
             {
                 string real = FormatNumber(actual);
-                notes.Add($"Línea {lineNumber}: el listado muestra '{literal}' pero el valor guardado es {real} " +
-                          "(número oculto, truco de protección). Se ha puesto el valor real.");
+                notes.Add(Loc.T($"Línea {lineNumber}: el listado muestra '{literal}' pero el valor guardado es {real} ", $"Line {lineNumber}: the listing shows '{literal}' but the stored value is {real} ") +
+                          Loc.T("(número oculto, truco de protección). Se ha puesto el valor real.", "(hidden number, a protection trick). The real value has been used."));
                 _sb.Length = _numberStart;
                 if (_afterBin)
                 {
