@@ -16,7 +16,7 @@ public sealed record ArchiveProgram(string Path, byte[] Data)
 }
 
 /// <summary>
-/// A .zip from a game collection: the snapshots and tapes it holds (.z80, .sna, .tap, .tzx), plus the
+/// A .zip from a game collection: the snapshots and tapes it holds (.z80, .sna, .szx, .tap, .tzx), plus the
 /// screenshot (.scr) and the notes (.txt) that collections usually put beside them.
 /// </summary>
 public sealed class SpectrumArchive
@@ -27,7 +27,7 @@ public sealed class SpectrumArchive
     // Nothing for the Spectrum comes close: anything bigger is not what we are looking for (or a zip bomb).
     private const long MaxEntrySize = 4 * 1024 * 1024;
 
-    private static readonly string[] ProgramExtensions = [".z80", ".sna", ".tap", ".tzx"];
+    private static readonly string[] ProgramExtensions = [".z80", ".sna", ".szx", ".tap", ".tzx"];
 
     public required IReadOnlyList<ArchiveProgram> Programs { get; init; }
 

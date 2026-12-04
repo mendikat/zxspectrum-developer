@@ -82,7 +82,7 @@
                     <MenuItem Header="{l:T '(ninguna)', '(none)'}" IsEnabled="False" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="{l:T '_Importar snapshot o cinta (.z80, .sna, .tap, .tzx, .zip)...', '_Import snapshot or tape (.z80, .sna, .tap, .tzx, .zip)...'}" Command="local:IdeCommands.ImportSnapshot">
+                <MenuItem Header="{l:T '_Importar snapshot o cinta (.z80, .sna, .szx, .tap, .tzx, .zip)...', '_Import snapshot or tape (.z80, .sna, .szx, .tap, .tzx, .zip)...'}" Command="local:IdeCommands.ImportSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
@@ -220,7 +220,7 @@
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{l:T 'Desensamblar el _programa en código máquina...', 'Disassemble the machine code _program...'}" Command="local:IdeCommands.DisassembleSnapshot" InputGestureText="Ctrl+F8"
-                          ToolTip="{l:T 'Código fuente del programa: del .z80/.sna importado sigue el flujo desde el PC, la interrupción, la pila y los USR del BASIC; sin snapshot (una cinta, un cargador), la memoria del Spectrum desde los USR del BASIC', 'Source code of the program: for an imported .z80/.sna it follows the flow from the PC, the interrupt, the stack and the BASIC USRs; without a snapshot (a tape, a loader), the Spectrum memory from the BASIC USRs'}">
+                          ToolTip="{l:T 'Código fuente del programa: del .z80/.sna/.szx importado sigue el flujo desde el PC, la interrupción, la pila y los USR del BASIC; sin snapshot (una cinta, un cargador), la memoria del Spectrum desde los USR del BASIC', 'Source code of the program: for an imported .z80/.sna/.szx it follows the flow from the PC, the interrupt, the stack and the BASIC USRs; without a snapshot (a tape, a loader), the Spectrum memory from the BASIC USRs'}">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Foreground="{StaticResource IconYellow}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{l:T '_Registros de la CPU...', 'CPU _Registers...'}" Click="CpuRegisters_Click">
@@ -272,7 +272,7 @@
                         <TextBlock Text="{l:T 'Guardar', 'Save'}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.ImportSnapshot" ToolTip="{l:T 'Importar snapshot .z80 / .sna o cinta .tap / .tzx, también dentro de un .zip (Ctrl+I)', 'Import a .z80 / .sna snapshot or a .tap / .tzx tape, also inside a .zip (Ctrl+I)'}">
+                <Button Style="{StaticResource ToolButton}" Command="local:IdeCommands.ImportSnapshot" ToolTip="{l:T 'Importar snapshot .z80 / .sna / .szx o cinta .tap / .tzx, también dentro de un .zip (Ctrl+I)', 'Import a .z80 / .sna / .szx snapshot or a .tap / .tzx tape, also inside a .zip (Ctrl+I)'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource ToolGlyph}" Text="&#xE8B5;" Foreground="{StaticResource IconCyan}" />
                         <TextBlock Text="{l:T 'Importar .z80', 'Import .z80'}" />

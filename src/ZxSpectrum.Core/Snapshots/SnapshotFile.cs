@@ -2,7 +2,7 @@ using ZxSpectrum.Core.Machine;
 
 namespace ZxSpectrum.Core.Snapshots;
 
-/// <summary>A snapshot loaded from disk (.z80 or .sna).</summary>
+/// <summary>A snapshot loaded from disk (.z80, .sna or .szx).</summary>
 public sealed class SnapshotFile
 {
     /// <summary>64 KB image: 48K ROM + the RAM visible at 0x4000-0xFFFF (for 128K: banks 5, 2 and the paged one).</summary>
@@ -23,6 +23,7 @@ public sealed class SnapshotFile
     {
         ".z80" => Z80Snapshot.Read(data),
         ".sna" => SnaSnapshot.Read(data),
+        ".szx" => SzxSnapshot.Read(data),
         _ => throw new InvalidDataException(Loc.T($"Formato de snapshot no soportado: {extension}", $"Unsupported snapshot format: {extension}")),
     };
 

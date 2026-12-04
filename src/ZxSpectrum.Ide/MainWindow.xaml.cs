@@ -38,11 +38,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private static readonly string AppVersion =
         typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
     private static string FileFilter => Loc.T("Programas BASIC (*.bas)|*.bas|Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*", "BASIC programs (*.bas)|*.bas|Text files (*.txt)|*.txt|All files (*.*)|*.*");
-    private static string OpenFilter => Loc.T("Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip|", "Programs, snapshots and tapes (*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.tap;*.tzx;*.zip|") +
-                                      Loc.T("Programas BASIC (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|", "BASIC programs (*.bas)|*.bas|Snapshots (*.z80;*.sna)|*.z80;*.sna|") +
+    private static string OpenFilter => Loc.T("Programas, snapshots y cintas (*.bas;*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip|", "Programs, snapshots and tapes (*.bas;*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip)|*.bas;*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip|") +
+                                      Loc.T("Programas BASIC (*.bas)|*.bas|Snapshots (*.z80;*.sna;*.szx)|*.z80;*.sna;*.szx|", "BASIC programs (*.bas)|*.bas|Snapshots (*.z80;*.sna;*.szx)|*.z80;*.sna;*.szx|") +
                                       Loc.T("Cintas (*.tap;*.tzx)|*.tap;*.tzx|Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*", "Tapes (*.tap;*.tzx)|*.tap;*.tzx|Archives (*.zip)|*.zip|All files (*.*)|*.*");
-    private static string SnapshotFilter => Loc.T("Snapshots y cintas de Spectrum (*.z80;*.sna;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.tap;*.tzx;*.zip|", "Spectrum snapshots and tapes (*.z80;*.sna;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.tap;*.tzx;*.zip|") +
-                                          Loc.T("Snapshots (*.z80;*.sna)|*.z80;*.sna|Cintas (*.tap;*.tzx)|*.tap;*.tzx|", "Snapshots (*.z80;*.sna)|*.z80;*.sna|Tapes (*.tap;*.tzx)|*.tap;*.tzx|") +
+    private static string SnapshotFilter => Loc.T("Snapshots y cintas de Spectrum (*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip|", "Spectrum snapshots and tapes (*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip)|*.z80;*.sna;*.szx;*.tap;*.tzx;*.zip|") +
+                                          Loc.T("Snapshots (*.z80;*.sna;*.szx)|*.z80;*.sna;*.szx|Cintas (*.tap;*.tzx)|*.tap;*.tzx|", "Snapshots (*.z80;*.sna;*.szx)|*.z80;*.sna;*.szx|Tapes (*.tap;*.tzx)|*.tap;*.tzx|") +
                                           Loc.T("Comprimidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*", "Archives (*.zip)|*.zip|All files (*.*)|*.*");
     private const int DefaultRamTop = 65367;
 
@@ -1127,7 +1127,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private void OpenPath(string path)
     {
         string extension = Path.GetExtension(path).ToLowerInvariant();
-        if (extension is ".z80" or ".sna")
+        if (extension is ".z80" or ".sna" or ".szx")
         {
             ImportSnapshot(path);
             return;
@@ -1188,7 +1188,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         switch (archive.Programs.Count)
         {
             case 0:
-                DarkMessageBox.Show(this, Loc.T($"{Path.GetFileName(path)} no contiene ningún snapshot (.z80, .sna) ni cinta (.tap, .tzx).", $"{Path.GetFileName(path)} does not contain any snapshot (.z80, .sna) or tape (.tap, .tzx)."),
+                DarkMessageBox.Show(this, Loc.T($"{Path.GetFileName(path)} no contiene ningún snapshot (.z80, .sna, .szx) ni cinta (.tap, .tzx).", $"{Path.GetFileName(path)} does not contain any snapshot (.z80, .sna, .szx) or tape (.tap, .tzx)."),
                     AppName, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             case 1:
@@ -1306,7 +1306,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         return true;
     }
 
-    /// <summary>Loads a .z80/.sna, puts its BASIC program in the editor and prepares its memory.</summary>
+    /// <summary>Loads a .z80/.sna/.szx, puts its BASIC program in the editor and prepares its memory.</summary>
     private void ImportSnapshot(string path) => ImportSnapshot(path, Path.GetFileName(path), () => SnapshotFile.Load(path));
 
     /// <param name="path">File opened (it goes to the recent list): the snapshot itself or the .zip that holds it.</param>

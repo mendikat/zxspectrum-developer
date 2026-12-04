@@ -162,6 +162,111 @@ public class SnapshotTests
     }
 
     [Fact]
+    public void Szx_WriteThenRead_KeepsMemoryAndRegisters()
+    {
+        var zx = WithProgram("10 PRINT \"HOLA\": GO TO 10");
+        zx.TypeRun();
+        for (int i = 0; i < 30; i++) zx.RunFrame();
+        var state = zx.SaveSnapshot() with { BorderColor = 3 };
+
+        var data = SzxSnapshot.Write(state);
+        var loaded = SnapshotFile.Load(data, ".SZX");
+
+        Assert.Equal("ZXST", System.Text.Encoding.ASCII.GetString(data, 0, 4));
+        Assert.True(data.Length < 0xC000, "The RAM pages should be compressed");
+        Assert.Equal(".szx v1.4", loaded.Format);
+        Assert.Equal("48K", loaded.Hardware);
+        Assert.False(loaded.Is128K);
+        Assert.Equal(state.Memory, loaded.Memory);
+        Assert.Equal(state with { Memory = loaded.State.Memory }, loaded.State);
+        Assert.Equal("10 PRINT \"HOLA\": GO TO 10\n", BasicDetokenizer.Detokenize(loaded.Memory).Source);
+    }
+
+    /// <summary>A .szx block: id, 32-bit length and data.</summary>
+    private static IEnumerable<byte> SzxBlock(string id, byte[] data) =>
+        System.Text.Encoding.ASCII.GetBytes(id).Concat(BitConverter.GetBytes((uint)data.Length)).Concat(data);
+
+    private static byte[] SzxPage(int page, byte[] memory, int address) =>
+        [0, 0, (byte)page, .. memory.AsSpan(address, 0x4000)]; // uncompressed
+
+    [Fact]
+    public void Szx_ReadsUncompressedPagesAndSkipsUnknownBlocks()
+    {
+        // As another emulator could save it: version 1.3 registers (no MEMPTR), blocks we do not use,
+        // and uncompressed pages in any order.
+        var state = WithProgram("10 BEEP 1,0").SaveSnapshot();
+        var regs = new byte[35];
+        regs[22] = (byte)state.PC; regs[23] = (byte)(state.PC >> 8);
+        regs[20] = (byte)state.SP; regs[21] = (byte)(state.SP >> 8);
+        regs[26] = regs[27] = 1;
+        regs[28] = 1;
+        byte[] data =
+        [
+            .. "ZXST"u8, 1, 3, 1, 0,
+            .. SzxBlock("CRTR", new byte[36]),
+            .. SzxBlock("KEYB", new byte[5]),
+            .. SzxBlock("RAMP", SzxPage(0, state.Memory, 0xC000)),
+            .. SzxBlock("Z80R", regs),
+            .. SzxBlock("SPCR", [2, 0, 0, 2, 0, 0, 0, 0]),
+            .. SzxBlock("RAMP", SzxPage(5, state.Memory, 0x4000)),
+            .. SzxBlock("RAMP", SzxPage(2, state.Memory, 0x8000)),
+        ];
+
+        var loaded = SzxSnapshot.Read(data);
+
+        Assert.Equal(".szx v1.3", loaded.Format);
+        Assert.Equal(state.Memory, loaded.Memory);
+        Assert.Equal(state.PC, loaded.State.PC);
+        Assert.Equal(state.SP, loaded.State.SP);
+        Assert.True(loaded.State.IFF1);
+        Assert.Equal(1, loaded.State.InterruptMode);
+        Assert.Equal(2, loaded.State.BorderColor);
+    }
+
+    [Fact]
+    public void Szx_128K_ShowsThePagedBankAndCannotBeResumed()
+    {
+        var memory = new byte[0x10000];
+        memory[0xC000] = 7; // marks the page placed at 0xC000
+        var regs = new byte[37];
+        byte[] data =
+        [
+            .. "ZXST"u8, 1, 4, 2 /* 128K */, 0,
+            .. SzxBlock("Z80R", regs),
+            .. SzxBlock("SPCR", [0, 3 /* bank 3 paged in */, 0, 0, 0, 0, 0, 0]),
+            .. SzxBlock("RAMP", SzxPage(5, memory, 0x4000)),
+            .. SzxBlock("RAMP", SzxPage(2, memory, 0x4000)),
+            .. SzxBlock("RAMP", SzxPage(0, memory, 0x4000)),
+            .. SzxBlock("RAMP", SzxPage(3, memory, 0xC000)),
+        ];
+
+        var loaded = SzxSnapshot.Read(data);
+
+        Assert.True(loaded.Is128K);
+        Assert.Equal("128K", loaded.Hardware);
+        Assert.Equal(7, loaded.Memory[0xC000]);
+    }
+
+    [Theory]
+    [InlineData(new byte[] { (byte)'Z', (byte)'X', (byte)'S', (byte)'X', 1, 4, 1, 0 })] // bad signature
+    [InlineData(new byte[] { (byte)'Z', (byte)'X', (byte)'S', (byte)'T', 1, 4, 1, 0 })] // no Z80R block
+    [InlineData(new byte[] { (byte)'Z', (byte)'X', (byte)'S', (byte)'T', 1, 4, 1, 0, (byte)'Z', (byte)'8', (byte)'0', (byte)'R', 37, 0, 0, 0, 1 })] // truncated
+    public void Szx_RejectsDamagedFiles(byte[] data) =>
+        Assert.Throws<InvalidDataException>(() => SzxSnapshot.Read(data));
+
+    [Fact]
+    public void Szx_ResumedSnapshot_KeepsRunning()
+    {
+        var zx = WithProgram("10 PRINT \"ABC\"");
+        var other = new Spectrum48();
+        other.RestoreSnapshot(SzxSnapshot.Read(SzxSnapshot.Write(zx.SaveSnapshot())).State);
+        other.TypeRun();
+        for (int i = 0; i < 60; i++) other.RunFrame();
+
+        Assert.Equal("ABC", ScreenText.Read(other.Memory)[0]);
+    }
+
+    [Fact]
     public void ResumedSnapshot_KeepsRunning()
     {
         var zx = WithProgram("10 PRINT \"ABC\"");
