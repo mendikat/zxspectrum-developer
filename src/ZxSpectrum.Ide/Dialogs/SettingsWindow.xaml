@@ -30,6 +30,45 @@
                 </StackPanel>
             </TabItem>
 
+            <TabItem x:Name="JoystickTab" Header="Joystick">
+                <StackPanel x:Name="JoystickChoices" Margin="6,14,6,6">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedText}" Margin="0,0,0,12"
+                               Text="{l:T 'El joystick se maneja con las flechas y Ctrl izq. mientras la pantalla del Spectrum tiene el teclado (clic en ella o F6). Elige el tipo que indique el juego.', 'The joystick is played with the arrows and left Ctrl while the Spectrum screen has the keyboard (click on it or F6). Choose the type the game says.'}" />
+                    <RadioButton GroupName="Joystick" Tag="None" Margin="0,0,0,8"
+                                 Content="{l:T 'Ninguno (flechas = CAPS SHIFT + 5 6 7 8, para editar)', 'None (arrows = CAPS SHIFT + 5 6 7 8, for editing)'}" />
+                    <RadioButton GroupName="Joystick" Tag="Cursor" Margin="0,0,0,8"
+                                 Content="{l:T 'Cursor (teclas 5 6 7 8 y 0)', 'Cursor (keys 5 6 7 8 and 0)'}" />
+                    <RadioButton GroupName="Joystick" Tag="Kempston" Margin="0,0,0,8" Content="Kempston (IN 31)" />
+                    <RadioButton GroupName="Joystick" Tag="Sinclair1" Margin="0,0,0,8"
+                                 Content="{l:T 'Sinclair 1 (teclas 6 7 8 9 0)', 'Sinclair 1 (keys 6 7 8 9 0)'}" />
+                    <RadioButton GroupName="Joystick" Tag="Sinclair2" Margin="0,0,0,8"
+                                 Content="{l:T 'Sinclair 2 (teclas 1 2 3 4 5)', 'Sinclair 2 (keys 1 2 3 4 5)'}" />
+                    <TextBlock FontSize="12" Foreground="{StaticResource MutedText}" Margin="0,4,0,0"
+                               Text="{l:T 'Más detalles en Ayuda → Joystick.', 'More details in Help → Joystick.'}" />
+                </StackPanel>
+            </TabItem>
+
+            <TabItem x:Name="SoundTab" Header="{l:T 'Sonido', 'Sound'}">
+                <StackPanel Margin="6,14,6,6">
+                    <CheckBox x:Name="SoundBox" Content="{l:T 'Activar el sonido del Spectrum', 'Turn on the Spectrum sound'}" />
+                    <TextBlock x:Name="SoundHint" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedText}" Margin="0,8,0,0"
+                               Text="{l:T 'El altavoz (BEEP y los efectos de los juegos) y, con la carga real, el sonido de la cinta. Solo suena a velocidad normal (x1).', 'The speaker (BEEP and the game effects) and, with real loading, the sound of the tape. It only plays at normal speed (x1).'}" />
+                </StackPanel>
+            </TabItem>
+
+            <TabItem x:Name="CassetteTab" Header="Cassette">
+                <StackPanel Margin="6,14,6,6">
+                    <RadioButton x:Name="FastTapeBox" GroupName="Tape" Margin="0,0,0,4"
+                                 Content="{l:T 'Carga rápida', 'Fast loading'}" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedText}" Margin="20,0,0,12"
+                               Text="{l:T 'Los bloques normales se cargan al instante y los de cargadores propios (turbo) a toda velocidad. Lo más cómodo para programar.', 'Normal blocks load instantly and those of custom (turbo) loaders at full speed. The handiest while programming.'}" />
+                    <RadioButton x:Name="RealTapeBox" GroupName="Tape" Margin="0,0,0,4"
+                                 Content="{l:T 'Carga real, como un Spectrum de verdad', 'Real loading, like a real Spectrum'}" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedText}" Margin="20,0,0,0"
+                               Text="{l:T 'A la velocidad original (unos 5 minutos para un juego de 48K), con el sonido de la cinta y las franjas de colores en el borde. La barra de velocidad de la CPU la acelera, sin sonido.', 'At the original speed (about 5 minutes for a 48K game), with the sound of the tape and the colour stripes on the border. The CPU speed slider speeds it up, with no sound.'}" />
+                </StackPanel>
+            </TabItem>
+
             <TabItem x:Name="LlmTab" Header="{l:T 'Configuración LLM', 'LLM settings'}">
                 <StackPanel Margin="6,14,6,6">
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedText}" Margin="0,0,0,14"

@@ -78,6 +78,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     private SnapshotFile? _snapshot;
     private string _snapshotName = "";
     private TapeFile? _tape; // tape in the cassette player (.tap / .tzx)
+    private EmulatorOptions _options = new(); // joystick, sound and cassette (File → Settings)
     private string _tapeName = "";
     private int _tapeStart; // block the tape head was put at
     private bool _tapeLoading;
@@ -133,14 +134,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         _emulator = new EmulatorHost();
         _emulator.FrameReady += OnFrameReady;
         _emulator.AudioFrame = _audio.Push;
-        _emulator.Joystick = JoystickType.Cursor; // matches the item checked in the menu
+        _options = EmulatorSettings.Load();
+        _emulator.Joystick = _options.Joystick;
+        _emulator.RealTapeLoading = _options.RealTapeLoading;
+        _audio.Muted = !_options.Sound;
         _glyphs.SetUdgs(_emulator.DefaultUdgs());
-        if (!_audio.IsAvailable)
-        {
-            SoundItem.IsChecked = false;
-            SoundItem.IsEnabled = false;
-            SoundItem.Header = Loc.T("Sonido (no hay dispositivo de audio)", "Sound (no audio device)");
-        }
 
         SetDocument(Samples.Demo, null);
         string[] args = Environment.GetCommandLineArgs();
@@ -476,18 +474,25 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         _ => Loc.T("ninguno", "none"),
     };
 
-    private void Joystick_Click(object sender, RoutedEventArgs e)
+    /// <summary>Applies the options chosen in the Settings window (Joystick, Sound and Cassette tabs).</summary>
+    private void ApplyOptions(EmulatorOptions options)
     {
-        if (sender is not MenuItem { Tag: string tag }) return;
-        SetJoystick(Enum.Parse<JoystickType>(tag));
+        var old = _options;
+        _options = options;
+        _audio.Muted = !options.Sound;
+        _emulator.RealTapeLoading = options.RealTapeLoading;
+        if (options.Joystick != old.Joystick) SetJoystick(options.Joystick);
+        else if (options.RealTapeLoading != old.RealTapeLoading)
+            StatusText.Text = options.RealTapeLoading
+                ? Loc.T("Carga real de cinta: velocidad original, sonido y franjas en el borde.",
+                    "Real tape loading: original speed, sound and border stripes.")
+                : Loc.T("Carga rápida de cinta.", "Fast tape loading.");
     }
 
     private void SetJoystick(JoystickType type)
     {
         _emulator.Joystick = type;
         _joystickHeld = JoystickInput.None;
-        foreach (var item in JoystickMenu.Items.OfType<MenuItem>())
-            item.IsChecked = item.Tag is string tag && tag == type.ToString();
         StatusText.Text = type switch
         {
             JoystickType.None => Loc.T("Sin joystick: las flechas mueven el cursor del editor del Spectrum (CAPS SHIFT + 5 6 7 8) y Ctrl izq. es SYMBOL SHIFT.", "No joystick: the arrows move the Spectrum editor cursor (CAPS SHIFT + 5 6 7 8) and left Ctrl is SYMBOL SHIFT."),
@@ -891,7 +896,11 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         if (_tape != null)
         {
             bool loading = _emulator.IsTapeLoading;
-            if (loading) StatusText.Text = Loc.T("Cargando de la cinta a toda velocidad…", "Loading from the tape at full speed…");
+            if (loading)
+                StatusText.Text = _emulator.RealTapeLoading
+                    ? Loc.T($"Cargando de la cinta… (bloque {_emulator.TapeBlock + 1} de {_tape.Blocks.Count})",
+                        $"Loading from the tape… (block {_emulator.TapeBlock + 1} of {_tape.Blocks.Count})")
+                    : Loc.T("Cargando de la cinta a toda velocidad…", "Loading from the tape at full speed…");
             else if (_tapeLoading) StatusText.Text = Loc.T("La cinta se ha parado.", "The tape has stopped.");
             _tapeLoading = loading;
             if (loading) return;
@@ -1426,8 +1435,6 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         return true;
     }
 
-    private void SoundItem_Click(object sender, RoutedEventArgs e) => _audio.Muted = !SoundItem.IsChecked;
-
     private bool ConfirmDiscardChanges()
     {
         if (!_isDirty) return true;
@@ -1595,12 +1602,13 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
 
     private bool OpenSettings(bool showLlm)
     {
-        var window = new SettingsWindow(showLlm) { Owner = this };
+        var window = new SettingsWindow(_options, _audio.IsAvailable, showLlm) { Owner = this };
         bool saved = window.ShowDialog() == true;
         if (saved)
         {
             Chat.RefreshConfig();
             StatusText.Text = Loc.T("Configuración guardada.", "Settings saved.");
+            ApplyOptions(window.Options);
             if (window.LanguageChanged) OfferRestart();
         }
         return saved;

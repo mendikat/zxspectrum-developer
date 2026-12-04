@@ -110,7 +110,7 @@
                     the keyboard, with <Run FontFamily="Consolas" Text="INKEY$" /> or <Run FontFamily="Consolas" Text="IN" />.
                 </TextBlock>
                 <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}" l:Lang.Only="en">
-                    Choose the type in Run → Joystick (the one the game says). With a joystick on, SYMBOL SHIFT is right Ctrl
+                    Choose the type in File → Settings → Joystick (the one the game says). With a joystick on, SYMBOL SHIFT is right Ctrl
                     or right Shift; with «None», the arrows are CAPS SHIFT + 5 6 7 8, to move the Spectrum editor cursor.
                 </TextBlock>
                 <TextBlock Style="{StaticResource Para}" l:Lang.Only="es">
@@ -123,7 +123,7 @@
                     el teclado, con <Run FontFamily="Consolas" Text="INKEY$" /> o <Run FontFamily="Consolas" Text="IN" />.
                 </TextBlock>
                 <TextBlock Style="{StaticResource Para}" Foreground="{StaticResource MutedText}" l:Lang.Only="es">
-                    Elige el tipo en Ejecutar → Joystick (el que indique el juego). Con joystick activo, SYMBOL SHIFT es Ctrl dcha.
+                    Elige el tipo en Archivo → Configuración → Joystick (el que indique el juego). Con joystick activo, SYMBOL SHIFT es Ctrl dcha.
                     o Mayús dcha.; con «Ninguno», las flechas son CAPS SHIFT + 5 6 7 8, para mover el cursor del editor del Spectrum.
                 </TextBlock>
             </StackPanel>

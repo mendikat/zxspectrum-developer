@@ -145,6 +145,17 @@
                 <MenuItem x:Name="ColorSyntaxItem" Header="{l:T 'C_olorear la sintaxis BASIC', 'C_olour BASIC Syntax'}" IsCheckable="True" IsChecked="True"
                           Click="ColorSyntaxItem_Click" />
             </MenuItem>
+            <MenuItem Header="{l:T '_Ver', '_View'}">
+                <MenuItem Header="{l:T 'Ir a la _pantalla (teclado)', 'Go to the _screen (keyboard)'}" Command="local:IdeCommands.FocusTv">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:T 'Ir al _editor', 'Go to the _editor'}" Command="local:IdeCommands.FocusEditor">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:T 'Pantalla _completa', '_Full Screen'}" Command="local:IdeCommands.FullScreen" InputGestureText="F11">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE740;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
             <MenuItem Header="{l:T '_Ejecutar', '_Run'}">
                 <MenuItem Header="{l:T '_Ejecutar programa', '_Run Program'}" Command="local:IdeCommands.Run">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
@@ -181,15 +192,6 @@
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" Foreground="{StaticResource IconGray}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
-                <MenuItem x:Name="JoystickMenu" Header="{l:T '_Joystick (flechas + Ctrl izq.)', '_Joystick (arrows + left Ctrl)'}">
-                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7FC;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
-                    <MenuItem Header="{l:T '_Ninguno (flechas = CAPS SHIFT + 5 6 7 8, para editar)', '_None (arrows = CAPS SHIFT + 5 6 7 8, for editing)'}" Tag="None" Click="Joystick_Click" />
-                    <MenuItem Header="{l:T '_Cursor (teclas 5 6 7 8 y 0)', '_Cursor (keys 5 6 7 8 and 0)'}" Tag="Cursor" IsChecked="True" Click="Joystick_Click" />
-                    <MenuItem Header="_Kempston (IN 31)" Tag="Kempston" Click="Joystick_Click" />
-                    <MenuItem Header="{l:T 'Sinclair _1 (teclas 6 7 8 9 0)', 'Sinclair _1 (keys 6 7 8 9 0)'}" Tag="Sinclair1" Click="Joystick_Click" />
-                    <MenuItem Header="{l:T 'Sinclair _2 (teclas 1 2 3 4 5)', 'Sinclair _2 (keys 1 2 3 4 5)'}" Tag="Sinclair2" Click="Joystick_Click" />
-                </MenuItem>
-                <Separator />
                 <MenuItem Header="{l:T 'Reanudar el _snapshot importado tal cual / volver a cargar la cinta', 'Resume the imported _snapshot as it was / reload the tape'}" Command="local:IdeCommands.ResumeSnapshot">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Foreground="{StaticResource IconCyan}" /></MenuItem.Icon>
                 </MenuItem>
@@ -201,18 +203,6 @@
                 <Separator />
                 <MenuItem Header="{l:T '_Introducir POKEs (trucos)...', 'Enter _POKEs (cheats)...'}" Command="local:IdeCommands.Pokes" InputGestureText="F9">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
-                </MenuItem>
-                <Separator />
-                <MenuItem x:Name="SoundItem" Header="{l:T 'S_onido', 'S_ound'}" IsCheckable="True" IsChecked="True" Click="SoundItem_Click" />
-                <Separator />
-                <MenuItem Header="{l:T 'Ir a la _pantalla (teclado)', 'Go to the _screen (keyboard)'}" Command="local:IdeCommands.FocusTv">
-                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
-                </MenuItem>
-                <MenuItem Header="{l:T 'Ir al _editor', 'Go to the _editor'}" Command="local:IdeCommands.FocusEditor">
-                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" Foreground="{StaticResource IconBlue}" /></MenuItem.Icon>
-                </MenuItem>
-                <MenuItem Header="{l:T 'Pantalla _completa', '_Full Screen'}" Command="local:IdeCommands.FullScreen" InputGestureText="F11">
-                    <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE740;" Foreground="{StaticResource IconGreen}" /></MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="{l:T '_Gráficos', '_Graphics'}">

@@ -21,6 +21,41 @@ public static class ScreenRenderer
     public static int PixelAddress(int y, int column) =>
         0x4000 | ((y & 0xC0) << 5) | ((y & 0x07) << 8) | ((y & 0x38) << 2) | column;
 
+    // Timing of the 48K ULA: 224 T-states per scan line, two pixels per T-state, and the first
+    // pixel of the paper drawn at T-state 14336 of the frame.
+    private const int TStatesPerLine = 224;
+    private const int FirstPaperPixel = 14336;
+
+    /// <summary>T-state of the frame at which the beam draws the pixel (x, y) of the picture (border included).</summary>
+    public static int TStateAt(int x, int y) =>
+        FirstPaperPixel + (y - BorderY) * TStatesPerLine + ((x - BorderX) >> 1);
+
+    /// <summary>
+    /// Like <see cref="Render(byte[], int, bool, int[])"/>, but the border follows its changes during
+    /// the frame: the colour of each border pixel is the one the border had when the beam drew it,
+    /// which shows the stripes of the tape loaders and of the programs that change it quickly.
+    /// </summary>
+    public static void Render(byte[] memory, BorderTimeline border, bool flashInverted, int[] pixels)
+    {
+        Render(memory, border.StartColor, flashInverted, pixels);
+        var changes = border.Changes;
+        if (changes.Length == 0) return;
+
+        int next = 0, color = Palette[border.StartColor & 7];
+        for (int y = 0; y < Height; y++)
+        {
+            int row = y * Width;
+            bool paperLine = y >= BorderY && y < BorderY + 192;
+            for (int x = 0; x < Width; x++)
+            {
+                if (paperLine && x == BorderX) x += 256;
+                int t = TStateAt(x, y);
+                while (next < changes.Length && changes[next].TState <= t) color = Palette[changes[next++].Color & 7];
+                pixels[row + x] = color;
+            }
+        }
+    }
+
     /// <param name="flashInverted">True during the inverted half of the 32-frame FLASH cycle.</param>
     public static void Render(byte[] memory, int borderColor, bool flashInverted, int[] pixels)
     {

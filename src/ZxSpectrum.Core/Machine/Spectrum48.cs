@@ -29,6 +29,22 @@ public sealed class Spectrum48 : IZ80Bus
     public Z80 Cpu { get; }
     public KeyInjector Injector { get; } = new();
     public int BorderColor { get; private set; } = 7;
+
+    /// <summary>
+    /// Border of the last completed frame: its colour when the frame started and every change with its
+    /// T-state, so that the stripes of the tape loaders can be drawn (see <see cref="ScreenRenderer"/>).
+    /// </summary>
+    public BorderTimeline LastFrameBorder { get; private set; } = new(7, []);
+
+    private readonly List<(int TState, int Color)> _borderChanges = new(256);
+    private int _frameStartBorder = 7;
+    private const int MaxBorderChanges = 20_000;
+
+    /// <summary>
+    /// Load the standard tape blocks like a real Spectrum: the ROM reads the signal at its real speed,
+    /// with the stripes on the border and the sound of the tape. Otherwise they load instantly.
+    /// </summary>
+    public bool RealTapeLoading { get; set; }
     public bool BeeperLevel { get; private set; }
     public long FrameCount { get; private set; }
 
@@ -58,6 +74,7 @@ public sealed class Spectrum48 : IZ80Bus
         _frameStart = 0;
         FrameCount = 0;
         BorderColor = 7;
+        StartBorderFrame();
         Injector.Clear();
         ClearKeyboard();
     }
@@ -88,15 +105,23 @@ public sealed class Spectrum48 : IZ80Bus
                 interruptTaken = Cpu.Interrupt();
             if (Cpu.PC == LdBytes)
             {
-                if (Tape != null && TryTrapTapeBlock()) continue;
+                if (Tape != null && !RealTapeLoading && TryTrapTapeBlock()) continue;
                 if (TapeSource != null && TryTrapTapeLoad()) continue;
             }
             Cpu.Step();
         }
         Beeper.EndFrame(TStatesPerFrame);
+        LastFrameBorder = new BorderTimeline(_frameStartBorder, _borderChanges.ToArray());
+        StartBorderFrame();
         _frameStart = end;
         FrameCount++;
         AgeMinimumHolds();
+    }
+
+    private void StartBorderFrame()
+    {
+        _borderChanges.Clear();
+        _frameStartBorder = BorderColor;
     }
 
     // ----- Keyboard ------------------------------------------------------------
@@ -215,6 +240,8 @@ public sealed class Spectrum48 : IZ80Bus
             tape.Start();
         }
         tape.Advance(gap);
+        // What a real Spectrum lets you hear while loading: the tape signal at the EAR socket.
+        Beeper.SetTapeLevel((int)(now - _frameStart), tape.Level);
         return tape.Level;
     }
 
@@ -467,6 +494,8 @@ public sealed class Spectrum48 : IZ80Bus
         Cpu.I = s.I; Cpu.R = s.R; Cpu.IFF1 = s.IFF1; Cpu.IFF2 = s.IFF2;
         Cpu.InterruptMode = s.InterruptMode; Cpu.Halted = s.Halted;
         BorderColor = s.BorderColor;
+        StartBorderFrame();
+        LastFrameBorder = new BorderTimeline(BorderColor, []);
         _frameStart = Cpu.TStates;
         _earReads = 0;
         Injector.Clear();
@@ -501,7 +530,12 @@ public sealed class Spectrum48 : IZ80Bus
     public void WritePort(ushort port, byte value)
     {
         if ((port & 1) != 0) return;
-        BorderColor = value & 7;
+        int color = value & 7;
+        if (color != BorderColor)
+        {
+            BorderColor = color;
+            if (_borderChanges.Count < MaxBorderChanges) _borderChanges.Add(((int)(Cpu.TStates - _frameStart), color));
+        }
         bool level = (value & 0x10) != 0;
         if (level != BeeperLevel)
         {
@@ -510,6 +544,9 @@ public sealed class Spectrum48 : IZ80Bus
         }
     }
 }
+
+/// <summary>Border colour at the start of a frame and its changes (T-state from the start of the frame, colour).</summary>
+public sealed record BorderTimeline(int StartColor, (int TState, int Color)[] Changes);
 
 public sealed record MachineSnapshot(
     byte[] Memory,

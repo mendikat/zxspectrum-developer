@@ -71,9 +71,14 @@ public class TapeTests
         file.Add((byte)(value >> 8));
     }
 
-    private static string[] LoadAndRun(TapeFile tape, int maxFrames)
+    private static string[] LoadAndRun(TapeFile tape, int maxFrames, bool realLoading = false) =>
+        LoadAndRun(tape, maxFrames, realLoading, out _, out _);
+
+    private static string[] LoadAndRun(TapeFile tape, int maxFrames, bool realLoading, out int stripedFrames, out bool tapeHeard)
     {
-        var zx = new Spectrum48();
+        stripedFrames = 0;
+        tapeHeard = false;
+        var zx = new Spectrum48 { RealTapeLoading = realLoading };
         zx.RestoreSnapshot(Booted.Value);
         zx.Tape = new TapePlayer(tape);
         zx.TypeLoad();
@@ -81,6 +86,8 @@ public class TapeTests
         for (int i = 0; i < maxFrames; i++)
         {
             zx.RunFrame();
+            if (zx.LastFrameBorder.Changes.Length > 10) stripedFrames++;
+            if (zx.IsTapeLoading && zx.Beeper.Samples.Any(s => Math.Abs((int)s) > 500)) tapeHeard = true;
             if (i % 50 != 0 || zx.Injector.IsBusy) continue;
             screen = ScreenText.Read(zx.Memory);
             if (screen.Any(l => l.StartsWith("0 OK"))) break;
@@ -99,6 +106,35 @@ public class TapeTests
         var screen = LoadAndRun(tape, 300);
         Assert.Contains(screen, l => l == "11 33");
         Assert.Contains(screen, l => l.StartsWith("0 OK"));
+    }
+
+    [Fact]
+    public void Tap_LoadsInRealTimeWithBorderStripesAndSound()
+    {
+        var tape = TapeFile.Load(Tap(TapeBlocks()), ".tap");
+
+        var screen = LoadAndRun(tape, 50 * 60, realLoading: true, out int stripedFrames, out bool tapeHeard);
+
+        Assert.Contains(screen, l => l == "11 33");
+        Assert.Contains(screen, l => l.StartsWith("0 OK"));
+        Assert.True(stripedFrames > 100, $"Only {stripedFrames} frames with border stripes");
+        Assert.True(tapeHeard, "The tape signal was not mixed into the sound");
+    }
+
+    [Fact]
+    public void BorderStripes_FollowTheBeam()
+    {
+        // A change half way through the frame paints the top of the picture with the old colour
+        // and the bottom with the new one.
+        var memory = new byte[0x10000];
+        var pixels = new int[ScreenRenderer.Width * ScreenRenderer.Height];
+        int middle = ScreenRenderer.TStateAt(0, ScreenRenderer.Height / 2);
+        ScreenRenderer.Render(memory, new BorderTimeline(2, [(middle, 6)]), false, pixels);
+
+        Assert.Equal(ScreenRenderer.Palette[2], pixels[0]);
+        Assert.Equal(ScreenRenderer.Palette[6], pixels[^1]);
+        Assert.Equal(ScreenRenderer.Palette[2], pixels[(ScreenRenderer.Height / 2 - 1) * ScreenRenderer.Width]);
+        Assert.Equal(ScreenRenderer.Palette[6], pixels[(ScreenRenderer.Height / 2) * ScreenRenderer.Width + 1]);
     }
 
     [Fact]

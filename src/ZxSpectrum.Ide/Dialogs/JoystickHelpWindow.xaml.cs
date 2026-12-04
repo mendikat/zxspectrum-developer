@@ -37,7 +37,7 @@ public partial class JoystickHelpWindow : Window
         InitializeComponent();
         CurrentMode.Text = current switch
         {
-            JoystickType.None => Loc.T("Ahora mismo no hay joystick conectado (Ejecutar → Joystick → Ninguno): las flechas son los cursores del Spectrum.", "No joystick is connected right now (Run → Joystick → None): the arrows are the Spectrum cursors."),
+            JoystickType.None => Loc.T("Ahora mismo no hay joystick conectado (Archivo → Configuración → Joystick → Ninguno): las flechas son los cursores del Spectrum.", "No joystick is connected right now (File → Settings → Joystick → None): the arrows are the Spectrum cursors."),
             JoystickType.Kempston => Loc.T("Joystick conectado ahora: Kempston.", "Joystick connected now: Kempston."),
             JoystickType.Sinclair1 => Loc.T("Joystick conectado ahora: Sinclair 1 (teclas 6 7 8 9 0).", "Joystick connected now: Sinclair 1 (keys 6 7 8 9 0)."),
             JoystickType.Cursor => Loc.T("Joystick conectado ahora: Cursor (teclas 5 6 7 8 0).", "Joystick connected now: Cursor (keys 5 6 7 8 0)."),

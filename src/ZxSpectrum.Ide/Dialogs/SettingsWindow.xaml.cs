@@ -3,24 +3,44 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ZxSpectrum.Core.Assistant;
+using ZxSpectrum.Core.Machine;
 using ZxSpectrum.Ide.Assistant;
+using ZxSpectrum.Ide.Emulation;
 using ZxSpectrum.Ide.Localization;
 using UiLanguage = ZxSpectrum.Core.Localization.Language;
 
 namespace ZxSpectrum.Ide.Dialogs;
 
-/// <summary>Application settings: the interface language (General) and the LLM endpoint, model and API key.</summary>
+/// <summary>
+/// Application settings: the interface language (General), the joystick, the sound, how tapes load (Cassette)
+/// and the LLM endpoint, model and API key.
+/// </summary>
 public partial class SettingsWindow : Window
 {
     private CancellationTokenSource? _test;
     private readonly UiLanguage _savedLanguage = LanguageSettings.Load(); // may differ from Loc.Current until restarting
+    private readonly LlmConfig _savedLlm = LlmSettings.Load();
 
+    /// <param name="options">The emulator options in use.</param>
+    /// <param name="audioAvailable">False when there is no audio device: the sound cannot be turned on.</param>
     /// <param name="showLlm">Opens on the LLM tab (when the assistant asks for its configuration).</param>
-    public SettingsWindow(bool showLlm = false)
+    public SettingsWindow(EmulatorOptions options, bool audioAvailable, bool showLlm = false)
     {
         InitializeComponent();
         LanguageBox.SelectedItem = LanguageBox.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == Loc.Code(_savedLanguage));
-        var config = LlmSettings.Load();
+
+        foreach (var radio in JoystickChoices.Children.OfType<RadioButton>())
+            radio.IsChecked = (string)radio.Tag == options.Joystick.ToString();
+        SoundBox.IsChecked = options.Sound && audioAvailable;
+        if (!audioAvailable)
+        {
+            SoundBox.IsEnabled = false;
+            SoundHint.Text = Loc.T("No hay ningún dispositivo de audio: el Spectrum no puede sonar.", "There is no audio device: the Spectrum cannot play sound.");
+        }
+        (options.RealTapeLoading ? RealTapeBox : FastTapeBox).IsChecked = true;
+        Options = options;
+
+        var config = _savedLlm;
         UrlBox.Text = config.Url;
         ModelBox.Text = config.Model;
         KeyBox.Password = config.ApiKey;
@@ -36,6 +56,15 @@ public partial class SettingsWindow : Window
 
     /// <summary>The saved configuration (after OK).</summary>
     public LlmConfig? Result { get; private set; }
+
+    /// <summary>The emulator options (saved after OK).</summary>
+    public EmulatorOptions Options { get; private set; }
+
+    private EmulatorOptions ChosenOptions => new(
+        JoystickChoices.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true) is { Tag: string tag }
+            ? Enum.Parse<JoystickType>(tag) : Options.Joystick,
+        SoundBox.IsEnabled ? SoundBox.IsChecked == true : Options.Sound,
+        RealTapeBox.IsChecked == true);
 
     /// <summary>The language was changed: it takes effect when the program restarts.</summary>
     public bool LanguageChanged { get; private set; }
@@ -162,15 +191,19 @@ public partial class SettingsWindow : Window
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         var config = Current;
-        if (!config.IsComplete)
+        // The assistant is optional: its data are only checked when they have been touched.
+        bool llmChanged = config != _savedLlm;
+        if (llmChanged && !config.IsComplete)
         {
             Tabs.SelectedItem = LlmTab;
             ShowResult(IncompleteMessage, ok: false);
             return;
         }
+        var options = ChosenOptions;
         try
         {
-            LlmSettings.Save(config);
+            if (llmChanged) LlmSettings.Save(config);
+            if (options != Options) EmulatorSettings.Save(options);
             if (SelectedLanguage != _savedLanguage) LanguageSettings.Save(SelectedLanguage);
             LanguageChanged = SelectedLanguage != Loc.Current;
         }
@@ -180,6 +213,7 @@ public partial class SettingsWindow : Window
             return;
         }
         Result = config;
+        Options = options;
         DialogResult = true;
     }
 }

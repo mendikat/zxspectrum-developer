@@ -129,10 +129,26 @@ public sealed class EmulatorHost : IDisposable
         }
     }
 
-    /// <summary>True while a loader is reading the tape signal (it is wound at full speed meanwhile).</summary>
+    /// <summary>
+    /// Load the tapes like a real Spectrum: at their real speed, with the stripes on the border and
+    /// the sound of the tape. Otherwise the ROM blocks load instantly and the rest at full speed.
+    /// </summary>
+    public bool RealTapeLoading
+    {
+        get { lock (_sync) return _machine.RealTapeLoading; }
+        set { lock (_sync) _machine.RealTapeLoading = value; }
+    }
+
+    /// <summary>True while a loader is reading the tape signal (it is wound at full speed meanwhile, unless loading in real time).</summary>
     public bool IsTapeLoading
     {
         get { lock (_sync) return _machine.IsTapeLoading; }
+    }
+
+    /// <summary>Block the tape head is at (0-based).</summary>
+    public int TapeBlock
+    {
+        get { lock (_sync) return _machine.Tape?.BlockIndex ?? 0; }
     }
 
     private void MountTape(int? block = null) =>
@@ -297,13 +313,13 @@ public sealed class EmulatorHost : IDisposable
                             if (realTime) AudioFrame?.Invoke(_machine.Beeper.Samples);
                         }
                         // A loader reading the tape signal: wind it as fast as this PC allows, in silence.
-                        if (_machine.IsTapeLoading)
+                        if (_machine.IsTapeLoading && !_machine.RealTapeLoading)
                         {
                             double until = clock.Elapsed.TotalMilliseconds + TapeBurstMilliseconds;
                             while (_machine.IsTapeLoading && clock.Elapsed.TotalMilliseconds < until) _machine.RunFrame();
                         }
                         bool flash = (_machine.FrameCount & 16) != 0;
-                        ScreenRenderer.Render(_machine.Memory, _machine.BorderColor, flash, _backBuffer);
+                        ScreenRenderer.Render(_machine.Memory, _machine.LastFrameBorder, flash, _backBuffer);
                     }
                     lock (_frontBuffer) Array.Copy(_backBuffer, _frontBuffer, _backBuffer.Length);
                     FrameReady?.Invoke();
