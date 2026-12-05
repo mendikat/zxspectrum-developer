@@ -1858,6 +1858,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         var m when m.Contains("número de línea", StringComparison.OrdinalIgnoreCase) || m.Contains("line number", StringComparison.OrdinalIgnoreCase) => "lineas",
         var m when m.Contains("Cadena sin cerrar", StringComparison.Ordinal) || m.Contains("Unterminated string", StringComparison.Ordinal) => "cadenas",
         var m when m.Contains("escape", StringComparison.OrdinalIgnoreCase) => "graficos",
+        var m when m.Contains(RunDirectives.Prefix, StringComparison.Ordinal) => "velocidad",
         _ => HelpTargetAt(d.Line, d.Column, statementFirst: true),
     };
 

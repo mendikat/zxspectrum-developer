@@ -163,6 +163,44 @@
         }
       ],
       "related": [ "usr", "bin", "chr", "poke" ]
+    },
+    {
+      "id": "velocidad",
+      "title": "Program speed: REM @zxdev speed",
+      "category": "Concepts",
+      "summary": "A special REM that makes ZX Developer run your game faster (or slower) than a real Spectrum.",
+      "description": [
+        "A Spectrum runs at 3.5 MHz and BASIC is slow: many games crawl, especially those that move several things at once. With a line such as `1 REM @zxdev speed=3` ZX Developer runs the program with the CPU at x3, without having to move the speed slider every time.",
+        "The speed is a whole or decimal number, with a point or a comma, between 0.1 and 10: `speed=2`, `speed=2.5`, `speed=0.5`. 1 is the real Spectrum speed; less than 1 makes it slower, handy to watch calmly what a program does.",
+        "It applies when the program runs (F5), when its tape is loaded or its snapshot resumed, and when an example from this help is run. Meanwhile the status bar shows the speed with the mark «REM @zxdev».",
+        "When the program ends or you stop it, the speed slider goes back where it was. If you move it yourself while it runs, your choice is kept.",
+        "For the Spectrum it is a REM like any other: the program works the same on a real machine or in another emulator, just at its original speed. So you can tune the gameplay here without spoiling the program."
+      ],
+      "syntax": [
+        "REM @zxdev speed=n"
+      ],
+      "examples": [
+        {
+          "title": "A game at x3",
+          "code": "1 REM @zxdev speed=3\n10 FOR n=0 TO 31\n20 PRINT AT 10,n;\"*\"\n30 PAUSE 2\n40 PRINT AT 10,n;\" \"\n50 NEXT n\n60 GO TO 10",
+          "explanation": "The star crosses the screen three times faster than on a real Spectrum. Change the 3 to 1 to compare."
+        },
+        {
+          "title": "In slow motion",
+          "code": "1 REM @zxdev speed=0.2\n10 FOR n=1 TO 10\n20 PRINT n,n*n\n30 NEXT n",
+          "explanation": "At x0.2 you can see each line being printed."
+        }
+      ],
+      "notes": [
+        "Put it on the first line of the program, so it is seen as soon as the program is opened.",
+        "Away from x1 there is no sound: BEEP and the effects only play at the real speed.",
+        "With several REM @zxdev speed the first one counts. A badly written value, or one outside 0.1-10, is underlined as a warning and ignored."
+      ],
+      "related": [
+        "rem",
+        "pause",
+        "editor"
+      ]
     }
   ]
 }

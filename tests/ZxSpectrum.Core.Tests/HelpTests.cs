@@ -1,5 +1,6 @@
 using ZxSpectrum.Core.Basic;
 using ZxSpectrum.Core.Help;
+using ZxSpectrum.Core.Localization;
 using ZxSpectrum.Core.Machine;
 
 namespace ZxSpectrum.Core.Tests;
@@ -98,5 +99,21 @@ public class HelpTests
         Assert.Contains(Help.Search("aleatorio"), r => r is HelpEntry { Id: "rnd" });
         Assert.Contains(Help.Search("division cero"), r => r is HelpError { Code: "6" });
         Assert.Contains(Help.Search("tecla pulsada"), r => r is HelpEntry { Id: "inkey" });
+    }
+
+    [Theory]
+    [InlineData(Language.Spanish, "velocidad juego")]
+    [InlineData(Language.Spanish, "@zxdev")]
+    [InlineData(Language.English, "speed game")]
+    [InlineData(Language.English, "@zxdev")]
+    public void ZxdevSpeed_IsExplainedAndItsExamplesSetTheSpeed(Language language, string query)
+    {
+        var help = BasicHelp.Load(language);
+        Assert.Contains(help.Search(query), r => r is HelpEntry { Id: "velocidad" });
+
+        var entry = help.Search("@zxdev").OfType<HelpEntry>().First(e => e.Id == "velocidad");
+        double[] speeds = [.. entry.Examples.Select(e => BasicCompiler.Analyze(e.Code))
+            .Select(c => { Assert.Empty(c.Diagnostics); return c.Directives.Speed!.Value; })];
+        Assert.Equal([3, 0.2], speeds);
     }
 }

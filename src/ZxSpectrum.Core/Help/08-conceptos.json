@@ -163,6 +163,44 @@
         }
       ],
       "related": [ "usr", "bin", "chr", "poke" ]
+    },
+    {
+      "id": "velocidad",
+      "title": "Velocidad del programa: REM @zxdev speed",
+      "category": "Conceptos",
+      "summary": "Un REM especial para que ZX Developer ejecute tu juego más rápido (o más lento) que un Spectrum de verdad.",
+      "description": [
+        "Un Spectrum va a 3,5 MHz y el BASIC es lento: muchos juegos se arrastran, sobre todo los que mueven varias cosas a la vez. Con una línea como `1 REM @zxdev speed=3` ZX Developer ejecuta el programa con la CPU a x3, sin tener que mover la barra de velocidad cada vez.",
+        "La velocidad es un número entero o decimal, con punto o coma, entre 0.1 y 10: `speed=2`, `speed=2.5`, `speed=0.5`. 1 es la velocidad real del Spectrum; menos de 1 lo hace más lento, útil para ver con calma qué hace un programa.",
+        "Se aplica al ejecutar el programa (F5), al cargar su cinta o reanudar su snapshot, y al ejecutar un ejemplo de esta ayuda. Mientras tanto, la barra de estado muestra la velocidad con la marca «REM @zxdev».",
+        "Cuando el programa termina o lo detienes, la barra de velocidad vuelve a donde estaba. Si la mueves tú mientras se ejecuta, se respeta tu elección.",
+        "Para el Spectrum es un REM como cualquier otro: el programa funciona igual en una máquina real o en otro emulador, solo que a su velocidad original. Así puedes ajustar la jugabilidad aquí sin estropear el programa."
+      ],
+      "syntax": [
+        "REM @zxdev speed=n"
+      ],
+      "examples": [
+        {
+          "title": "Un juego a x3",
+          "code": "1 REM @zxdev speed=3\n10 FOR n=0 TO 31\n20 PRINT AT 10,n;\"*\"\n30 PAUSE 2\n40 PRINT AT 10,n;\" \"\n50 NEXT n\n60 GO TO 10",
+          "explanation": "La estrella cruza la pantalla tres veces más deprisa que en un Spectrum real. Cambia el 3 por 1 para compararlo."
+        },
+        {
+          "title": "A cámara lenta",
+          "code": "1 REM @zxdev speed=0.2\n10 FOR n=1 TO 10\n20 PRINT n,n*n\n30 NEXT n",
+          "explanation": "A x0,2 se ve cómo se va escribiendo cada línea."
+        }
+      ],
+      "notes": [
+        "Ponlo en la primera línea del programa, para que se vea nada más abrirlo.",
+        "Fuera de x1 no hay sonido: BEEP y los efectos solo suenan a la velocidad real.",
+        "Si hay varios REM @zxdev speed vale el primero. Un valor mal escrito o fuera de 0.1-10 se subraya como aviso y se ignora."
+      ],
+      "related": [
+        "rem",
+        "pause",
+        "editor"
+      ]
     }
   ]
 }

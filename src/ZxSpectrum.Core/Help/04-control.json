@@ -222,7 +222,7 @@
         }
       ],
       "notes": [ "En los programas comerciales, las líneas REM a veces esconden código máquina." ],
-      "related": [ "lineas" ]
+      "related": [ "lineas", "velocidad" ]
     },
     {
       "id": "continue",
