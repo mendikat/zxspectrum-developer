@@ -45,7 +45,7 @@
       <Component>
         <File Id="ZxDeveloper.exe" Source="$(PublishDir)ZxDeveloper.exe" KeyPath="yes">
           <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ZX Developer"
-                    Description="IDE y emulador de ZX Spectrum para Sinclair BASIC" WorkingDirectory="INSTALLFOLDER"
+                    Description="IDE y emulador de ZX Spectrum 48K" WorkingDirectory="INSTALLFOLDER"
                     Icon="ZxDeveloper.ico" Advertise="yes" />
         </File>
         <!-- Explorer: ZX Developer is offered in "Open with" for the files it opens (BASIC programs, tapes, snapshots),

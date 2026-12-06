@@ -30,7 +30,7 @@
 
             <StackPanel Grid.Column="1" MaxWidth="400">
                 <TextBlock x:Name="AppNameText" FontSize="20" FontWeight="SemiBold" />
-                <TextBlock Text="{l:T 'IDE y emulador de ZX Spectrum 48K para programas en Sinclair BASIC.', 'ZX Spectrum 48K IDE and emulator for Sinclair BASIC programs.'}"
+                <TextBlock Text="{l:T 'IDE y emulador de ZX Spectrum 48K.', 'ZX Spectrum 48K IDE and emulator.'}"
                            TextWrapping="Wrap" FontSize="14" Margin="0,6,0,0" />
 
                 <TextBlock Text="{l:T 'DESARROLLADOR', 'DEVELOPER'}" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,18,0,2" />
