@@ -14,6 +14,7 @@ public partial class DarkMessageBox : Window
     public static MessageBoxResult Show(Window? owner, string message, string title,
         MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None)
     {
+        App.CloseSplash(now: true); // a message at start-up must not be hidden behind the splash screen
         var dialog = new DarkMessageBox { Title = title };
         if (owner is { IsLoaded: true }) dialog.Owner = owner;
         else dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;

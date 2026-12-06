@@ -62,6 +62,7 @@ public partial class AssemblerWindow : Window
     private AsmResult? _result;
     private List<Z80Instruction> _disassembly = [];
     private string? _filePath;
+    private string? _suggestedName; // name proposed when saving source that has no file yet (an example)
     private bool _dirty;
 
     public AssemblerWindow(IAsmHost host)
@@ -471,7 +472,7 @@ public partial class AssemblerWindow : Window
     private void SetDirty(bool dirty)
     {
         _dirty = dirty;
-        string name = _filePath is null ? Loc.T("sin título.asm", "untitled.asm") : Path.GetFileName(_filePath);
+        string name = _filePath is not null ? Path.GetFileName(_filePath) : _suggestedName ?? Loc.T("sin título.asm", "untitled.asm");
         Title = $"{name}{(dirty ? " •" : "")} {Loc.T(" — Ensamblador Z80", " — Z80 Assembler")} — ZX Developer";
     }
 
@@ -488,14 +489,18 @@ public partial class AssemblerWindow : Window
         };
     }
 
-    /// <summary>Replaces the editor with generated source (asks first if there are unsaved changes).</summary>
-    public bool ShowSource(string source, string status)
+    /// <summary>
+    /// Replaces the editor with source that has no file yet: generated, or an example of the samples folder,
+    /// which is saved elsewhere under <paramref name="suggestedName"/> (asks first if there are unsaved changes).
+    /// </summary>
+    public bool ShowSource(string source, string status, string? suggestedName = null)
     {
         if (!ConfirmDiscard()) return false;
         Editor.Text = source;
         Editor.ScrollToHome();
         Editor.TextArea.Caret.Offset = 0;
         _filePath = null;
+        _suggestedName = suggestedName;
         SetDirty(false);
         Assemble();
         StatusText.Text = status;
@@ -508,6 +513,7 @@ public partial class AssemblerWindow : Window
         if (!ConfirmDiscard()) return;
         Editor.Text = "        ORG 32768\nstart:  \n        RET\n";
         _filePath = null;
+        _suggestedName = null;
         SetDirty(false);
         Editor.Focus();
     }
@@ -517,10 +523,18 @@ public partial class AssemblerWindow : Window
         if (!ConfirmDiscard()) return;
         var dialog = new OpenFileDialog { Filter = FileFilter, Title = Loc.T("Abrir programa en ensamblador", "Open assembler program") };
         if (dialog.ShowDialog(this) != true) return;
+        OpenFile(dialog.FileName, confirmed: true);
+    }
+
+    /// <summary>Opens a source file (asks first if there are unsaved changes, unless already asked).</summary>
+    public void OpenFile(string path, bool confirmed = false)
+    {
+        if (!confirmed && !ConfirmDiscard()) return;
         try
         {
-            Editor.Text = File.ReadAllText(dialog.FileName);
-            _filePath = dialog.FileName;
+            Editor.Text = File.ReadAllText(path);
+            _filePath = path;
+            _suggestedName = null;
             SetDirty(false);
             Assemble();
         }
@@ -536,7 +550,7 @@ public partial class AssemblerWindow : Window
     {
         if (path is null)
         {
-            var dialog = new SaveFileDialog { Filter = FileFilter, Title = Loc.T("Guardar programa en ensamblador", "Save assembler program"), FileName = Loc.T("programa.asm", "program.asm"), DefaultExt = ".asm" };
+            var dialog = new SaveFileDialog { Filter = FileFilter, Title = Loc.T("Guardar programa en ensamblador", "Save assembler program"), FileName = _suggestedName ?? Loc.T("programa.asm", "program.asm"), DefaultExt = ".asm" };
             if (dialog.ShowDialog(this) != true) return false;
             path = dialog.FileName;
         }

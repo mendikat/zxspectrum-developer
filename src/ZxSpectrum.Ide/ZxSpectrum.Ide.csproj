@@ -16,11 +16,19 @@
   <ItemGroup>
     <Resource Include="Assets\zxdeveloper.ico" />
     <Resource Include="Assets\javier-urrutia-author.png" />
+    <!-- Splash screen: splashscreen.png (the original art) reduced to 840x560 in JPEG, so start-up stays quick. -->
+    <Resource Include="Assets\splash.jpg" />
   </ItemGroup>
 
   <!-- Spectrum manuals (PDF), copied next to the program and opened from the Help menu. -->
   <ItemGroup>
-    <Content Include="Manuales\*.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Manuales\*.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Example programs (samples folder of the repository), distributed with the program in a samples folder. -->
+  <ItemGroup>
+    <Content Include="..\..\samples\**\*" Link="samples\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

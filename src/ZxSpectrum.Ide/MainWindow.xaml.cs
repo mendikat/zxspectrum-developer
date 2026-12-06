@@ -147,6 +147,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         else if (RecentFiles.LoadSessionFile() is { } lastFile)
             Loaded += (_, _) => OpenPath(lastFile);
         Loaded += (_, _) => Editor.Focus();
+        ContentRendered += (_, _) => App.CloseSplash();
         Closing += Window_Closing;
         Closed += (_, _) =>
         {
@@ -1664,6 +1665,69 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         var clear = new MenuItem { Header = Loc.T("_Borrar la lista", "_Clear the list") };
         clear.Click += (_, _) => _recent.Clear();
         RecentMenu.Items.Add(clear);
+    }
+
+    // ----- Examples (samples folder installed with the program) -------------------------
+
+    /// <summary>The example programs, copied next to the program (see the project file).</summary>
+    private static string SamplesFolder => Path.Combine(AppContext.BaseDirectory, "samples");
+
+    private static bool IsSample(string path) =>
+        string.Equals(Path.GetDirectoryName(Path.GetFullPath(path))?.TrimEnd('\\'), SamplesFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+    private void OpenSample_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfirmDiscardChanges()) return;
+        var dialog = new OpenFileDialog
+        {
+            Filter = Loc.T("Ejemplos (*.bas;*.asm)|*.bas;*.asm|Programas BASIC (*.bas)|*.bas|Ensamblador Z80 (*.asm)|*.asm|Todos los archivos (*.*)|*.*",
+                "Examples (*.bas;*.asm)|*.bas;*.asm|BASIC programs (*.bas)|*.bas|Z80 assembler (*.asm)|*.asm|All files (*.*)|*.*"),
+            Title = Loc.T("Abrir un ejemplo", "Open an example"),
+            InitialDirectory = Directory.Exists(SamplesFolder) ? SamplesFolder : null,
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        string path = dialog.FileName;
+        if (IsSample(path)) OpenSample(path); // an untitled copy: the installed one stays as it was
+        else if (Path.GetExtension(path).Equals(".asm", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenAssembler("editor");
+            _asmWindow?.OpenFile(path);
+        }
+        else OpenPath(path);
+    }
+
+    /// <summary>
+    /// Opens an example as an untitled copy: the installed one is usually read-only (Program Files) and
+    /// stays as it was, so saving asks where, proposing the example's name.
+    /// </summary>
+    private void OpenSample(string path)
+    {
+        string text, name = Path.GetFileName(path);
+        try
+        {
+            text = File.ReadAllText(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DarkMessageBox.Show(this, Loc.T($"No se pudo abrir el ejemplo:\n{ex.Message}", $"The example could not be opened:\n{ex.Message}"), AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        if (Path.GetExtension(path).Equals(".asm", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenAssembler("editor");
+            _asmWindow?.ShowSource(text,
+                Loc.T($"Ejemplo {name}: F7 lo ensambla y F5 lo ejecuta en el Spectrum. Al guardarlo se pedirá dónde.",
+                    $"Example {name}: F7 assembles it and F5 runs it on the Spectrum. Saving it asks where."), name);
+            return;
+        }
+
+        SetDocument(text, null, name);
+        _isDirty = false; // an untouched example has nothing to save
+        UpdateTitle();
+        StatusText.Text = Loc.T($"Ejemplo {name}: pulsa F5 para ejecutarlo. Al guardarlo se pedirá dónde, para no tocar el original.",
+            $"Example {name}: press F5 to run it. Saving it asks where, so the original is left as it is.");
+        Editor.Focus();
     }
 
     private void OpenRecent(string path)
