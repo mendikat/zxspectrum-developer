@@ -1,0 +1,24 @@
+# Licencia de uso de ZX Developer
+
+ZX Developer es un programa gratuito de Mendikat. Al instalarlo o usarlo acepta estas condiciones.
+
+## 1. Licencia de uso
+Mendikat le concede una licencia gratuita, no exclusiva e intransferible para instalar y usar ZX Developer en sus equipos, para fines personales, educativos o profesionales. ZX Developer no se vende, se licencia: Mendikat conserva todos los derechos sobre el programa.
+
+## 2. Restricciones
+No puede modificar, descompilar, desensamblar ni aplicar ingeniería inversa a ZX Developer, salvo en la medida en que la ley lo permita expresamente, ni venderlo, alquilarlo o distribuirlo, modificado o no, sin permiso escrito de Mendikat. Para compartirlo, enlace a www.mendikat.net.
+
+## 3. Sus programas
+Los programas en BASIC y en ensamblador que usted escriba con ZX Developer son suyos: puede usarlos, distribuirlos y venderlos libremente. Los programas de ejemplo incluidos son de Mendikat; puede estudiarlos, ejecutarlos y modificarlos para aprender.
+
+## 4. Sin garantía
+ZX Developer se ofrece «tal cual», SIN NINGUNA GARANTÍA, expresa ni implícita, incluidas las de COMERCIABILIDAD o de IDONEIDAD PARA UN FIN DETERMINADO. En la medida en que lo permita la ley, Mendikat no responde de ningún daño derivado de su uso o de la imposibilidad de usarlo, incluida la pérdida de datos o de programas.
+
+## 5. ROM, manuales y componentes de terceros
+La ROM del ZX Spectrum 48K es © Amstrad, que permite distribuirla para su uso en emuladores. Los manuales originales del ZX Spectrum incluidos pertenecen a sus titulares. ZX Developer incluye componentes de terceros que se rigen por sus propias licencias: AvalonEdit, NAudio y el SDK de Anthropic para .NET (licencia MIT). Para esos componentes prevalecen sus licencias. ZX Spectrum y Sinclair son marcas de sus respectivos propietarios.
+
+## 6. Asistente y privacidad
+ZX Developer no envía a Mendikat datos personales ni de uso. El asistente LLM es opcional: solo si usted lo configura y lo usa, sus preguntas y el programa que tenga abierto se envían al proveedor que haya elegido (por ejemplo, Anthropic), bajo las condiciones de ese proveedor. La API key se guarda cifrada en su equipo y nunca se envía a Mendikat.
+
+Contacto: javi@mendikat.net · www.mendikat.net
+© 2026 Mendikat (Javier Urrutia). Todos los derechos reservados.

@@ -51,7 +51,8 @@ Ayuda integrada con sintaxis, descripción y ejemplos que se pueden probar direc
 ├── Directory.Build.props          # Metadatos compartidos (versión, producto, copyright)
 ├── ZxDeveloper.sln                # Solución .NET
 ├── roms/                          # ROM(s) del Spectrum (la ROM 48K se embebe en Core)
-├── samples/                       # Programas de ejemplo (p. ej. RATON.BAS)
+├── installer/                     # Instalador WiX 5: ZxDeveloper.Installer (.msi) y ZxDeveloper.Setup (.exe)
+├── samples/                       # Programas de ejemplo (se distribuyen con el instalador)
 ├── manuals/ o src/ZxSpectrum.Ide/Manuales/  # Manuales PDF copiados junto al IDE
 ├── src/
 │   ├── ZxSpectrum.Core/           # Librería principal (.NET 10)
@@ -60,7 +61,7 @@ Ayuda integrada con sintaxis, descripción y ejemplos que se pueden probar direc
 │   │   ├── Cpu/                   # Implementación Z80 e interfaz de bus
 │   │   ├── Help/                  # Referencia BASIC en JSON (recursos embebidos)
 │   │   ├── Machine/               # Spectrum 48K, pantalla, teclado, beeper, joystick
-│   │   ├── Snapshots/             # Soporte SNA/Z80
+│   │   ├── Snapshots/             # Soporte SNA/Z80/SZX
 │   │   └── Tapes/                 # Cintas TAP/TZX
 │   └── ZxSpectrum.Ide/            # IDE WPF para Windows (.NET 10, WinExe)
 └── tests/
@@ -87,6 +88,21 @@ Para ejecutar el IDE en Windows:
 ```bash
 dotnet run --project src/ZxSpectrum.Ide/ZxSpectrum.Ide.csproj
 ```
+
+## Instalador
+
+Desde la raíz del repositorio, en Windows:
+
+```bash
+dotnet build installer/ZxDeveloper.Setup -c Release
+```
+
+Publica la aplicación (`artifacts/publish/win-x64`), genera las imágenes y licencias del instalador y deja en `artifacts/installer`:
+
+- `ZxDeveloper-<versión>-win-x64.msi`: el paquete de Windows Installer (necesita el runtime de escritorio de .NET 10).
+- `ZxDeveloper-<versión>-setup.exe`: instala el runtime de .NET 10 si falta y luego abre el `.msi`. Es el que se distribuye.
+
+La primera vez descarga el runtime de .NET 10 (unos 60 MB) en `installer/ZxDeveloper.Setup/obj/runtime`. La versión se toma de `Directory.Build.props`.
 
 ## Pruebas
 

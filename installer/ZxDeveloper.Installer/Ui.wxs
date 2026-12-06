@@ -1,0 +1,190 @@
+<!-- Installer pages. Based on WiX 5.0.2 WixUI_InstallDir (MS-RL), with our first pages instead of WelcomeDlg and
+     LicenseAgreementDlg:
+       SplashDlg       the splash
+       LanguageDlg     the application language (APPLANGUAGE: es, en)
+       ZxLicenseDlg    the licence in that language (one hidden copy of each text per language)
+       MendikatDlg     the Mendikat project, its author and donations (texts in that language)
+     then the standard InstallDirDlg, VerifyReadyDlg, progress and end pages, in Spanish. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- The licence is accepted with the check box of the language being shown (LicEs, LicEn). -->
+  <?define DonateUrl = "https://www.paypal.com/donate/?hosted_button_id=4BNLU9ACSHTFN" ?>
+  <?define LicenseAccepted = (APPLANGUAGE="es" AND LicEs="1") OR (APPLANGUAGE="en" AND LicEn="1") ?>
+  <Fragment>
+    <UI Id="ZxDeveloperUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+      <Property Id="ARPNOMODIFY" Value="1" />
+
+      <DialogRef Id="BrowseDlg" />
+      <DialogRef Id="DiskCostDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+
+      <Publish Dialog="BrowseDlg" Control="OK" Event="DoAction" Value="WixUIValidatePath_X64" Order="3" Condition="NOT WIXUI_DONTVALIDATEPATH" />
+      <Publish Dialog="BrowseDlg" Control="OK" Event="SpawnDialog" Value="InvalidDirDlg" Order="4" Condition="NOT WIXUI_DONTVALIDATEPATH AND WIXUI_INSTALLDIR_VALID&lt;&gt;&quot;1&quot;" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+
+      <!-- The language page edits LanguageChoice (a radio group needs a property with a default value; APPLANGUAGE must
+           start empty to propose the previous or Windows language): copied in when entering, back when leaving. -->
+      <Property Id="LanguageChoice" Value="es" />
+      <Publish Dialog="SplashDlg" Control="Next" Property="LanguageChoice" Value="[APPLANGUAGE]" Order="1" />
+      <Publish Dialog="SplashDlg" Control="Next" Event="NewDialog" Value="LanguageDlg" Order="2" Condition="NOT Installed" />
+
+      <Publish Dialog="LanguageDlg" Control="Back" Event="NewDialog" Value="SplashDlg" />
+      <Publish Dialog="LanguageDlg" Control="Next" Property="APPLANGUAGE" Value="[LanguageChoice]" Order="1" />
+      <Publish Dialog="LanguageDlg" Control="Next" Event="NewDialog" Value="ZxLicenseDlg" Order="2" />
+
+      <Publish Dialog="ZxLicenseDlg" Control="Back" Event="NewDialog" Value="LanguageDlg" />
+      <Publish Dialog="ZxLicenseDlg" Control="Next" Event="NewDialog" Value="MendikatDlg" Condition="$(var.LicenseAccepted)" />
+
+      <Publish Dialog="MendikatDlg" Control="Back" Event="NewDialog" Value="ZxLicenseDlg" />
+      <Publish Dialog="MendikatDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" />
+
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="MendikatDlg" />
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="SetTargetPath" Value="[WIXUI_INSTALLDIR]" Order="1" />
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="DoAction" Value="WixUIValidatePath_X64" Order="2" Condition="NOT WIXUI_DONTVALIDATEPATH" />
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="SpawnDialog" Value="InvalidDirDlg" Order="3" Condition="NOT WIXUI_DONTVALIDATEPATH AND WIXUI_INSTALLDIR_VALID&lt;&gt;&quot;1&quot;" />
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="4" Condition="WIXUI_DONTVALIDATEPATH OR WIXUI_INSTALLDIR_VALID=&quot;1&quot;" />
+      <Publish Dialog="InstallDirDlg" Control="ChangeFolder" Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1" />
+      <Publish Dialog="InstallDirDlg" Control="ChangeFolder" Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="InstallDirDlg" Order="1" Condition="NOT Installed" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Order="2" Condition="Installed" />
+
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+
+      <!-- First page: only the splash. -->
+      <Dialog Id="SplashDlg" Width="370" Height="270" Title="!(loc.WelcomeDlg_Title)">
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" Text="ZxSplash" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Disabled="yes" Text="!(loc.WixUIBack)" />
+      </Dialog>
+
+      <!-- Second page: the application language, one option per language, in its own name. -->
+      <Dialog Id="LanguageDlg" Width="370" Height="270" Title="!(loc.WelcomeDlg_Title)">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="!(loc.InstallDirDlgBannerBitmap)" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="300" Height="15" Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Title}Idioma · Language" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="300" Height="15" Transparent="yes" NoPrefix="yes"
+                 Text="Elija el idioma de ZX Developer · Choose the language of ZX Developer" />
+        <Control Id="LanguageList" Type="RadioButtonGroup" X="40" Y="64" Width="200" Height="40" Property="LanguageChoice">
+          <RadioButtonGroup Property="LanguageChoice">
+            <RadioButton Value="es" X="0" Y="0" Width="200" Height="18" Text="Español" />
+            <RadioButton Value="en" X="0" Y="20" Width="200" Height="18" Text="English" />
+          </RadioButtonGroup>
+        </Control>
+        <Control Id="Note" Type="Text" X="40" Y="120" Width="300" Height="30" NoPrefix="yes"
+                 Text="Podrá cambiarlo después en Archivo › Configuración.&#13;&#10;You can change it later in File › Settings." />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <!-- Licence page: title, description, text and check box exist once per language; only the chosen one is shown. -->
+      <Dialog Id="ZxLicenseDlg" Width="370" Height="270" Title="!(loc.LicenseAgreementDlg_Title)">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="!(loc.LicenseAgreementDlgBannerBitmap)" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+
+        <Control Id="TitleEs" Type="Text" X="15" Y="6" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;" Text="{\WixUI_Font_Title}Contrato de licencia" />
+        <Control Id="TitleEn" Type="Text" X="15" Y="6" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;" Text="{\WixUI_Font_Title}Licence agreement" />
+
+        <Control Id="DescriptionEs" Type="Text" X="25" Y="23" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;" Text="Lea atentamente el siguiente contrato de licencia." />
+        <Control Id="DescriptionEn" Type="Text" X="25" Y="23" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;" Text="Please read the following licence agreement carefully." />
+
+        <Control Id="LicenseEs" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;">
+          <Text SourceFile="$(var.AssetsDir)licencia.es.rtf" />
+        </Control>
+        <Control Id="LicenseEn" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;">
+          <Text SourceFile="$(var.AssetsDir)licencia.en.rtf" />
+        </Control>
+
+        <Control Id="AcceptEs" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxValue="1" Property="LicEs" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;" Text="Acepto los términos del contrato de licencia" />
+        <Control Id="AcceptEn" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxValue="1" Property="LicEn" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;" Text="I accept the terms of the licence agreement" />
+
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)"
+                 DisableCondition="NOT ($(var.LicenseAccepted))" EnableCondition="$(var.LicenseAccepted)">
+          <Publish Event="SpawnWaitDialog" Value="WaitForCostingDlg" Condition="!(wix.WixUICostingPopupOptOut) OR CostingComplete = 1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <!-- Mendikat page: the author, the project and a button to the donation page. -->
+      <Dialog Id="MendikatDlg" Width="370" Height="270" Title="!(loc.WelcomeDlg_Title)">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="!(loc.InstallDirDlgBannerBitmap)" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+
+        <Control Id="TitleEs" Type="Text" X="15" Y="6" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;" Text="{\WixUI_Font_Title}Mendikat, un proyecto altruista" />
+        <Control Id="TitleEn" Type="Text" X="15" Y="6" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;" Text="{\WixUI_Font_Title}Mendikat, a non-profit project" />
+
+        <Control Id="DescriptionEs" Type="Text" X="25" Y="23" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;" Text="ZX Developer es gratuito gracias a las donaciones." />
+        <Control Id="DescriptionEn" Type="Text" X="25" Y="23" Width="300" Height="15" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;" Text="ZX Developer is free thanks to donations." />
+
+        <Control Id="Author" Type="Bitmap" X="20" Y="58" Width="66" Height="66" Text="ZxAuthor" />
+        <Control Id="AuthorName" Type="Text" X="20" Y="128" Width="70" Height="12" NoPrefix="yes" Text="Javier Urrutia" />
+
+        <Control Id="BodyEs" Type="Text" X="100" Y="58" Width="250" Height="100" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;"
+                 Text="ZX Developer forma parte de Mendikat, un proyecto altruista. Se desarrolla de forma desinteresada para que cualquiera pueda volver a programar en Sinclair BASIC, y se mantiene gracias a las donaciones de quienes lo usan.&#13;&#10;&#13;&#10;Si el programa te resulta útil, puedes apoyar a Mendikat con un donativo." />
+        <Control Id="BodyEn" Type="Text" X="100" Y="58" Width="250" Height="100" NoPrefix="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;"
+                 Text="ZX Developer is part of Mendikat, a non-profit project. It is developed on a voluntary basis so that anyone can program in Sinclair BASIC again, and it is kept going by the donations of those who use it.&#13;&#10;&#13;&#10;If you find the program useful, you can support Mendikat with a donation." />
+
+        <!-- Big buttons drawn as bitmaps (make-assets.ps1): the web site and, per language, the donation. -->
+        <Control Id="Web" Type="PushButton" X="100" Y="164" Width="250" Height="26" Bitmap="yes" Text="MendikatWebButton" ToolTip="https://www.mendikat.net">
+          <Publish Property="WixShellExecTarget" Value="https://www.mendikat.net" Order="1" />
+          <Publish Event="DoAction" Value="OpenWebPage" Order="2" />
+        </Control>
+        <Control Id="DonateEs" Type="PushButton" X="100" Y="198" Width="250" Height="26" Bitmap="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;es&quot;" Text="DonateEs" ToolTip="PayPal">
+          <Publish Property="WixShellExecTarget" Value="$(var.DonateUrl)" Order="1" />
+          <Publish Event="DoAction" Value="OpenWebPage" Order="2" />
+        </Control>
+        <Control Id="DonateEn" Type="PushButton" X="100" Y="198" Width="250" Height="26" Bitmap="yes" Hidden="yes" ShowCondition="APPLANGUAGE = &quot;en&quot;" Text="DonateEn" ToolTip="PayPal">
+          <Publish Property="WixShellExecTarget" Value="$(var.DonateUrl)" Order="1" />
+          <Publish Event="DoAction" Value="OpenWebPage" Order="2" />
+        </Control>
+
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <InstallUISequence>
+        <Show Dialog="SplashDlg" Before="ProgressDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+    </UI>
+
+    <UIRef Id="WixUI_Common" />
+    <Binary Id="ZxSplash" SourceFile="$(var.AssetsDir)splash.bmp" />
+    <Binary Id="ZxAuthor" SourceFile="$(var.AssetsDir)author.bmp" />
+    <Binary Id="MendikatWebButton" SourceFile="$(var.AssetsDir)button-web.bmp" />
+    <Binary Id="DonateEs" SourceFile="$(var.AssetsDir)button-donate.es.bmp" />
+    <Binary Id="DonateEn" SourceFile="$(var.AssetsDir)button-donate.en.bmp" />
+    <!-- Opens WixShellExecTarget (a web page) in the default browser; WixShellExec comes from the WiX Util extension. -->
+    <CustomAction Id="OpenWebPage" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+  </Fragment>
+</Wix>

@@ -1,0 +1,81 @@
+<!-- ZX Developer installer: per-machine install in Program Files with a Start menu shortcut. A newer version replaces
+     the installed one (MajorUpgrade). Pages (Ui.wxs): splash, application language, licence in that language, Mendikat,
+     folder, progress. The chosen language is saved in HKLM\SOFTWARE\Mendikat\ZX Developer\Language and the application
+     uses it until each user picks one in Settings (LanguageSettings). The .NET 10 Desktop Runtime is not installed by
+     the .msi: the setup program (installer\ZxDeveloper.Setup) installs it first when it is missing. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode identifies the product across versions: never change it. -->
+  <Package Name="ZX Developer" Manufacturer="Mendikat" Version="$(Version)"
+           UpgradeCode="40870AD8-4191-4A7F-9049-C593AC042C51" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="Ya está instalada una versión más reciente de [ProductName]." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- "Installed apps" entry -->
+    <Icon Id="ZxDeveloper.ico" SourceFile="$(AppDir)Assets\zxdeveloper.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ZxDeveloper.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://www.mendikat.net" />
+    <Property Id="ARPCONTACT" Value="javi@mendikat.net" />
+
+    <!-- Application language (es, en). Proposed: the one of the previous installation, else Spanish when Windows is in
+         Spanish or another language of Spain, else English (as the application does). Can be given on the command
+         line: msiexec /i ... APPLANGUAGE=en -->
+    <Property Id="APPLANGUAGE" Secure="yes">
+      <RegistrySearch Id="PreviousLanguage" Root="HKLM" Key="SOFTWARE\Mendikat\ZX Developer" Name="Language" Type="raw" Bitness="always64" />
+    </Property>
+    <!-- Spanish of Spain and Catalan, Basque, Galician; then Spanish of Mexico, Argentina, Colombia, Chile, Peru,
+         Venezuela, United States. Two actions because a condition holds at most 255 characters (ICE03). -->
+    <SetProperty Action="SetLanguageEs" Id="APPLANGUAGE" Value="es" After="AppSearch" Sequence="both"
+                 Condition="NOT APPLANGUAGE AND (UserLanguageID = 3082 OR UserLanguageID = 1034 OR UserLanguageID = 1027 OR UserLanguageID = 1069 OR UserLanguageID = 1110)" />
+    <SetProperty Action="SetLanguageEsAmerica" Id="APPLANGUAGE" Value="es" After="SetLanguageEs" Sequence="both"
+                 Condition="NOT APPLANGUAGE AND (UserLanguageID = 2058 OR UserLanguageID = 11274 OR UserLanguageID = 9226 OR UserLanguageID = 13322 OR UserLanguageID = 10250 OR UserLanguageID = 8202 OR UserLanguageID = 21514)" />
+    <!-- Anything else (no value, another Windows language, an unknown code): English -->
+    <SetProperty Action="SetLanguageEn" Id="APPLANGUAGE" Value="en" After="SetLanguageEsAmerica" Sequence="both"
+                 Condition="NOT (APPLANGUAGE = &quot;es&quot; OR APPLANGUAGE = &quot;en&quot;)" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ZX Developer" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="ZX Developer">
+      <ComponentGroupRef Id="ApplicationFiles" />
+    </Feature>
+
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <!-- The executable, declared on its own to carry the Start menu shortcut -->
+      <Component>
+        <File Id="ZxDeveloper.exe" Source="$(PublishDir)ZxDeveloper.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ZX Developer"
+                    Description="IDE y emulador de ZX Spectrum para Sinclair BASIC" WorkingDirectory="INSTALLFOLDER"
+                    Icon="ZxDeveloper.ico" Advertise="yes" />
+        </File>
+        <!-- Explorer: ZX Developer is offered in "Open with" for the files it opens (BASIC programs, tapes, snapshots),
+             without taking them from the programs that already open them. The path is passed on the command line. -->
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\ZXDeveloper.File" Value="ZX Spectrum" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\ZXDeveloper.File\DefaultIcon" Value="&quot;[#ZxDeveloper.exe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\ZXDeveloper.File\shell\open\command" Value="&quot;[#ZxDeveloper.exe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.bas\OpenWithProgids" Name="ZXDeveloper.File" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.tap\OpenWithProgids" Name="ZXDeveloper.File" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.tzx\OpenWithProgids" Name="ZXDeveloper.File" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.z80\OpenWithProgids" Name="ZXDeveloper.File" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.sna\OpenWithProgids" Name="ZXDeveloper.File" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.szx\OpenWithProgids" Name="ZXDeveloper.File" Value="" Type="string" />
+        <!-- "Open with" lists the program with its name and icon -->
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\ZxDeveloper.exe" Name="FriendlyAppName" Value="ZX Developer" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\ZxDeveloper.exe\shell\open\command" Value="&quot;[#ZxDeveloper.exe]&quot; &quot;%1&quot;" Type="string" />
+      </Component>
+      <!-- Everything else in the published folder, subfolders included (Manuales, samples) -->
+      <Files Include="$(PublishDir)**">
+        <Exclude Files="$(PublishDir)ZxDeveloper.exe" />
+      </Files>
+      <!-- Language chosen in the installer, read by the application until the user picks one in Settings -->
+      <Component Id="InstalledLanguage">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Mendikat\ZX Developer" Name="Language" Type="string" Value="[APPLANGUAGE]" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Pictures of the standard pages, made from the splash by make-assets.ps1 -->
+    <WixVariable Id="WixUIBannerBmp" Value="$(AssetsDir)banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(AssetsDir)dialog.bmp" />
+    <UIRef Id="ZxDeveloperUI" />
+  </Package>
+</Wix>
