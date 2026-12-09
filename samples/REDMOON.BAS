@@ -1,7 +1,7 @@
-10 REM *** ACOPLE ***
+10 REM *** RED MOON ***
 11 REM Matamarcianos de tres etapas para ZX Spectrum 48K
 12 REM Teclas: O o Z izquierda, P o X derecha, ESPACIO, M o 0 dispara (joystick Cursor). CAPS+ESPACIO abandona
-13 REM La accion es codigo maquina (fuente en ACOPLE.ASM). Esta en hexadecimal en las
+13 REM La accion es codigo maquina (fuente en REDMOON.ASM). Esta en hexadecimal en las
 14 REM lineas REM > del final; un decodificador pequeno lo copia a 49152 al arrancar.
 15 REM Se empieza con la etapa I; si cae entra la II y despues la III. Tras las oleadas 2 y 4
 16 REM la nave flota casi sin gravedad sobre la siguiente etapa: el disparo la impulsa hacia arriba y hay que posarse alineado y despacio antes de que acabe la cuenta atras.
@@ -12,7 +12,7 @@
 90 REM --- Presentacion ---
 100 BORDER 0: PAPER 0: INK 7: BRIGHT 1: CLS
 110 LET a$=FN z$(p): LET b$=FN z$(hi): PRINT AT 0,1; INK 6;a$;AT 0,13; INK 5;b$
-120 PRINT AT 2,10; INK 6;"A C O P L E";AT 4,1; INK 5;"TRES ETAPAS CONTRA EL ENJAMBRE"
+120 PRINT AT 2,8; INK 6;"R E D   M O O N";AT 4,1; INK 5;"TRES ETAPAS CONTRA EL ENJAMBRE"
 130 PRINT AT 7,11; INK 7;"= "; INK 6;" 30"; INK 3;" PUNTOS";AT 8,11; INK 5;"   MITADES"; INK 6;" 80"
 135 PRINT AT 10,11; INK 7;"= "; INK 6;" 50"; INK 4;" PUNTOS";AT 13,11; INK 7;"= "; INK 6;" 80"; INK 5;" PUNTOS";AT 16,11; INK 7;"= "; INK 6;"250"; INK 2;" ESQUIVADO"
 140 RANDOMIZE USR 49160: REM Enemigos y etapas
@@ -37,7 +37,7 @@
 9040 DATA 254,32,40,250,254,62,32,24,35,126,254,13,40,18,205,67
 9045 DATA 91,7,7,7,7,79,35,126,205,67,91,177,18,19,24,232
 9050 DATA 225,24,195,214,48,254,10,216,214,7,201
-9090 REM --- Codigo maquina de ACOPLE.ASM (generado: no editar a mano) ---
+9090 REM --- Codigo maquina de REDMOON.ASM (generado: no editar a mano) ---
 9100 REM >C30BC0C3EBCC0000C389D3ED5F6F263A22DDD72100F00E0879E6075F79E6C00F0F0FB3F64024772579E6380707770C79FEB820020E082C20DFC9E52ADDD77C1F
 9101 REM >7D1FAC677D1F7C1FAD6FAC6722DDD7E1C9856F3001247EC9B7F0ED44C9197CFEB0D8CB7A2004D6B067C9C6B067C92100003A29D8471910FDC9DD7E034F3AEED7
 9102 REM >B9626BD0210000B7ED52C97C322CD87D322DD881FE21301E3A2CD86F3C322CD826F03A2DD8B624666FC51AAE77132C0D20F8C110E3C93A2CD86F3C322CD826F0

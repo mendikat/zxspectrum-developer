@@ -1,6 +1,6 @@
 ; =====================================================================
-;  ACOPLE - motor del juego en codigo maquina (Z80)
-;  Se usa desde ACOPLE.BAS, que lo guarda en hexadecimal en sus
+;  RED MOON - motor del juego en codigo maquina (Z80)
+;  Se usa desde REDMOON.BAS, que lo guarda en hexadecimal en sus
 ;  lineas "REM >" y lo copia a 49152 al arrancar.
 ;
 ;  Entradas (RANDOMIZE USR / LET x=USR):
