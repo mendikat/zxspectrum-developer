@@ -1945,6 +1945,7 @@ game:   ld hl,0
         call stackdraw
         ld a,(23672)
         ld (lastf),a
+        call lvlintro
 gw:     ld a,(wseq)
         ld e,a
         ld d,0
@@ -2010,16 +2011,7 @@ ns1:    ld (wseq),a
 
 ; Fin de nivel: la nave despega hacia arriba y se felicita al jugador
 lvlend: call clearfield
-        ld c,$45
-        ld a,1
-le0:    push af
-        push bc
-        call setrow
-        pop bc
-        pop af
-        inc a
-        cp 23
-        jr nz,le0
+        call cyanfld
 le1:    call waittick
         ld hl,tick
         inc (hl)
@@ -2070,12 +2062,77 @@ le2:    ld a,(hl)
 le3:    ld b,75
         call waitn
         call clrmsg
+        call stkmask            ; el nivel nuevo empieza solo con la etapa
+        ld a,c                  ; mas pequena (I, II o III); las demas
+        neg                     ; vuelven a la reserva para acoplarlas otra vez
+        and c
+        ld b,a
+        xor c
+        ld hl,resv
+        or (hl)
+        ld (hl),a
+        ld a,b
+        call stkbuild
+        call drawresv
         ld a,120
         ld (shipx),a
         ld a,160
         ld (shipy),a
-        call colours
-        jp stackdraw
+        call stackdraw          ; y sigue en lvlintro: arranca el nivel nuevo
+
+; Inicio de nivel: la nave sube hasta media pantalla y vuelve a bajar
+; mientras suena una fanfarria de cuatro notas (18 pasos cada una)
+lvlintro: call cyanfld
+        xor a
+        ld (itc),a
+li1:    call waittick
+        ld hl,tick
+        inc (hl)
+        call starsupd
+        call stackerase
+        ld a,(itc)
+        cp 36
+        ld a,(shipy)
+        jr nc,li2
+        sub 4                   ; subiendo: 36 pasos de 2 px
+li2:    add a,2                 ; bajando
+        ld (shipy),a
+        call stackdraw
+        ld a,(itc)              ; nota = paso / 18
+        ld b,0
+li3:    sub 18
+        jr c,li4
+        inc b
+        jr li3
+li4:    ld a,b
+        add a,a
+        ld e,a
+        ld d,0
+        ld hl,fanfare
+        add hl,de
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        call tone
+        ld hl,itc
+        inc (hl)
+        ld a,(hl)
+        cp 72
+        jr nz,li1
+        jp colours
+
+; Pinta de cian todas las filas del campo de juego
+cyanfld: ld c,$45
+        ld a,1
+cy1:    push af
+        push bc
+        call setrow
+        pop bc
+        pop af
+        inc a
+        cp 23
+        jr nz,cy1
+        ret
 
 waittick: ld hl,23672
 wt1:    ld a,(lastf)
@@ -2786,6 +2843,7 @@ txtcongr: db "FELICIDADES!",0
 txtlevel: db "NIVEL ",0
 txtpassed: db " SUPERADO",0
 melody: db 60,48,40,30,40,30,24,0
+fanfare: db 60,23,48,29,40,35,30,47     ; semiperiodo y ciclos de cada nota
 txtsp12: db "            ",0
 txtblank: db "                ",0
 
@@ -3120,6 +3178,7 @@ cattr:  db 0
 clast:  db 0
 bcol:   db 0
 lvlnum: db 0
+itc:    db 0
 rowattr: ds 24
 wseq:   db 0
 wtype:  db 0
