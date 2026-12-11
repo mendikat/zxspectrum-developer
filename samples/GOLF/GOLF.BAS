@@ -9,16 +9,17 @@
 60 DIM y(5): DIM x(5): DIM e(5): DIM w$(5,10): LET ri=0: REM Records del dia: puntos, hoyos jugados, resultado final y nombre (ri: el ultimo entrado)
 65 LET d$="(088 @                  @               @    (880        8             (08         ": REM Teclas del nombre por codigo (8-90): ( izquierda O 5, 0 derecha P 8, 8 arriba/abajo Q A 7 6, @ elige ESPACIO 0 ENTER
 90 REM --- Presentacion por turnos (fa): 0 dibujo, 1 records del dia, 2 teclas. Una tecla empieza la partida ---
-95 LET fa=0: GO TO 128
+95 LET fa=0: GO SUB 140: GO TO 128
 100 LET fa=1
 105 IF INKEY$<>"" THEN GO TO 105
-110 IF fa=0 THEN INK 0: CLS: RANDOMIZE USR 53277: INK 7: GO TO 130
+110 IF fa=0 THEN INK 0: CLS: RANDOMIZE USR 53277: INK 7: GO SUB 140: GO TO 130
 115 CLS: PRINT AT 1,14; INK 6; BRIGHT 1;"GOLF": GO SUB 4000: IF fa=1 THEN GO SUB 4100
 120 IF fa=2 THEN GO SUB 4200
-125 PRINT #1;AT 1,2; INK 7; FLASH 1;"PULSA UNA TECLA PARA EMPEZAR"
+125 PRINT #1;AT 1,3; INK 7; FLASH 1;"PULSA UNA TECLA PARA JUGAR"
 128 IF INKEY$<>"" THEN GO TO 128
 130 FOR k=1 TO 250: IF INKEY$<>"" THEN GO TO 200
 135 PAUSE 1: NEXT k: LET fa=fa+1-3*(fa=2): GO TO 110
+140 PRINT #1;AT 0,5; PAPER 0; INK 6; BRIGHT 1;"\* 1986 JAVIER URRUTIA";AT 1,3; INK 7; FLASH 1;"PULSA UNA TECLA PARA JUGAR": RETURN
 200 REM --- Partida: p puntos, tt golpes sobre el par acumulados, ho hoyo ---
 210 LET p=0: LET tt=0: LET ho=0: LET ri=0: RESTORE 8000
 300 REM --- Nuevo hoyo: pa par, d metros, hx hoyo, bx bola, g golpes ---

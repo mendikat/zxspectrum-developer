@@ -27,6 +27,7 @@
         <CommandBinding Command="local:IdeCommands.BrowseTape" Executed="BrowseTape_Executed" CanExecute="BrowseTape_CanExecute" />
         <CommandBinding Command="local:IdeCommands.Pokes" Executed="Pokes_Executed" />
         <CommandBinding Command="local:IdeCommands.FullScreen" Executed="FullScreen_Executed" />
+        <CommandBinding Command="local:IdeCommands.ToggleSound" Executed="ToggleSound_Executed" CanExecute="ToggleSound_CanExecute" />
         <CommandBinding Command="local:IdeCommands.Find" Executed="Find_Executed" />
         <CommandBinding Command="local:IdeCommands.Replace" Executed="Replace_Executed" />
         <CommandBinding Command="local:IdeCommands.FindNext" Executed="FindNext_Executed" />
@@ -207,6 +208,10 @@
                 <MenuItem Header="{l:T '_Introducir POKEs (trucos)...', 'Enter _POKEs (cheats)...'}" Command="local:IdeCommands.Pokes" InputGestureText="F9">
                     <MenuItem.Icon><TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" Foreground="{StaticResource IconMagenta}" /></MenuItem.Icon>
                 </MenuItem>
+            </MenuItem>
+            <MenuItem Header="{l:T '_Sonido', '_Sound'}">
+                <MenuItem x:Name="SoundItem" Header="{l:T 'Sonido _activado', 'Sound _on'}" Command="local:IdeCommands.ToggleSound" InputGestureText="F12"
+                          ToolTip="{l:T 'El altavoz del Spectrum (BEEP, los efectos de los juegos y la carga real de cinta). Solo suena a velocidad normal (x1).', 'The Spectrum speaker (BEEP, the game effects and real tape loading). It only plays at normal speed (x1).'}" />
             </MenuItem>
             <MenuItem Header="{l:T '_Gráficos', '_Graphics'}">
                 <MenuItem Header="{l:T '_Editor de gráficos UDG...', '_UDG Editor...'}" Command="local:IdeCommands.UdgEditor" InputGestureText="F7">

@@ -8,6 +8,7 @@
 ;    49155  juega una partida completa; devuelve en BC los puntos / 10
 ;    49158  record / 10 (2 bytes, lo escribe BASIC antes de jugar)
 ;    49160  dibuja los enemigos en la presentacion
+;    49163  dibuja el motivo de la portada (figuras del juego)
 ;
 ;  El astronauta no salta ni dispara: con Z cava y con X tapa un agujero
 ;  en el piso, al lado de los pies hacia donde mira. Los agujeros no se
@@ -74,6 +75,151 @@ ESCMIN  EQU 100         ; minimo que dura atrapado (4 s)
         jp game
 hiscore: dw 0
         jp titlegfx
+        jp titleart     ; 49163: dibuja el motivo de la portada
+; ---- TITLEART BEGIN (motivo de la portada; generado por un script: no editar a mano)
+; Dibuja las figuras de tadat: y (pixel), columna, ancho (bytes),
+; alto (filas), atributo y los datos; 255 termina. Cada figura esta
+; dentro de una fila de caracteres y se dibuja con OR.
+titleart: ld hl,tadat
+tar1:   ld a,(hl)
+        cp 255
+        ret z
+        ld (tary),a
+        ld d,a
+        inc hl
+        ld a,(hl)
+        ld (tarx),a
+        inc hl
+        ld a,(hl)
+        ld (tarw),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld a,(hl)
+        ld (tarat),a
+        inc hl
+tar2:   push de
+        ld a,d                  ; DE = direccion de pantalla de (tarx, D)
+        rra
+        rra
+        rra
+        and $18
+        ld b,a
+        ld a,d
+        and 7
+        or b
+        or $40
+        ld b,a
+        ld a,d
+        rla
+        rla
+        and $E0
+        ld e,a
+        ld a,(tarx)
+        or e
+        ld e,a
+        ld d,b
+        ld a,(tarw)
+        ld b,a
+tar3:   ld a,(de)
+        or (hl)
+        ld (de),a
+        inc hl
+        inc e
+        djnz tar3
+        pop de
+        inc d
+        dec c
+        jr nz,tar2
+        push hl
+        ld a,(tary)             ; atributo de la fila de caracteres
+        and $F8
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,(tarx)
+        or l
+        ld l,a
+        ld a,h
+        or $58
+        ld h,a
+        ld a,(tarw)
+        ld b,a
+        ld a,(tarat)
+tar4:   ld (hl),a
+        inc l
+        djnz tar4
+        pop hl
+        jr tar1
+tary:   db 0
+tarx:   db 0
+tarw:   db 0
+tarat:  db 0
+tadat:
+        db 106,5,1,6,$43
+        db $42,$24,$3C,$7E,$DB,$DB
+        db 104,14,1,8,$46
+        db $3C,$7E,$DB,$FF,$C3,$7E,$3C,$FF
+        db 112,5,1,8,$43
+        db $FF,$7E,$3C,$7E,$FF,$BD,$A5,$24
+        db 112,14,1,8,$46
+        db $FF,$BD,$BD,$FF,$66,$66,$66,$E7
+        db 117,20,2,3,$44
+        db $01,$80,$03,$C0,$07,$E0
+        db 120,0,20,8,$42
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3
+        db $C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5
+        db $A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$99,$99,$99,$99
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $99,$99,$99,$99,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5
+        db $A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3
+        db $C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db 120,20,2,8,$44
+        db $05,$A0,$07,$E0,$0B,$D0,$09,$90,$07,$E0,$0B,$D0,$03,$C0,$04,$20
+        db 120,22,10,8,$42
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$C3,$C3,$C3,$C3,$C3,$C3
+        db $C3,$C3,$C3,$C3,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$99,$99
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $99,$99,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$C3,$C3,$C3,$C3
+        db $C3,$C3,$C3,$C3,$C3,$C3,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db 128,10,1,8,$45
+        db $42,$7E,$42,$42,$42,$7E,$42,$42
+        db 129,16,2,7,$47
+        db $03,$C0,$04,$20,$04,$E0,$04,$E0,$03,$C0,$01,$80,$07,$C0
+        db 128,20,2,2,$44
+        db $08,$10,$08,$10
+        db 128,28,1,8,$45
+        db $42,$7E,$42,$42,$42,$7E,$42,$42
+        db 136,10,1,8,$45
+        db $42,$7E,$42,$42,$42,$7E,$42,$42
+        db 136,16,3,8,$47
+        db $0F,$E8,$00,$0B,$C4,$00,$0B,$C2,$00,$03,$C1,$00,$02,$40,$C0,$02
+        db $40,$C0,$02,$40,$00,$03,$60,$00
+        db 136,28,1,8,$45
+        db $42,$7E,$42,$42,$42,$7E,$42,$42
+        db 144,0,32,8,$42
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db $C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3
+        db $C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3
+        db $A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5
+        db $A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99,$99
+        db $A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5
+        db $A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5,$A5
+        db $C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3
+        db $C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3,$C3
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db 255
+; ---- TITLEART END
 
 ; ---------------------------------------------------------------------
 ;  Utilidades

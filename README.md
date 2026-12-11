@@ -52,7 +52,7 @@ Ayuda integrada con sintaxis, descripción y ejemplos que se pueden probar direc
 ├── ZxDeveloper.sln                # Solución .NET
 ├── roms/                          # ROM(s) del Spectrum (la ROM 48K se embebe en Core)
 ├── installer/                     # Instalador WiX 5: ZxDeveloper.Installer (.msi) y ZxDeveloper.Setup (.exe)
-├── samples/                       # Programas de ejemplo (se distribuyen con el instalador)
+├── samples/                       # Programas de ejemplo, una carpeta por juego con su .BAS y su .ASM (se distribuyen con el instalador)
 ├── manuals/ o src/ZxSpectrum.Ide/Manuales/  # Manuales PDF copiados junto al IDE
 ├── src/
 │   ├── ZxSpectrum.Core/           # Librería principal (.NET 10)

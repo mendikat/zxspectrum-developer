@@ -138,6 +138,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         _emulator.Joystick = _options.Joystick;
         _emulator.RealTapeLoading = _options.RealTapeLoading;
         _audio.Muted = !_options.Sound;
+        UpdateSoundItem();
         _glyphs.SetUdgs(_emulator.DefaultUdgs());
 
         SetDocument(Samples.Demo, null);
@@ -481,6 +482,7 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
         var old = _options;
         _options = options;
         _audio.Muted = !options.Sound;
+        UpdateSoundItem();
         _emulator.RealTapeLoading = options.RealTapeLoading;
         if (options.Joystick != old.Joystick) SetJoystick(options.Joystick);
         else if (options.RealTapeLoading != old.RealTapeLoading)
@@ -488,6 +490,28 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
                 ? Loc.T("Carga real de cinta: velocidad original, sonido y franjas en el borde.",
                     "Real tape loading: original speed, sound and border stripes.")
                 : Loc.T("Carga rápida de cinta.", "Fast tape loading.");
+    }
+
+    /// <summary>Sound menu: the tick shows whether the Spectrum sound is on.</summary>
+    private void UpdateSoundItem() => SoundItem.IsChecked = _options.Sound && _audio.IsAvailable;
+
+    private void ToggleSound_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _audio.IsAvailable;
+
+    /// <summary>Sound → Sound on (F12): turns the sound on or off and saves it, like the Sound tab of the Settings window.</summary>
+    private void ToggleSound_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        _options = _options with { Sound = !_options.Sound };
+        _audio.Muted = !_options.Sound;
+        UpdateSoundItem();
+        StatusText.Text = _options.Sound ? Loc.T("Sonido activado.", "Sound on.") : Loc.T("Sonido desactivado.", "Sound off.");
+        try
+        {
+            EmulatorSettings.Save(_options);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text += Loc.T($" No se pudo guardar: {ex.Message}", $" It could not be saved: {ex.Message}");
+        }
     }
 
     private void SetJoystick(JoystickType type)
@@ -1672,8 +1696,12 @@ public partial class MainWindow : Window, IUdgHost, IAsmHost, IHelpHost, IAssist
     /// <summary>The example programs, copied next to the program (see the project file).</summary>
     private static string SamplesFolder => Path.Combine(AppContext.BaseDirectory, "samples");
 
-    private static bool IsSample(string path) =>
-        string.Equals(Path.GetDirectoryName(Path.GetFullPath(path))?.TrimEnd('\\'), SamplesFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+    /// <summary>True for a file in the samples folder or in one of its subfolders (one per example).</summary>
+    private static bool IsSample(string path)
+    {
+        string root = Path.TrimEndingDirectorySeparator(SamplesFolder) + Path.DirectorySeparatorChar;
+        return Path.GetFullPath(path).StartsWith(root, StringComparison.OrdinalIgnoreCase);
+    }
 
     private void OpenSample_Click(object sender, RoutedEventArgs e)
     {

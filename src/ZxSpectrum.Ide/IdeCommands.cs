@@ -28,6 +28,9 @@ public static class IdeCommands
     public static readonly RoutedUICommand Pokes = new(Loc.T("Introducir POKEs", "Enter POKEs"), nameof(Pokes), typeof(IdeCommands),
         [new KeyGesture(Key.F9)]); // not Ctrl+key: on the TV Ctrl is SYMBOL SHIFT
 
+    public static readonly RoutedUICommand ToggleSound = new(Loc.T("Activar o desactivar el sonido", "Turn the sound on or off"), nameof(ToggleSound), typeof(IdeCommands),
+        [new KeyGesture(Key.F12)]); // not Ctrl+key: on the TV Ctrl is SYMBOL SHIFT
+
     public static readonly RoutedUICommand FullScreen = new(Loc.T("Pantalla completa", "Full screen"), nameof(FullScreen), typeof(IdeCommands),
         [new KeyGesture(Key.F11), new KeyGesture(Key.Enter, ModifierKeys.Alt)]);
 

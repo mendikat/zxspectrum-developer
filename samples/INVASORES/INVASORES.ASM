@@ -7,6 +7,7 @@
 ;    49152  prepara la tabla de lineas de pantalla y los GDU A-J
 ;    49155  juega una partida completa; devuelve en BC los puntos / 10
 ;    49158  record / 10 (2 bytes, lo escribe BASIC antes de jugar)
+;    49160  dibuja el motivo de la portada (figuras del juego)
 ;
 ;  Pantalla: fila 0 marcador, fila 2 la nave roja, filas 4-17 la
 ;  formacion (5 filas de 11), filas 18-19 los tres bloques de defensa,
@@ -39,6 +40,148 @@ GROUNDY EQU 182
         jp setup
         jp game
 hiscore: dw 0
+        jp titleart     ; 49160: dibuja el motivo de la portada
+; ---- TITLEART BEGIN (motivo de la portada; generado por un script: no editar a mano)
+; Dibuja las figuras de tadat: y (pixel), columna, ancho (bytes),
+; alto (filas), atributo y los datos; 255 termina. Cada figura esta
+; dentro de una fila de caracteres y se dibuja con OR.
+titleart: ld hl,tadat
+tar1:   ld a,(hl)
+        cp 255
+        ret z
+        ld (tary),a
+        ld d,a
+        inc hl
+        ld a,(hl)
+        ld (tarx),a
+        inc hl
+        ld a,(hl)
+        ld (tarw),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld a,(hl)
+        ld (tarat),a
+        inc hl
+tar2:   push de
+        ld a,d                  ; DE = direccion de pantalla de (tarx, D)
+        rra
+        rra
+        rra
+        and $18
+        ld b,a
+        ld a,d
+        and 7
+        or b
+        or $40
+        ld b,a
+        ld a,d
+        rla
+        rla
+        and $E0
+        ld e,a
+        ld a,(tarx)
+        or e
+        ld e,a
+        ld d,b
+        ld a,(tarw)
+        ld b,a
+tar3:   ld a,(de)
+        or (hl)
+        ld (de),a
+        inc hl
+        inc e
+        djnz tar3
+        pop de
+        inc d
+        dec c
+        jr nz,tar2
+        push hl
+        ld a,(tary)             ; atributo de la fila de caracteres
+        and $F8
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,(tarx)
+        or l
+        ld l,a
+        ld a,h
+        or $58
+        ld h,a
+        ld a,(tarw)
+        ld b,a
+        ld a,(tarat)
+tar4:   ld (hl),a
+        inc l
+        djnz tar4
+        pop hl
+        jr tar1
+tary:   db 0
+tarx:   db 0
+tarw:   db 0
+tarat:  db 0
+tadat:
+        db 104,7,2,8,$46
+        db $0F,$00,$3F,$C0,$2F,$40,$3F,$C0,$16,$80,$0F,$00,$10,$80,$20,$40
+        db 104,10,2,8,$46
+        db $0F,$00,$3F,$C0,$2F,$40,$3F,$C0,$16,$80,$0F,$00,$10,$80,$20,$40
+        db 104,13,2,8,$46
+        db $0F,$00,$3F,$C0,$2F,$40,$3F,$C0,$16,$80,$0F,$00,$10,$80,$20,$40
+        db 104,16,2,8,$46
+        db $0F,$00,$3F,$C0,$2F,$40,$3F,$C0,$16,$80,$0F,$00,$10,$80,$20,$40
+        db 104,19,2,8,$46
+        db $0F,$00,$3F,$C0,$2F,$40,$3F,$C0,$16,$80,$0F,$00,$10,$80,$20,$40
+        db 104,22,2,8,$46
+        db $0F,$00,$3F,$C0,$2F,$40,$3F,$C0,$16,$80,$0F,$00,$10,$80,$20,$40
+        db 104,27,2,7,$42
+        db $07,$E0,$1F,$F8,$3F,$FC,$66,$66,$FF,$FF,$39,$9C,$10,$08
+        db 112,6,18,8,$41
+        db $00,$24,$00,$00,$24,$00,$00,$24,$00,$00,$24,$00,$00,$24,$00,$00
+        db $24,$00,$00,$18,$00,$00,$18,$00,$00,$18,$00,$00,$18,$00,$00,$18
+        db $00,$00,$18,$00,$00,$FF,$00,$00,$FF,$00,$00,$FF,$00,$00,$FF,$00
+        db $00,$FF,$00,$00,$FF,$00,$01,$FF,$80,$01,$FF,$80,$01,$FF,$80,$01
+        db $FF,$80,$01,$FF,$80,$01,$FF,$80,$03,$66,$C0,$03,$66,$C0,$03,$66
+        db $C0,$03,$66,$C0,$03,$66,$C0,$03,$66,$C0,$01,$FF,$80,$01,$FF,$80
+        db $01,$FF,$80,$01,$FF,$80,$01,$FF,$80,$01,$FF,$80,$00,$99,$00,$00
+        db $99,$00,$00,$99,$00,$00,$99,$00,$00,$99,$00,$00,$99,$00,$01,$24
+        db $80,$01,$24,$80,$01,$24,$80,$01,$24,$80,$01,$24,$80,$01,$24,$80
+        db 120,6,18,8,$44
+        db $00,$7E,$00,$00,$7E,$00,$00,$7E,$00,$00,$7E,$00,$00,$7E,$00,$00
+        db $7E,$00,$01,$FF,$80,$01,$FF,$80,$01,$FF,$80,$01,$FF,$80,$01,$FF
+        db $80,$01,$FF,$80,$03,$3C,$C0,$03,$3C,$C0,$03,$3C,$C0,$03,$3C,$C0
+        db $03,$3C,$C0,$03,$3C,$C0,$03,$FF,$C0,$03,$FF,$C0,$03,$FF,$C0,$03
+        db $FF,$C0,$03,$FF,$C0,$03,$FF,$C0,$00,$E7,$00,$00,$E7,$00,$00,$E7
+        db $00,$00,$E7,$00,$00,$E7,$00,$00,$E7,$00,$01,$99,$80,$01,$99,$80
+        db $01,$99,$80,$01,$99,$80,$01,$99,$80,$01,$99,$80,$03,$00,$C0,$03
+        db $00,$C0,$03,$00,$C0,$03,$00,$C0,$03,$00,$C0,$03,$00,$C0,$01,$00
+        db $80,$01,$00,$80,$01,$00,$80,$01,$00,$80,$01,$00,$80,$01,$00,$80
+        db 128,3,3,8,$44
+        db $03,$FF,$C0,$0F,$FF,$F0,$3F,$FF,$FC,$7F,$FF,$FE,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db 132,10,1,4,$45
+        db $01,$01,$01,$01
+        db 128,14,3,8,$44
+        db $03,$FF,$C0,$0F,$FF,$F0,$3F,$FF,$FC,$7F,$FF,$FE,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db 130,20,1,6,$47
+        db $08,$04,$08,$04,$08,$04
+        db 128,25,3,8,$44
+        db $03,$FF,$C0,$0F,$FF,$F0,$3F,$FF,$FC,$7F,$FF,$FE,$FF,$FF,$FF,$FF
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db 136,3,3,8,$44
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$00,$7F,$FC
+        db $00,$3F,$F8,$00,$1F,$F8,$00,$1F
+        db 136,14,3,8,$44
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$00,$7F,$FC
+        db $00,$3F,$F8,$00,$1F,$F8,$00,$1F
+        db 136,25,3,8,$44
+        db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$00,$7F,$FC
+        db $00,$3F,$F8,$00,$1F,$F8,$00,$1F
+        db 144,10,2,8,$45
+        db $01,$00,$03,$80,$03,$80,$1F,$F0,$7F,$FC,$FF,$FE,$FF,$FE,$FF,$FE
+        db 255
+; ---- TITLEART END
 
 ; ---------------------------------------------------------------------
 ;  Preparacion

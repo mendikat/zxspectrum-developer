@@ -8,6 +8,7 @@
 ;    49155  juega una partida completa; devuelve en BC los puntos / 10
 ;    49158  record / 10 (2 bytes, lo escribe BASIC antes de jugar)
 ;    49160  dibuja enemigos y etapas en la presentacion
+;    49163  dibuja el motivo de la portada (figuras del juego)
 ;
 ;  La nave tiene tres etapas (I, II, III). Se empieza con la I; al
 ;  perderla entra la II y despues la III. Tras las oleadas 2 y 4 hay un
@@ -53,6 +54,155 @@ TBUF    EQU $F840       ; presentacion
         jp game
 hiscore: dw 0
         jp titlegfx
+        jp titleart     ; 49163: dibuja el motivo de la portada
+; ---- TITLEART BEGIN (motivo de la portada; generado por un script: no editar a mano)
+; Dibuja las figuras de tadat: y (pixel), columna, ancho (bytes),
+; alto (filas), atributo y los datos; 255 termina. Cada figura esta
+; dentro de una fila de caracteres y se dibuja con OR.
+titleart: ld hl,tadat
+tar1:   ld a,(hl)
+        cp 255
+        ret z
+        ld (tary),a
+        ld d,a
+        inc hl
+        ld a,(hl)
+        ld (tarx),a
+        inc hl
+        ld a,(hl)
+        ld (tarw),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld a,(hl)
+        ld (tarat),a
+        inc hl
+tar2:   push de
+        ld a,d                  ; DE = direccion de pantalla de (tarx, D)
+        rra
+        rra
+        rra
+        and $18
+        ld b,a
+        ld a,d
+        and 7
+        or b
+        or $40
+        ld b,a
+        ld a,d
+        rla
+        rla
+        and $E0
+        ld e,a
+        ld a,(tarx)
+        or e
+        ld e,a
+        ld d,b
+        ld a,(tarw)
+        ld b,a
+tar3:   ld a,(de)
+        or (hl)
+        ld (de),a
+        inc hl
+        inc e
+        djnz tar3
+        pop de
+        inc d
+        dec c
+        jr nz,tar2
+        push hl
+        ld a,(tary)             ; atributo de la fila de caracteres
+        and $F8
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,(tarx)
+        or l
+        ld l,a
+        ld a,h
+        or $58
+        ld h,a
+        ld a,(tarw)
+        ld b,a
+        ld a,(tarat)
+tar4:   ld (hl),a
+        inc l
+        djnz tar4
+        pop hl
+        jr tar1
+tary:   db 0
+tarx:   db 0
+tarw:   db 0
+tarat:  db 0
+tadat:
+        db 104,1,5,8,$42
+        db $00,$07,$F0,$00,$00,$00,$3F,$FE,$00,$00,$00,$FF,$FF,$80,$00,$01
+        db $FF,$FF,$C0,$00,$07,$FF,$FF,$F0,$00,$0F,$FF,$EF,$F8,$00,$0F,$C7
+        db $C7,$F8,$00,$1F,$83,$83,$FC,$00
+        db 106,12,1,1,$45
+        db $08
+        db 106,14,3,6,$45
+        db $00,$10,$00,$00,$10,$00,$00,$38,$00,$00,$6C,$00,$03,$EF,$80,$07
+        db $EF,$C0
+        db 108,18,1,1,$47
+        db $08
+        db 104,22,2,8,$43
+        db $05,$A0,$12,$48,$4E,$72,$2C,$34,$1C,$38,$99,$99,$7B,$DE,$37,$EC
+        db 108,26,1,1,$45
+        db $08
+        db 112,1,5,8,$42
+        db $3F,$29,$C7,$FE,$00,$3E,$54,$EF,$FE,$00,$7E,$28,$FF,$BF,$00,$7E
+        db $54,$FF,$1F,$00,$7F,$29,$FE,$0F,$00,$FF,$83,$FF,$1F,$80,$FB,$C7
+        db $F8,$BF,$80,$F1,$FF,$E0,$3F,$80
+        db 112,8,2,8,$43
+        db $10,$08,$12,$48,$17,$E8,$1F,$F8,$7F,$FE,$EF,$F7,$E7,$E7,$FF,$FF
+        db 112,14,3,8,$45
+        db $06,$6C,$C0,$04,$6C,$40,$04,$38,$40,$00,$10,$00,$00,$38,$00,$00
+        db $38,$00,$00,$FF,$00,$09,$81,$90
+        db 112,22,2,8,$43
+        db $37,$EC,$7B,$DE,$99,$99,$1C,$38,$2C,$34,$4E,$72,$12,$48,$05,$A0
+        db 120,1,5,8,$42
+        db $E0,$FF,$CA,$9F,$00,$F1,$FF,$D5,$5E,$80,$FB,$FF,$8A,$8D,$00,$FF
+        db $FF,$95,$4A,$80,$7F,$8F,$8A,$85,$00,$7F,$07,$D5,$4A,$00,$7E,$23
+        db $CA,$95,$00,$3E,$53,$E0,$2A,$00
+        db 120,8,2,3,$43
+        db $1F,$F8,$19,$98,$30,$0C
+        db 120,14,3,8,$45
+        db $0B,$A5,$D0,$0B,$A5,$D0,$0D,$A5,$B0,$0E,$81,$70,$0F,$7E,$F0,$06
+        db $7E,$60,$00,$3C,$00,$00,$7E,$00
+        db 120,28,2,8,$46
+        db $0A,$50,$0A,$50,$0A,$50,$1F,$F8,$FC,$0F,$1D,$E8,$F1,$EF,$17,$E8
+        db 128,1,5,8,$42
+        db $3E,$23,$F8,$54,$00,$1F,$07,$FE,$A8,$00,$0F,$8F,$FD,$50,$00,$0F
+        db $FF,$FA,$A8,$00,$07,$FF,$F5,$50,$00,$01,$FF,$EA,$80,$00,$00,$FF
+        db $D5,$00,$00,$00,$3F,$AA,$00,$00
+        db 128,14,3,8,$47
+        db $00,$3C,$00,$01,$FF,$80,$0B,$00,$D0,$0B,$5A,$D0,$0B,$5A,$D0,$0D
+        db $5A,$B0,$0E,$81,$70,$0F,$7E,$F0
+        db 128,28,2,8,$46
+        db $17,$E8,$F7,$8F,$17,$B8,$F0,$3F,$1F,$F8,$0A,$50,$0A,$50,$0A,$50
+        db 136,1,5,1,$42
+        db $00,$07,$50,$00,$00
+        db 140,6,1,1,$47
+        db $08
+        db 136,14,3,8,$47
+        db $0E,$FF,$70,$04,$FF,$20,$00,$7E,$00,$00,$DB,$00,$00,$FF,$00,$01
+        db $5A,$80,$01,$24,$80,$02,$42,$40
+        db 136,20,2,8,$43
+        db $10,$08,$12,$48,$17,$E8,$1F,$F8,$7F,$FE,$EF,$F7,$E7,$E7,$FF,$FF
+        db 140,25,1,1,$46
+        db $80
+        db 150,7,1,1,$47
+        db $08
+        db 146,12,1,1,$46
+        db $80
+        db 144,20,2,3,$43
+        db $1F,$F8,$19,$98,$30,$0C
+        db 148,30,1,1,$47
+        db $08
+        db 255
+; ---- TITLEART END
 
 ; ---------------------------------------------------------------------
 ;  Preparacion y utilidades

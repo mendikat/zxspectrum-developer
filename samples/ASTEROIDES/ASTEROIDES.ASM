@@ -8,6 +8,7 @@
 ;    49155  juega una partida completa; devuelve en BC los puntos / 10
 ;    49158  record / 10 (2 bytes, lo escribe BASIC antes de jugar)
 ;    49160  dibuja las rocas y los platillos de la tabla de puntos
+;    49163  dibuja el motivo de la portada (figuras del juego)
 ;
 ;  Pantalla: fila 0 marcador (puntos, vidas, record); el resto (184
 ;  lineas) es el espacio, que da la vuelta por los cuatro lados.
@@ -23,6 +24,8 @@ PRE     EQU $E000       ; rocas desplazadas 0-7 pixeles
 PTAB    EQU $F600       ; direccion de cada roca desplazada: (tamano*3+forma)*8+desplazamiento
 ROCKS   EQU $F200       ; rocas: NROCK x 16 bytes
 NROCK   EQU 26
+LURK    EQU 375         ; 15 segundos con una o dos rocas: el jugador se entretiene
+LURKSAU EQU 125         ; y entonces el platillo (pequeno) sale cada 5 segundos como mucho
 PBUL    EQU $F3A0       ; puntos (12 bytes): 4 balas del jugador,
 SBUL    EQU $F3D0       ; 2 de los platillos
 PART    EQU $F3E8       ; y 24 restos de explosion
@@ -40,6 +43,158 @@ TROCK   EQU $F780       ; roca para la presentacion
         jp game
 hiscore: dw 0
         jp titlegfx
+        jp titleart     ; 49163: dibuja el motivo de la portada
+; ---- TITLEART BEGIN (motivo de la portada; generado por un script: no editar a mano)
+; Dibuja las figuras de tadat: y (pixel), columna, ancho (bytes),
+; alto (filas), atributo y los datos; 255 termina. Cada figura esta
+; dentro de una fila de caracteres y se dibuja con OR.
+titleart: ld hl,tadat
+tar1:   ld a,(hl)
+        cp 255
+        ret z
+        ld (tary),a
+        ld d,a
+        inc hl
+        ld a,(hl)
+        ld (tarx),a
+        inc hl
+        ld a,(hl)
+        ld (tarw),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld a,(hl)
+        ld (tarat),a
+        inc hl
+tar2:   push de
+        ld a,d                  ; DE = direccion de pantalla de (tarx, D)
+        rra
+        rra
+        rra
+        and $18
+        ld b,a
+        ld a,d
+        and 7
+        or b
+        or $40
+        ld b,a
+        ld a,d
+        rla
+        rla
+        and $E0
+        ld e,a
+        ld a,(tarx)
+        or e
+        ld e,a
+        ld d,b
+        ld a,(tarw)
+        ld b,a
+tar3:   ld a,(de)
+        or (hl)
+        ld (de),a
+        inc hl
+        inc e
+        djnz tar3
+        pop de
+        inc d
+        dec c
+        jr nz,tar2
+        push hl
+        ld a,(tary)             ; atributo de la fila de caracteres
+        and $F8
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,(tarx)
+        or l
+        ld l,a
+        ld a,h
+        or $58
+        ld h,a
+        ld a,(tarw)
+        ld b,a
+        ld a,(tarat)
+tar4:   ld (hl),a
+        inc l
+        djnz tar4
+        pop hl
+        jr tar1
+tary:   db 0
+tarx:   db 0
+tarw:   db 0
+tarat:  db 0
+tadat:
+        db 26,0,3,6,$47
+        db $00,$70,$00,$00,$48,$00,$00,$86,$00,$01,$01,$80,$01,$00,$80,$02
+        db $00,$80
+        db 32,0,3,4,$47
+        db $02,$00,$80,$01,$87,$80,$00,$68,$00,$00,$10,$00
+        db 34,29,2,6,$47
+        db $03,$C0,$02,$30,$04,$10,$08,$10,$06,$E0,$01,$00
+        db 76,28,2,4,$47
+        db $00,$70,$00,$90,$03,$08,$0C,$04
+        db 80,2,1,6,$47
+        db $3C,$23,$41,$81,$6E,$10
+        db 80,28,2,6,$47
+        db $08,$04,$08,$02,$08,$02,$0F,$0C,$00,$B0,$00,$40
+        db 105,0,6,7,$47
+        db $00,$00,$3F,$00,$00,$00,$00,$00,$3F,$00,$00,$00,$00,$0F,$C0,$C0
+        db $00,$00,$00,$0F,$C0,$C0,$00,$00,$00,$0C,$00,$30,$00,$00,$00,$0C
+        db $00,$30,$00,$00,$00,$30,$00,$0C,$00,$00
+        db 106,11,1,5,$46
+        db $18,$24,$7E,$81,$7E
+        db 110,16,1,2,$45
+        db $C0,$C0
+        db 106,22,4,6,$44
+        db $00,$0F,$F0,$00,$00,$0F,$F0,$00,$00,$30,$0C,$00,$00,$30,$0C,$00
+        db $03,$FF,$FF,$C0,$03,$FF,$FF,$C0
+        db 112,0,6,8,$47
+        db $00,$30,$00,$0C,$00,$00,$00,$30,$00,$03,$00,$00,$00,$30,$00,$03
+        db $00,$00,$00,$C0,$00,$00,$F0,$00,$00,$C0,$00,$00,$F0,$00,$00,$C0
+        db $00,$00,$0F,$F0,$00,$C0,$00,$00,$0F,$F0,$00,$C0,$00,$00,$00,$0F
+        db 112,19,1,6,$47
+        db $3C,$23,$41,$81,$6E,$10
+        db 112,22,4,8,$44
+        db $3C,$00,$00,$3C,$3C,$00,$00,$3C,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+        db $3C,$00,$00,$3C,$3C,$00,$00,$3C,$03,$FF,$FF,$C0,$03,$FF,$FF,$C0
+        db 120,0,6,8,$47
+        db $00,$C0,$00,$00,$00,$0F,$03,$00,$00,$00,$00,$03,$03,$00,$00,$00
+        db $00,$03,$03,$00,$00,$00,$00,$0C,$03,$00,$00,$00,$00,$0C,$03,$00
+        db $00,$00,$00,$0C,$03,$00,$00,$00,$00,$0C,$0C,$00,$00,$00,$00,$30
+        db 121,16,1,2,$45
+        db $C0,$C0
+        db 124,30,1,4,$47
+        db $3C,$23,$41,$81
+        db 128,0,6,8,$47
+        db $0C,$00,$00,$00,$00,$30,$0C,$00,$00,$00,$00,$30,$0C,$00,$00,$00
+        db $00,$30,$03,$00,$00,$00,$00,$C0,$03,$00,$00,$00,$00,$C0,$00,$C0
+        db $00,$00,$03,$00,$00,$C0,$00,$00,$03,$00,$00,$30,$0F,$FF,$03,$00
+        db 133,15,3,3,$45
+        db $00,$C0,$00,$00,$C0,$00,$00,$C0,$00
+        db 134,25,2,2,$47
+        db $1C,$00,$12,$00
+        db 128,30,1,2,$47
+        db $6E,$10
+        db 136,0,6,3,$47
+        db $00,$30,$0F,$FF,$03,$00,$00,$0F,$F0,$00,$FC,$00,$00,$0F,$F0,$00
+        db $FC,$00
+        db 140,9,2,4,$47
+        db $1C,$00,$12,$00,$21,$80,$40,$60
+        db 136,15,3,8,$45
+        db $00,$C0,$00,$03,$30,$00,$03,$30,$00,$03,$30,$00,$03,$30,$00,$0C
+        db $0C,$00,$0C,$0C,$00,$0C,$0C,$00
+        db 136,25,2,8,$47
+        db $21,$80,$40,$60,$40,$20,$80,$20,$80,$20,$61,$E0,$1A,$00,$04,$00
+        db 144,9,2,6,$47
+        db $40,$20,$80,$20,$80,$20,$61,$E0,$1A,$00,$04,$00
+        db 144,15,3,7,$45
+        db $0C,$0C,$00,$30,$03,$00,$30,$03,$00,$33,$F3,$00,$33,$F3,$00,$F0
+        db $03,$C0,$F0,$03,$C0
+        db 144,20,1,6,$47
+        db $3C,$23,$41,$81,$6E,$10
+        db 255
+; ---- TITLEART END
 
 ; ---------------------------------------------------------------------
 ;  Preparacion
@@ -513,6 +668,8 @@ game:   ld hl,0
         ld (score),hl
         ld hl,1000
         ld (nextlife),hl
+        ld hl,0
+        ld (lurkt),hl
         ld a,3
         ld (lives),a
         xor a
@@ -567,6 +724,7 @@ gl:     call waittick
         call sound
         call heartbeat
         call countrocks         ; oleada destruida: otra al cabo de 2 segundos
+        call lurkupd
         or a
         jr nz,gl2
         ld a,(wdelay)
@@ -610,7 +768,7 @@ wt2:    ld a,(hl)
 
 ; Teclado: bit 0 gira a la izquierda, 1 a la derecha, 2 dispara, 3 acelera,
 ; 4 hiperespacio, 5 BREAK (CAPS+ESPACIO)
-; O P giran, Q acelera, ESPACIO M disparan, H hiperespacio; Cursor: 5 8 giran, 7 acelera, 0 dispara, 6 hiperespacio
+; O P giran, Q acelera, ESPACIO M disparan, H o SYMBOL SHIFT hiperespacio; Cursor: 5 8 giran, 7 acelera, 0 dispara, 6 hiperespacio
 readkeys: ld c,0
         ld a,$DF
         in a,($FE)
@@ -655,7 +813,10 @@ k9:     ld a,$7F
         bit 2,a
         jr nz,k10
         set 2,c
-k10:    bit 0,b
+k10:    bit 1,b         ; SYMBOL SHIFT (Mayus. derecha en el emulador): hiperespacio
+        jr nz,k10b
+        set 4,c
+k10b:   bit 0,b
         jr nz,k11
         set 2,c
         ld a,$FE
@@ -721,6 +882,37 @@ cr2:    ld de,16
         add ix,de
         djnz cr1
         ld a,c
+        ret
+
+; A = rocas que quedan (se conserva). Cuenta el tiempo que se pasa con solo
+; una o dos: a los 15 segundos (LURK pasos) el jugador se esta entreteniendo
+; y desde entonces sale el platillo pequeno, cada 5 segundos como mucho
+lurkupd: ld hl,0
+        or a
+        jr z,lu1
+        cp 3
+        jr nc,lu1
+        ld hl,(lurkt)
+        inc hl
+        ld de,LURK
+        ex de,hl
+        or a
+        sbc hl,de               ; acarreo si ya pasa de LURK: no sigue contando
+        ex de,hl
+        jr nc,lu1
+        dec hl
+lu1:    ld (lurkt),hl
+        ret
+
+; Sin acarreo si el jugador se esta entreteniendo (LURK pasos con una o dos rocas)
+lurking: push hl
+        push de
+        ld hl,(lurkt)
+        ld de,LURK
+        or a
+        sbc hl,de
+        pop de
+        pop hl
         ret
 
 ; ---------------------------------------------------------------------
@@ -1501,7 +1693,16 @@ saucerupd: ld a,(saust)
         or a
         jp nz,sa2
         ld hl,(saut)
-        dec hl
+        call lurking            ; si se entretiene, el platillo sale antes:
+        jr c,lk0                ; espera como mucho LURKSAU pasos
+        ld de,LURKSAU
+        or a
+        sbc hl,de
+        jr c,lk1
+        ld hl,LURKSAU
+        jr lk0
+lk1:    add hl,de
+lk0:    dec hl
         ld (saut),hl
         ld a,h
         or l
@@ -1523,7 +1724,10 @@ saucerupd: ld a,(saust)
         sbc hl,de
         jr c,sa0
         ld c,4
-sa0:    call rnd
+sa0:    call lurking            ; si se entretiene, siempre el pequeno
+        jr c,sa0a
+        ld c,4
+sa0a:   call rnd
         and 3
         cp c
         ld a,0
@@ -1767,16 +1971,11 @@ sfu2:   ld a,(saux+1)
         jp z,sfbig
         ld a,(shipst)
         cp 1
-        jr nz,sfbig
-        ld a,(saux+1)           ; apunta: distancia a la nave con un poco de error
+        jp nz,sfbig
+        ld a,(saux+1)           ; apunta: distancia a la nave (camino mas corto)
         ld c,a
         ld a,(sx+1)
         sub c
-        ld b,a
-        call rnd
-        and 7
-        sub 4
-        add a,b
         ld (adx),a
         ld a,(sauy+1)
         ld c,a
@@ -1791,44 +1990,104 @@ sdy1:   cp 164
         jr nc,sdy2
         add a,PFY
 sdy2:   ld (ady),a
-        ld a,(adx)
+        call majaxis            ; tiempo de vuelo: eje mayor / 8 + 1 pasos
+        rrca
+        rrca
+        rrca
+        and 31
+        inc a
+        ld (kk),a
+        ld de,(svx)             ; adelanta el blanco lo que avance la nave
+        ld hl,adx               ; en ese tiempo (como mucho 32 pixeles),
+        call aimlead            ; con un error de -2 a +1 pixeles
+        ld de,(svy)
+        ld hl,ady
+        call aimlead
+        call majaxis
+        or a
+        jp z,sfbig
+        ld c,a
+        ld a,(adx)              ; velocidad: 7 px por paso en el eje mayor,
+        call aimv               ; el otro en proporcion (mas rapida que la nave)
+        ld (ix+5),l
+        ld (ix+6),h
+        ld a,(ady)
+        call aimv
+        ld (ix+7),l
+        ld (ix+8),h
+        ret
+
+; A = max(|adx|, |ady|)
+majaxis: ld a,(adx)
         call absa
         ld b,a
         ld a,(ady)
         call absa
         cp b
-        jr c,sn0
-        ld b,a
-sn0:    ld c,0                  ; la reduce hasta que el eje mayor sea de 4-7 pixeles
-sn1:    ld a,b
-        cp 8
-        jr c,sn2
-        srl b
-        inc c
-        jr sn1
-sn2:    ld a,b
-        or a
-        jr z,sfbig
-        ld a,(adx)
-        ld h,a
-        ld l,0
-        call sran
-        ld (ix+5),l
-        ld (ix+6),h
-        ld a,(ady)
-        ld h,a
-        ld l,0
-        call sran
-        ld (ix+7),l
-        ld (ix+8),h
+        ret nc
+        ld a,b
         ret
-sran:   ld b,c
-        inc b
-        dec b
+
+; DE = velocidad de la nave (8.8), (kk) = pasos, HL = adx o ady: le suma
+; el desplazamiento de la nave en ese tiempo, limitado a +-32, y un error
+aimlead: push hl
+        call mul16k
+        ld a,h
+        bit 7,a
+        jr nz,al1
+        cp 33
+        jr c,al2
+        ld a,32
+        jr al2
+al1:    cp 224
+        jr nc,al2
+        ld a,224
+al2:    ld b,a
+        call rnd
+        and 3
+        sub 2
+        add a,b
+        pop hl
+        add a,(hl)
+        ld (hl),a
+        ret
+
+; A = componente con signo, C = eje mayor -> HL = A / C * 7 px (8.8)
+aimv:   ld e,a
+        call absa
+        ld h,a
+        ld l,0
+        push bc
+        push de
+        call div8
+        pop de
+        pop bc
+        push hl                 ; x 7 = x 8 - x 1
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        pop de
+        or a
+        sbc hl,de
+        bit 7,e
         ret z
-sra1:   sra h
-        rr l
-        djnz sra1
+        ex de,hl
+        ld hl,0
+        or a
+        sbc hl,de
+        ret
+
+; HL = HL / C (C de 1 a 255)
+div8:   xor a
+        ld b,16
+dv1:    add hl,hl
+        rla
+        jr c,dv2
+        cp c
+        jr c,dv3
+dv2:    sub c
+        inc l
+dv3:    djnz dv1
         ret
 sfbig:  call rnd                ; al azar
         and 31
@@ -3359,6 +3618,7 @@ rseed:  dw 1
 score:  dw 0
 nextlife: dw 0
 saut:   dw 0
+lurkt:  dw 0                    ; pasos seguidos con una o dos rocas (hasta LURK)
 saux:   dw 0
 sauy:   dw 0
 sauvx:  dw 0
