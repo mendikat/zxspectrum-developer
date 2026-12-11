@@ -811,8 +811,6 @@ game:   ld hl,0
         ld (lives),a
         xor a
         ld (bonus),a
-        ld (shotidx),a
-        ld (shots),a
         inc a
         ld (level),a
         call clsall
@@ -900,6 +898,8 @@ ls2:    ld (ix+0),e
         ld (mgap),a
         ld (state),a
         ld (aftype),a
+        ld (shotidx),a          ; la cuenta de disparos empieza en cada pantalla
+        ld (shots),a
         ld hl,abtab
         ld b,15
 ls2a:   ld (hl),a
@@ -1104,9 +1104,11 @@ firecheck: ld a,(keys)
         jr c,fi1
         xor a
 fi1:    ld (hl),a
-        ld hl,shots
-        inc (hl)
-        ld a,1
+        ld hl,shots             ; disparos de la pantalla: al pasar de 255
+        inc (hl)                ; sigue en 16 (par, como 256) para no volver
+        jr nz,fi2               ; a quedarse por debajo de 9
+        ld (hl),16
+fi2:    ld a,1
         jp sfxstart
 
 pberase: ld a,(pbdrawn)
@@ -1649,8 +1651,12 @@ cbl1:   ld a,(ix+0)
         ret
 
 ; ---------------------------------------------------------------------
-;  Nave roja: cruza cada ~18 s si quedan 8 invasores o mas.
-;  Su valor sale de una tabla de 15 que avanza con cada disparo.
+;  Nave roja: cruza cada ~18 s si quedan 8 invasores o mas y ya se han
+;  hecho 9 disparos en la pantalla.
+;  Su valor sale de una tabla de 15 que avanza con cada disparo y vuelve
+;  al principio en cada pantalla, como en la maquina: el disparo 23 de la
+;  pantalla vale 300 y luego cada 15 (38, 53...). Como no sale antes del
+;  disparo 9, el disparo 8 (que tambien cae en el 300) nunca la alcanza.
 ; ---------------------------------------------------------------------
 ufoupd: ld a,(ufost)
         or a
@@ -1680,6 +1686,9 @@ uu1:    ld a,(ufoon)
         ld (ufot),hl
         ld a,(nalive)
         cp 8
+        ret c
+        ld a,(shots)            ; antes del disparo 9 de la pantalla no sale
+        cp 9
         ret c
         ld a,(ufost)
         or a
@@ -2059,8 +2068,12 @@ abspr:  db $40,0,$80,0,$40,0,$20,0,$40,0,$80,0,$40,0
         db $40,0,$40,0,$C0,0,$40,0,$60,0,$40,0,$40,0
         db $40,0,$40,0,$40,0,$40,0,$40,0,$E0,0,$40,0
         db $E0,0,$40,0,$40,0,$40,0,$40,0,$40,0,$40,0
-; Mordisco que dejan las balas en los bloques
-splash: db $91,0,$2A,0,$7C,0,$FE,0,$7F,0,$3C,0,$56,0,$89,0
+; Mordisco que dejan las balas en los bloques. La columna central (bit $10)
+; se borra en todas las filas, y la primera y la ultima fila borran las tres
+; centrales ($38): ahi esta el pixel que ha tocado la bala (abajo el de la
+; del canon, arriba el de la de los invasores). Si quedara, la siguiente bala
+; chocaria en el mismo sitio y el bloque no se podria atravesar nunca.
+splash: db $B9,0,$3A,0,$7C,0,$FE,0,$7F,0,$3C,0,$56,0,$B9,0
 ; Bloque de defensa: 24 x 16 pixeles
 bunker: db $03,$FF,$C0
         db $0F,$FF,$F0
