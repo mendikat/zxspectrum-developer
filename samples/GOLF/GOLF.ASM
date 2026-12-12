@@ -1,5 +1,6 @@
 ; =====================================================================
 ;  GOLF - motor del juego en codigo maquina (Z80)
+;  (c) Javi Urrutia, 1985-2026
 ;  Se usa desde GOLF.BAS, que lo guarda en binario en sus lineas "REM >"
 ;  y lo copia a 53248 al arrancar (las lineas "REM <" llevan la pantalla
 ;  de presentacion comprimida, que el mismo cargador copia a SCRBUF).

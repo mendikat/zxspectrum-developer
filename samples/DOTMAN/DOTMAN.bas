@@ -1,6 +1,6 @@
 10 REM *** DOTMAN ***
 20 REM @zxdev speed=2.5
-30 REM (c) 2026 Javier Urrutia Martinez. Version mejorada.
+30 REM (c) Javi Urrutia, 1985-2026
 40 REM Teclas: Q arriba, A abajo, O izquierda, P derecha (o 7,6,5,8)
 50 REM Dotman no se para: gira o choca contra el muro de ladrillos.
 60 REM Come todos los puntos y huye del gusano. El gusano no come

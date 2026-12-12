@@ -1,6 +1,7 @@
 1 REM PARACHUTE: rescata a los paracaidistas antes de que caigan al agua
 2 REM @zxdev speed=3
 3 DEF FN p$(w)=("00000"+STR$ w)(LEN STR$ w TO )
+4 REM (c) Javi Urrutia, 1985-2026
 5 GO TO 8000
 9 REM marcador (lineas completas para borrar mensajes con FLASH)
 10 PRINT #0; AT 0,0; PAPER 1; INK 7; FLASH 0;"PUNTOS "; INK 6;FN p$(sc);"      "; INK 7;"RECORD "; INK 6;FN p$(hs);

@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** STRUGGLE ***
 11 REM Nave con scroll horizontal para ZX Spectrum 48K: cruza cinco zonas y destruye la base de la sexta
 12 REM Teclas: Q A arriba y abajo, O P atras y adelante (o el joystick Cursor), Z dispara, X suelta bombas (0 hace las dos cosas), ENTER pausa, CAPS+ESPACIO abandona

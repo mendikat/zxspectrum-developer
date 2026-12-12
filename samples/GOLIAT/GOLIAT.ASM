@@ -1,5 +1,6 @@
 ; =====================================================================
 ;  GOLIAT - motor del juego en codigo maquina (Z80)
+;  (c) Javi Urrutia, 1985-2026
 ;  Juego de plataformas original para ZX Spectrum 48K (funciona igual en
 ;  un 128K). Se usa desde GOLIAT.BAS, que lo guarda en hexadecimal en sus
 ;  lineas "REM >" (4 caracteres por cada 3 bytes) y lo copia a 45056.
@@ -1615,12 +1616,20 @@ setdiff: ld b,100
         call lindec
         cpl
         ld (bonus),a
+        ld b,130
+        ld de,$4614
+        call lindec
+        ld (spkint),a
+        ; chispas: nivel 1 a 1/2 de velocidad, nivel 2 a 3/4, luego enteras
         ld a,(round)
         cp 2
-        ld a,1
-        jr c,sd1
-        xor a
-sd1:    ld (spkslow),a
+        ld c,0
+        jr nc,sd1
+        add a,a
+        inc a
+        ld c,a
+sd1:    ld a,c
+        ld (spkslow),a
         ld a,(round)
         cp 2
         ld a,3
@@ -1634,9 +1643,12 @@ sd2:    ld (boltspd),a
         ld a,(phase)
         cp 4
         jr nz,sd3
-        ld a,(round)
-        add a,2
-        ld c,a
+        ld a,(round)            ; fase 4: mas chispas (3, 4, 5, 6)
+        add a,3
+        cp 6
+        jr c,sd4
+        ld a,6
+        jr sd4
 sd3:    ld a,c
         cp 5
         jr c,sd4
@@ -2363,11 +2375,13 @@ beltrow: push hl
         ld (hl),a
         ret
 
-; Fase 4: GOLIAT camina hacia TOMI y suelta remaches; salen chispas
+; Fase 4: GOLIAT camina hacia TOMI con los brazos en alto (aviso) y suelta
+; dos remaches: uno bajo el y otro cerca de TOMI; salen chispas
 ph4upd: ld hl,spawnt
         dec (hl)
         jr nz,p4a
-        ld (hl),140
+        ld a,(spkint)
+        ld (hl),a
         ld a,TSPK
         call counttype
         ld hl,maxspk
@@ -2382,13 +2396,21 @@ ph4upd: ld hl,spawnt
         ld d,0
         ld hl,sp4pts
         add hl,de
-        ld a,(hl)
-        ld (ix+OX),a
+        ld c,(hl)
         inc hl
-        ld a,(hl)
-        ld (ix+OY),a
+        ld b,(hl)
+        ld a,(py)               ; nunca nace en el piso de TOMI:
+        sub b                   ; prueba otra vez en el paso siguiente
+        add a,18
+        cp 37
+        jr nc,p4n
+        ld a,1
+        ld (spawnt),a
+        jr p4a
+p4n:    ld (ix+OX),c
+        ld (ix+OY),b
         ld (ix+OT),TSPK
-        ld a,(ix+OX)
+        ld a,c
         cp 128
         ld a,0
         jr c,p4s
@@ -2399,16 +2421,10 @@ p4s:    ld (ix+OD),a
 p4a:    ld hl,mtim
         dec (hl)
         jr z,p4b
-        ld a,(boltint)
-        sub (hl)
-        cp 8
+        ld a,(hl)
+        cp 10
         ret nz
-        ld hl,G_IDLE
-        jp setmon
-p4b:    ld a,(boltint)
-        add a,20
-        ld (hl),a
-        ; un paso hacia TOMI
+        ; aviso: un paso hacia TOMI y brazos en alto
         ld a,(mx)
         add a,8
         ld c,a
@@ -2436,16 +2452,36 @@ p4m:    push af
         call monattr
         ld hl,sfxstomp
         ld (sfxp),hl
-p4d:    call newobj
-        ret nc
-        ld (ix+OT),TBOLT
+p4d:    ld hl,G_UP
+        jp setmon
+p4b:    ld a,(boltint)
+        add a,5
+        ld (hl),a
+        ld hl,G_IDLE
+        call setmon
         ld a,(mx)
         add a,8
+        ld c,64
+        call p4bolt
+        ld hl,p4alt             ; el segundo remache: en el nivel 1 solo
+        inc (hl)                ; una vez de cada dos
+        ld a,(round)
+        or a
+        jr nz,p4two
+        bit 0,(hl)
+        ret nz
+p4two:  call aimx
+        ld c,32
+; A = x, C = y: un remache que cae
+p4bolt: ld (p4x),a
+        call newobj
+        ret nc
+        ld (ix+OT),TBOLT
+        ld a,(p4x)
         ld (ix+OX),a
-        ld (ix+OY),64
+        ld (ix+OY),c
         ld (ix+OA),$47
-        ld hl,G_UP
-        jp setmon
+        ret
 
 ; ---------------------------------------------------------------------
 ;  Los objetos moviles
@@ -2841,11 +2877,10 @@ ospk:   inc (ix+OF)
 os0:    ld (ix+OSPL),l
         ld (ix+OSPH),h
         ld (ix+OA),a
-        ld a,(spkslow)
+        ld a,(spkslow)          ; 1: se para 1 paso de cada 2; 3: 1 de 4
         or a
         jr z,os1
-        ld a,c
-        and 1
+        and c
         ret z
 os1:    ld a,(ix+OS)
         or a
@@ -2876,6 +2911,9 @@ osw1:   call rnd
         jr osw3
 osw2:   cp 45
         jr nc,osw3
+        ld a,(pst)              ; si TOMI esta saltando no se vuelve hacia el:
+        cp 1                    ; si no, al saltarla le sigue y es imposible
+        jr z,osw3
         ld a,(py)
         sub (ix+OY)
         add a,4
@@ -4282,9 +4320,11 @@ jtab:   db $FD,$FD,$FE,$FE,$FE,$FF,$FF,0,1,1,2,2,2,3,3
 
 ; Cajas de choque desde TOMI: x0, x1, y0 (sobre los pies), y1
 hbox:   db 2,13,11,1           ; engranaje
-        db 3,12,11,1           ; chispa
+        db 4,11,7,1            ; chispa (solo el cuerpo: las chispitas de
+                               ; arriba no matan, y se puede saltar)
         db 5,10,12,2           ; remache
-        db 1,14,11,1           ; caja
+        db 3,12,8,1            ; caja (menor que el dibujo: con 14 x 11 era
+                               ; imposible saltarla, faltaba un pixel)
         db 4,11,15,1           ; vapor
         db 3,12,8,1            ; fuego del horno
 
@@ -4393,7 +4433,7 @@ lvl3:   db $42, 8,187, 64,48, 176,48, 136,48
         db 20,124,0, 10,124,1, 12,88,0, 18,88,1, 17,48,0, 29,108,0
         db 28,66,0
         db $FF
-        db 1,232,136, 2,224,108, 3,232,66, 4,72,160
+        db 2,224,108, 3,232,66, 4,72,160
         db $FF
         db TLIFT,40,202,0, TLIFT,40,152,0, TLIFT,40,102,0
         db TLIFT,192,76,1, TLIFT,192,126,1, TLIFT,192,176,1
@@ -4828,6 +4868,9 @@ firstcog: db 0
 diagn:  db 0            ; engranajes en diagonal que quedan seguro
 fuses:  db 0
 spawnt: db 0
+p4x:    db 0
+p4alt:  db 0
+spkint: db 0
 belttm: db 0
 beltdir: db 0,0,0
 beltph: db 0,0,0

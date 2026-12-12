@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** GOLF - CAMPEONATO DE 18 HOYOS ***
 20 CLEAR 53247: BORDER 0: PAPER 0: INK 7: BRIGHT 0: CLS: LET hi=0: LET p=0: LET tt=0: LET lo=0
 25 GO SUB 9000: RANDOMIZE USR 53248: INK 0: CLS: RANDOMIZE USR 53277: INK 7: REM Codigo y dibujo de presentacion, que se ve mientras se preparan las tablas

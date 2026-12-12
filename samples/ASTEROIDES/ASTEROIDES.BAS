@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** ASTEROIDES ***
 11 REM Matarrocas para ZX Spectrum 48K
 12 REM Teclas: O y P giran, Q acelera, ESPACIO o M dispara, H o SYMBOL SHIFT (Mayus. derecha en el emulador) hiperespacio. CAPS+ESPACIO abandona

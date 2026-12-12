@@ -1,5 +1,5 @@
 1 REM BASE-II
-5 REM (c) 1986 Javier Urrutia
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM @zxdev speed=3.0
 15 LET hs=5000
 20 FOR n=0 TO 87: READ a: POKE USR "a"+n,a: NEXT n

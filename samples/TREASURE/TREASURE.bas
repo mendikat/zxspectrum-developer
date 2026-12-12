@@ -1,5 +1,5 @@
-1 REM TREASURE - (c) 1986 Javier Urrutia Martinez
-2 REM            (c) 2026 Javier Urrutia Martinez Mejorada
+1 REM TREASURE
+2 REM (c) Javi Urrutia, 1985-2026
 3 REM @zxdev speed=3.0
 4 DEF FN s$(x)=("0000"+STR$ x)(LEN STR$ x TO)
 5 DIM w(5): DIM w$(5,10): FOR n=1 TO 5: READ w(n),w$(n): NEXT n

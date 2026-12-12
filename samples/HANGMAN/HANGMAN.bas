@@ -1,5 +1,5 @@
 1 REM HANGMAN
-2 REM (c) 1986 J. Urrutia                                                                             
+2 REM (c) Javi Urrutia, 1985-2026
 3 RANDOMIZE
 4 FOR N=0 TO 7: READ A: POKE USR "A"+N,A: NEXT N
 5 DATA 24,24,24,24,24,24,24,24

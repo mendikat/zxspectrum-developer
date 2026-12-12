@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** RATON GLOTON ***
 11 REM @zxdev speed=3
 12 REM Laberinto para ZX Spectrum 48K

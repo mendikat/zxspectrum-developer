@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** MONACO SPRINT ***
 11 REM Carreras en un circuito para ZX Spectrum 48K: come todos los puntos sin chocar de frente
 12 REM Teclas: Q A O P (o el joystick Cursor) cambian de carril en las zonas de los huecos, ESPACIO M 0 acelera, ENTER pausa, CAPS+ESPACIO abandona

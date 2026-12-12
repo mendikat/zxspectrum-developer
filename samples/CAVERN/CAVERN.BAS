@@ -1,5 +1,6 @@
-1 REM THE CAVERN (c) 1985-2026 Javier Urrutia
+1 REM THE CAVERN
 2 REM @zxdev speed=8
+3 REM (c) Javi Urrutia, 1985-2026
 5 DEF FN p$(w)=("00000"+STR$ w)(LEN STR$ w TO )
 6 DEF FN d$(w)=("0"+STR$ w)(LEN STR$ w TO )
 7 GO TO 6000

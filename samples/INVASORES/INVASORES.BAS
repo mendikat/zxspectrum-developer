@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** INVASORES ***
 11 REM Matamarcianos para ZX Spectrum 48K
 12 REM Teclas: O o Z izquierda, P o X derecha, ESPACIO, M o 0 dispara (joystick Cursor y Sinclair). CAPS+ESPACIO abandona

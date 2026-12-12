@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** TERROR ESPACIAL ***
 11 REM Plataformas y escaleras para ZX Spectrum 48K: el astronauta no salta ni dispara, cava
 12 REM Teclas: O P andar, Q A escaleras (o el joystick Cursor), Z cava y X tapa hacia donde miras, ENTER pausa, CAPS+ESPACIO abandona

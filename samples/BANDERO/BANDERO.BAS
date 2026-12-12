@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** BANDEROMOVIL ***
 11 REM Coche en un barrio con scroll para ZX Spectrum 48K: hay que recoger las 10 banderas de cada ronda sin que te pillen los perseguidores ni se acabe la gasolina
 12 REM Teclas: O P izquierda y derecha, Q A arriba y abajo (o el joystick Cursor), Z X M o 0 echa humo, ENTER pausa, CAPS+ESPACIO abandona

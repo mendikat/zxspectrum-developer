@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 REM *** DEFCOM ONE ***
 11 REM Defensa antimisiles para ZX Spectrum 48K: los misiles caen sobre seis ciudades y tres bases
 12 REM Teclas: Q A O P mueven el punto de mira (o el joystick Cursor), 0 o SYMBOL SHIFT (Control en el emulador) lanzan un antimisil desde la base mas cercana que tenga, ENTER pausa, CAPS+ESPACIO abandona

@@ -1,5 +1,6 @@
 ; =====================================================================
 ;  STRUGGLE - motor del juego en codigo maquina (Z80)
+;  (c) Javi Urrutia, 1985-2026
 ;  Se usa desde STRUGGLE.BAS, que lo guarda en hexadecimal en sus
 ;  lineas "REM >" y lo copia a 49152 al arrancar.
 ;

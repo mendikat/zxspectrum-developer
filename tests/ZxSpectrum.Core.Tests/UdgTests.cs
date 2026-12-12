@@ -115,7 +115,7 @@ public class UdgTests
     {
         string dir = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(dir, "ZxDeveloper.sln"))) dir = Path.GetDirectoryName(dir)!;
-        var compilation = BasicCompiler.Analyze(File.ReadAllText(Path.Combine(dir, "samples", "RATON.BAS")));
+        var compilation = BasicCompiler.Analyze(File.ReadAllText(Path.Combine(dir, "samples", "RATON", "RATON.BAS")));
 
         var preview = UdgPreview.ByRunning(compilation.ToProgramBytes(), BootedEditor(), CancellationToken.None);
 

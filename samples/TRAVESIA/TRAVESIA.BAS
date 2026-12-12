@@ -1,3 +1,4 @@
+5 REM (c) Javi Urrutia, 1985-2026
 10 DEF FN s$(w)=("00000"+STR$ w)(LEN STR$ w TO)
 15 DEF FN v$(w)=("0"+STR$ w)(LEN STR$ w TO)
 20 CLEAR 64999: LET hi=0: GO TO 40
