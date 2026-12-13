@@ -44,6 +44,98 @@ Ayuda integrada con sintaxis, descripción y ejemplos que se pueden probar direc
 
 ![Referencia de Sinclair BASIC integrada](docs/screenshot-05.png)
 
+## Juegos de ejemplo
+
+La carpeta [`samples/`](samples/) trae estos juegos y algunos más, con su código fuente. Pulsa una captura para verla a tamaño completo.
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/bandero.png"><img src="docs/samples/bandero.png" alt="Captura de Banderomóvil" width="260"></a><br>
+      <a href="samples/BANDERO"><b>Banderomóvil</b></a><br>
+      <sub>Recoge las 10 banderas de cada ronda sin que te pillen ni se acabe la gasolina.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/huertix.png"><img src="docs/samples/huertix.png" alt="Captura de Huertix" width="260"></a><br>
+      <a href="samples/HUERTIX"><b>Huertix</b></a><br>
+      <sub>Llévate todas las verduras sin que te pillen el hortelano ni sus perros.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/goliat.png"><img src="docs/samples/goliat.png" alt="Captura de Goliat" width="260"></a><br>
+      <a href="samples/GOLIAT"><b>Goliat</b></a><br>
+      <sub>Plataformas: rescata a Ana del coloso de hierro de la fundición.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/golf.png"><img src="docs/samples/golf.png" alt="Captura de Golf" width="260"></a><br>
+      <a href="samples/GOLF"><b>Golf</b></a><br>
+      <sub>Campeonato de 18 hoyos.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/struggle.png"><img src="docs/samples/struggle.png" alt="Captura de Struggle" width="260"></a><br>
+      <a href="samples/STRUGGLE"><b>Struggle</b></a><br>
+      <sub>Cruza cinco zonas con tu nave y destruye la base de la sexta.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/ruta600.png"><img src="docs/samples/ruta600.png" alt="Captura de Ruta 600" width="260"></a><br>
+      <a href="samples/RUTA600"><b>Ruta 600</b></a><br>
+      <sub>Carretera en seis fases contra el reloj y con el depósito que se vacía.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/galaxians.png"><img src="docs/samples/galaxians.png" alt="Captura de Enjambre Estelar" width="260"></a><br>
+      <a href="samples/GALAXIANS"><b>Enjambre Estelar</b></a><br>
+      <sub>Matamarcianos con enemigos que se lanzan en picado.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/metamorphosis.png"><img src="docs/samples/metamorphosis.png" alt="Captura de Metamorphosis" width="260"></a><br>
+      <a href="samples/METAMORPHOSIS"><b>Metamorphosis</b></a><br>
+      <sub>Una nave madre siembra semillas de las que salen polillas.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/redmoon.png"><img src="docs/samples/redmoon.png" alt="Captura de Red Moon" width="260"></a><br>
+      <a href="samples/REDMOON"><b>Red Moon</b></a><br>
+      <sub>Matamarcianos de tres etapas.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/invasores.png"><img src="docs/samples/invasores.png" alt="Captura de Invasores" width="260"></a><br>
+      <a href="samples/INVASORES"><b>Invasores</b></a><br>
+      <sub>El matamarcianos clásico, con sus búnkeres.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/defcom.png"><img src="docs/samples/defcom.png" alt="Captura de Defcom One" width="260"></a><br>
+      <a href="samples/DEFCOM"><b>Defcom One</b></a><br>
+      <sub>Defiende seis ciudades de los misiles con tres bases.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/asteroides.png"><img src="docs/samples/asteroides.png" alt="Captura de Asteroides" width="260"></a><br>
+      <a href="samples/ASTEROIDES"><b>Asteroides</b></a><br>
+      <sub>Gira, acelera y dispara a las rocas; con hiperespacio para los apuros.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/panic.png"><img src="docs/samples/panic.png" alt="Captura de Terror Espacial" width="260"></a><br>
+      <a href="samples/PANIC"><b>Terror Espacial</b></a><br>
+      <sub>El astronauta no salta ni dispara: cava agujeros.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/monaco.png"><img src="docs/samples/monaco.png" alt="Captura de Monaco Sprint" width="260"></a><br>
+      <a href="samples/MONACO"><b>Monaco Sprint</b></a><br>
+      <sub>Come todos los puntos del circuito sin chocar de frente.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/raton.png"><img src="docs/samples/raton.png" alt="Captura de Ratón Glotón" width="260"></a><br>
+      <a href="samples/RATON"><b>Ratón Glotón</b></a><br>
+      <sub>Laberinto escrito en Sinclair BASIC.</sub>
+    </td>
+  </tr>
+</table>
+
 ## Estructura del repositorio
 
 ```text
