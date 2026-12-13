@@ -16,12 +16,13 @@
 ;  se elige donde estalla cada antimisil, y el disparo (0, SYMBOL SHIFT
 ;  o el del joystick: Control en el emulador) lo lanza desde la base mas
 ;  cercana que tenga antimisiles. La explosion destruye los
-;  misiles que entran en ella. Cada base tiene 15 antimisiles por nivel
+;  misiles que entran en ella. Cada base tiene 20 antimisiles por nivel
 ;  y la del centro los lanza mas deprisa. Al acabar el nivel cada
 ;  antimisil que sobra da 5 puntos y cada ciudad en pie 100, por el
 ;  multiplicador (x1 en los niveles 1-2, x2 en 3-4... hasta x6).
-;  Desde el nivel 2 cruzan naves; desde el 4 lanzan misiles, cada vez
-;  mas (1 a 3 por pasada); desde el 5 algunos misiles se dividen. Cada
+;  Desde el nivel 2 cruzan naves; desde el 5 lanzan misiles, cada vez
+;  mas (1 a 3 por pasada); desde el 7 algunos misiles se dividen. Cada
+;  nivel empieza con una sirena y es un poco mas dificil. Cada
 ;  nivel tiene sus colores. Cada 5000 puntos se gana una ciudad, que se
 ;  repone al acabar un nivel.
 ;  La partida termina cuando no queda ninguna ciudad.
@@ -34,6 +35,9 @@
 ;  mira y la nave van con O exclusivo y estan siempre dibujados: solo
 ;  se mueven cuando cambian de sitio, y cualquier dibujo en sus lineas
 ;  los quita y los vuelve a poner en esa fila, asi que no parpadean.
+;  Los misiles caen hasta dentro de las ciudades y las bases, y las
+;  explosiones las tapan: al borrarse, se repone lo que habia debajo (la
+;  ciudad, la base o sus ruinas).
 ; =====================================================================
 
 MIS     EQU $F000       ; misiles: NMIS x 16 bytes (0-9 enemigos, 10-15 tuyos)
@@ -48,9 +52,11 @@ GMAP    EQU $FB00       ; por cada linea: 1 punto de mira, 2 nave
 CROSSP  EQU $F200       ; punto de mira desplazado 0-7 pixeles: 8 x 7 filas x 3
 SHIPP   EQU $F300       ; la nave igual: 8 x 8 filas x 3
 SKYTOP  EQU 8           ; primera linea del cielo
-SKYBOT  EQU 160         ; primera linea que ya no es cielo
-GROUNDY EQU 159         ; donde caen los misiles y salen los tuyos
-NAMMO   EQU 15          ; antimisiles por base
+TILEY   EQU 160         ; primera linea de las ciudades y las bases
+SKYBOT  EQU 176         ; primera linea del suelo: ahi se corta el dibujo
+GROUNDY EQU 159         ; de donde salen tus antimisiles
+IMPY    EQU 168         ; donde caen los misiles: dentro de la ciudad
+NAMMO   EQU 20          ; antimisiles por base
 ERASEN  EQU 48          ; pixeles de estela que se borran en cada paso
 
 ; Misil (IX): +0 tipo (0 libre, 1 enemigo, 2 tuyo, 3 borrando la
@@ -425,7 +431,10 @@ plotset: call gon
         or (hl)
         ld (hl),a
         jp goff
-plotres: call gon
+plotres: ld a,b
+        cp TILEY
+        call nc,gdot
+        call gon
         call pixad
         cpl
         and (hl)
@@ -622,12 +631,12 @@ puttile: call putglyph
         ret
 
 ; Atributo A en el rectangulo de celdas B-D (filas) por C-E (columnas),
-; recortado a las filas del cielo (1-19)
+; recortado a las filas 1-21 (el cielo, las ciudades y las bases)
 boxattr: ld (battr),a
         ld a,d
-        cp 20
+        cp 22
         jr c,ba0
-        ld d,19
+        ld d,21
 ba0:    ld a,e
         cp 32
         jr c,ba1
@@ -728,7 +737,10 @@ so3:    ld a,d
         ld (hl),a
         ret
 
-spanres: call gon
+spanres: ld a,b
+        cp TILEY
+        call nc,gdirt
+        call gon
         push bc
         call spanres0
         pop bc
@@ -1370,6 +1382,119 @@ drawbase: ld e,a
 db1:    ld a,(baseattr)
         jp puttile
 
+; Se ha borrado algo en las lineas de las ciudades y las bases, entre
+; las x C y E (gdot: solo en C): se anota para que gfix lo repare
+gdot:   ld e,c
+gdirt:  ld a,(gdl)
+        cp c
+        jr c,gd1
+        ld a,c
+        ld (gdl),a
+gd1:    ld a,(gdr)
+        cp e
+        ret nc
+        ld a,e
+        ld (gdr),a
+        ret
+
+; repone, con OR, las ciudades y las bases en las que se ha borrado algo
+gfix:   ld a,(gdr)
+        or a
+        ret z                   ; nada que reparar
+        ld e,a
+        ld a,(gdl)
+        ld d,a
+        ld a,255
+        ld (gdl),a
+        xor a
+        ld (gdr),a
+        ld hl,ortile
+
+; llama a HL con cada base (A = 0-2) y ciudad (A = 3-8) que toca las x
+; de D a E; C = su columna
+tiles:  ld (tlcall+1),hl
+        ld hl,basecol
+        ld b,0
+tl1:    push bc
+        push de
+        push hl
+        ld c,(hl)
+        ld a,c
+        add a,a
+        add a,a
+        add a,a
+        ld l,a                  ; de L a L + 15
+        ld a,e
+        cp l
+        jr c,tl2
+        ld a,l
+        add a,15
+        cp d
+        jr c,tl2
+        ld a,b
+tlcall: call ortile
+tl2:    pop hl
+        pop de
+        pop bc
+        inc hl
+        inc b
+        ld a,b
+        cp 9
+        jr nz,tl1
+        ret
+
+; A = base (0-2) o ciudad (3-8), C = columna: la anade a lo que hay
+ortile: ld e,a
+        ld hl,bstate
+        call addhla
+        ld d,(hl)
+        ld a,e
+        cp 3
+        jr nc,ot1
+        ld hl,baseg
+        ld a,d
+        or a
+        jr nz,ot2
+        ld hl,basedg
+        jr ot2
+ot1:    ld hl,rubbleg
+        ld a,d
+        or a
+        jr z,ot2
+        ld hl,cityg
+        bit 0,e                 ; 3, 5 y 7 son las ciudades 0, 2 y 4
+        jr nz,ot2
+        ld hl,cityg2
+ot2:    ld b,20
+        call orglyph
+        inc c
+        call orglyph
+        inc b
+        dec c
+        call orglyph
+        inc c
+orglyph: push bc
+        ex de,hl
+        call scraddr
+        ld b,8
+og1:    ld a,(de)
+        or (hl)
+        ld (hl),a
+        inc de
+        inc h
+        djnz og1
+        ex de,hl
+        pop bc
+        ret
+
+; A = base (0-2) o ciudad (3-8), C = columna: le devuelve su color
+attile: cp 3
+        ld a,(baseattr)
+        jr c,at1
+        ld a,(cityattr)
+at1:    ld b,20
+        jp cityattr2
+
 drawscene: ld b,0
 ds1:    push bc
         ld a,b
@@ -1670,37 +1795,34 @@ sw1:    ld b,a
         jr c,sw2
         ld a,6
 sw2:    ld (mult),a
-        ld a,(level)            ; misiles: 10 + 2 x nivel, hasta 30
-        cp 10
+        ld a,(level)            ; misiles: 9 + nivel, hasta 30
+        cp 21
         jr c,sw3
-        ld a,10
-sw3:    add a,a
-        add a,10
+        ld a,21
+sw3:    add a,9
         ld (wleft),a
-        ld a,(level)            ; velocidad: (3 + 2 x nivel) / 16 pixeles
-        cp 18
+        ld a,(level)            ; velocidad: (4 + nivel) / 16 pixeles
+        cp 20
         jr c,sw4
-        ld a,18
-sw4:    add a,a
-        add a,3
+        ld a,20
+sw4:    add a,4
         ld (espeed),a
-        ld a,(level)            ; a la vez: 3 + nivel / 2, hasta 8
-        srl a
+        ld a,(level)            ; a la vez: 3 + nivel / 3, hasta 8
+        call div3
         add a,3
         cp 9
         jr c,sw5
         ld a,8
 sw5:    ld (wmax),a
-        ld a,(level)            ; espera entre salvas: 70 - 5 x nivel
-        cp 9
+        ld a,(level)            ; espera entre salvas: 82 - 3 x nivel
+        cp 19
         jr c,sw6
-        ld a,9
+        ld a,19
 sw6:    ld b,a
-        add a,a
         add a,a
         add a,b
         neg
-        add a,70
+        add a,82
         ld (wdelay),a
         ld a,80
         ld (wtime),a
@@ -1784,13 +1906,43 @@ sw8:    call print2
         ld hl,txtdef
         ld bc,13*256+5
         call prints
-        ld b,100
+        call siren
+        ld b,30
 sw9:    halt
         djnz sw9
         ld bc,8*256+6
         call clrrows
         ld a,(23672)
         ld (frames),a
+        ret
+
+; A = A / 3
+div3:   ld b,255
+dv1:    inc b
+        sub 3
+        jr nc,dv1
+        ld a,b
+        ret
+
+; sirena de alarma: el tono sube y baja dos veces (segundo y medio)
+siren:  ld e,2
+si1:    ld c,250                ; sube
+si2:    ld b,6
+        call tone
+        ld a,c
+        sub 4
+        ld c,a
+        cp 110
+        jr nc,si2
+si3:    ld b,6                  ; baja
+        call tone
+        ld a,c
+        add a,4
+        ld c,a
+        cp 250
+        jr c,si3
+        dec e
+        jr nz,si1
         ret
 
 ; ---------------------------------------------------------------------
@@ -2255,6 +2407,8 @@ impact: ld a,(ix+15)
         call mkill
         pop bc
         call newexp
+        sbc a,a                 ; distinto de 0 si no cabe otra explosion
+        ld (noexp),a
         ld a,14
         call bang
         ld a,(tidx)
@@ -2274,9 +2428,11 @@ im1:    dec a
         ld a,(hl)
         or a
         ret z
-        ld (hl),0
+        ld (hl),0               ; sigue a la vista hasta que la tapa la
+        ld a,(noexp)            ; explosion; al apagarse quedan las ruinas
+        or a
         ld a,e
-        call drawcity
+        call nz,drawcity
         call countcities
         or a
         ret nz
@@ -2292,8 +2448,10 @@ im2:    rrca                    ; base: 0, 4, 8 -> 0, 1, 2
         ld hl,bstate
         call addhla
         ld (hl),0
+        ld a,(noexp)
+        or a
         ld a,e
-        call drawbase
+        call nz,drawbase
         jp drawammo
 
 ; el misil IX se divide en uno o dos mas
@@ -2320,7 +2478,7 @@ newenemy: push bc
         call picktgt
         pop bc
         push af
-        ld d,GROUNDY
+        ld d,IMPY
         ld a,1
         call newmis
         pop af
@@ -2381,7 +2539,7 @@ ce2:    add hl,de
         ld a,c
         ret
 
-; salen misiles: salvas de 1 a 3
+; salen misiles: salvas de 1 (niveles 1-2), hasta 2 (3-5) o hasta 3
 launch: ld a,(wleft)
         or a
         ret z
@@ -2398,6 +2556,8 @@ launch: ld a,(wleft)
         inc a
         ld (wtime),a
         ld a,(level)
+        call div3
+        inc a
         cp 3
         jr c,la1
         ld a,3
@@ -2421,8 +2581,8 @@ la2:    push af
         jr c,la3
         ld hl,wleft
         dec (hl)
-        ld a,(level)            ; desde el nivel 5 alguno se divide
-        cp 5
+        ld a,(level)            ; desde el nivel 7 alguno se divide
+        cp 7
         jr c,la3
         call rnd
         and 3
@@ -2437,9 +2597,9 @@ la3:    pop af
         ret
 
 ; ---------------------------------------------------------------------
-;  Naves enemigas (desde el nivel 2). En los niveles 2 y 3 no disparan;
-;  despues lanzan como mucho 1 misil por pasada (niveles 4-5), 2 (6-7)
-;  o 3 (desde el 8), y cada vez mas seguidos
+;  Naves enemigas (desde el nivel 2). Del nivel 2 al 4 no disparan;
+;  despues lanzan como mucho 1 misil por pasada (niveles 5-7), 2 (8-10)
+;  o 3 (desde el 11), y cada vez mas seguidos
 ; ---------------------------------------------------------------------
 updfly: ld a,(flyon)
         or a
@@ -2467,9 +2627,9 @@ updfly: ld a,(flyon)
 uf0:    ld (flydir),a
         ld a,b
         ld (flyx),a
-        ld a,(level)            ; disparos de esta pasada: (nivel - 2) / 2
+        ld a,(level)            ; disparos de esta pasada: (nivel - 2) / 3
         sub 2
-        srl a
+        call div3
         cp 4
         jr c,uf0a
         ld a,3
@@ -2531,18 +2691,16 @@ uf2:    ld a,(flyy)             ; alcanzada por una explosion?
         ld hl,wleft
         dec (hl)
         ret
-; A = cuadros hasta el siguiente disparo: 100 - 6 x nivel (al menos 30)
+; A = cuadros hasta el siguiente disparo: 110 - 4 x nivel (al menos 38)
 ; mas un poco al azar
 flygap: ld a,(level)
-        cp 12
+        cp 18
         jr c,fg1
-        ld a,11
-fg1:    ld b,a
-        add a,a
-        add a,b
+        ld a,18
+fg1:    add a,a
         add a,a
         neg
-        add a,100
+        add a,110
         ld c,a
         ld b,30
         call rndn
@@ -2571,7 +2729,7 @@ flyout: xor a
 ; ---------------------------------------------------------------------
 ;  Explosiones
 ; ---------------------------------------------------------------------
-; B = y, C = x: nueva explosion (si cabe)
+; B = y, C = x: nueva explosion; carry si no cabe
 newexp: ld a,c
         cp 13
         jr nc,nx1
@@ -2589,6 +2747,7 @@ nx3:    ld a,(hl)
         add hl,de
         djnz nx3
         pop bc
+        scf
         ret
 nx4:    pop bc
         ld (hl),1
@@ -2602,6 +2761,7 @@ nx4:    pop bc
         ld (hl),0
         inc hl
         ld (hl),1
+        or a
         ret
 
 ; B = y, C = x: carry si el punto esta dentro de alguna explosion
@@ -2682,19 +2842,13 @@ ux3:    ld a,b                  ; mengua: se borra el anillo
         ld (drad),a
         call shrinkdisc
         call redrawov
-        ld a,(orad)             ; y las celdas que ya no toca
-        ld e,a
-        ld a,(skyattr)
-        call expbox
+        call expsky             ; y las celdas que ya no toca
 ux4:    ld a,(nrad)
         ld (ix+4),a
         or a
         jr nz,ux5
-        ld (ix+0),0             ; terminada: el cielo vuelve a su color
-        ld a,(orad)
-        ld e,a
-        ld a,(skyattr)
-        call expbox
+        ld (ix+0),0             ; terminada: todo vuelve a su color
+        call expsky
         jr ux9
 ux5:    ld a,(ix+4)
         or a
@@ -2741,7 +2895,28 @@ ux9:    ld de,8
         pop bc
         dec b
         jp nz,ux1
-        ret
+        jp gfix
+
+; las celdas de la explosion IX con radio (orad) vuelven a su color: el
+; del cielo o el de la ciudad o la base que toca
+expsky: ld a,(orad)
+        ld e,a
+        ld a,(skyattr)
+        call expbox
+        ld a,(orad)
+        ld e,a
+        ld a,(ix+2)
+        add a,e
+        cp TILEY
+        ret c
+        ld a,(ix+1)
+        sub e
+        ld d,a
+        ld a,(ix+1)
+        add a,e
+        ld e,a
+        ld hl,attile
+        jp tiles
 
 ; A = atributo para las celdas de la explosion IX con radio E
 expbox: push af
@@ -2883,7 +3058,7 @@ wo2:    ld a,(hl)
         xor a
         ret
 
-; Bonus del nivel: cada antimisil que sobra pasa de su base a una fila
+; Bonus del nivel: cada antimisil que sobra pasa de su base a dos filas
 ; de iconos (5 puntos) y cada ciudad en pie a otra (100 puntos); a la
 ; izquierda de cada fila, lo que suma
 bonus:  ld b,25
@@ -3027,13 +3202,17 @@ bp1:    add hl,de
         djnz bp1
         ret
 
-; A = numero de antimisil (0-47): su icono en la fila 9, dos por celda
-; a partir de la columna 9
-micon:  ld e,a
+; A = numero de antimisil (0-59): su icono en las filas 9 y 10, 30 en cada
+; una, dos por celda a partir de la columna 9
+micon:  ld b,9
+        cp 30                   ; los 30 primeros, en la fila 9
+        jr c,mi0
+        sub 30
+        inc b
+mi0:    ld e,a
         srl a
         add a,9
         ld c,a
-        ld b,9
         ld hl,miconl
         bit 0,e
         jr z,mi1
@@ -3222,8 +3401,8 @@ txtextra: db "CIUDAD EXTRA",0
 
 ; columna de los antimisiles de cada base en la fila del suelo
 ammopos: db 1,15,29
-basecol: db 1,15,29
 basex:   db 16,128,240
+basecol: db 1,15,29             ; las ciudades, justo detras (ver tiles)
 citycol: db 4,7,10,20,23,26
 ; x de los objetivos: base, 3 ciudades, base, 3 ciudades, base
 tgx:     db 16,40,64,88,128,168,192,216,240
@@ -3438,9 +3617,12 @@ flydir:  db 0
 flywait: db 0
 flyleft: db 0
 flyshot: db 0
-cities:  ds 6
 ammo:    ds 3
-bstate:  ds 3
+bstate:  ds 3                   ; las ciudades, justo detras (ver ortile)
+cities:  ds 6
+noexp:   db 0
+gdl:     db 255                 ; x borradas en las ciudades: de gdl a gdr
+gdr:     db 0
 fbase:   db 0
 tidx:    db 0
 wleft:   db 0
