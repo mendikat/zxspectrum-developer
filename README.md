@@ -140,6 +140,7 @@ La carpeta [`samples/`](samples/) trae estos juegos y algunos más, con su códi
 
 ```text
 .
+├── LICENSE                        # Licencia MIT
 ├── Directory.Build.props          # Metadatos compartidos (versión, producto, copyright)
 ├── ZxDeveloper.sln                # Solución .NET
 ├── roms/                          # ROM(s) del Spectrum (la ROM 48K se embebe en Core)
@@ -216,4 +217,11 @@ Proyecto en desarrollo activo (versión actual definida en `Directory.Build.prop
 
 ## Licencia
 
-No se incluye un archivo de licencia en el repositorio en este momento. Si se va a publicar o distribuir, conviene añadir una licencia explícita.
+ZX Developer es software libre y se publica con la [licencia MIT](LICENSE), © 2026 Mendikat (Javier Urrutia). Puedes usarlo, copiarlo, modificarlo y distribuirlo, también con fines comerciales, siempre que conserves el aviso de copyright y el texto de la licencia. Se ofrece «tal cual», sin garantía. La licencia cubre también los juegos y programas de [`samples/`](samples/).
+
+La licencia MIT **no se aplica** a este material de terceros, incluido en el repositorio y en los instaladores:
+
+- **ROM del ZX Spectrum 48K** (`roms/48.rom`): © Amstrad, que permite distribuirla para su uso en emuladores.
+- **Manuales originales del ZX Spectrum** (`src/ZxSpectrum.Ide/Manuales/`): pertenecen a sus titulares.
+
+Las dependencias se rigen por sus propias licencias; AvalonEdit, NAudio y el SDK de Anthropic para .NET también usan la MIT. ZX Spectrum y Sinclair son marcas de sus respectivos propietarios.

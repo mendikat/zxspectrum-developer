@@ -1,24 +1,24 @@
 # ZX Developer licence
 
-ZX Developer is free software from Mendikat. By installing or using it you accept these terms.
+ZX Developer is free and open source software from Mendikat, released under the MIT licence: you may use, copy, modify and distribute it, also commercially, as long as you keep the copyright notice and the licence text. The source code is at github.com/mendikat/zxspectrum-developer.
 
-## 1. Licence to use
-Mendikat grants you a free, non-exclusive and non-transferable licence to install and use ZX Developer on your computers, for personal, educational or professional purposes. ZX Developer is licensed, not sold: Mendikat keeps all rights to the program.
+## 1. MIT licence
+Copyright (c) 2026 Mendikat (Javier Urrutia)
 
-## 2. Restrictions
-You may not modify, decompile, disassemble or reverse engineer ZX Developer, except to the extent that the law expressly allows it, nor sell, rent or distribute it, modified or not, without the written permission of Mendikat. To share it, link to www.mendikat.net.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-## 3. Your programs
-The BASIC and assembler programs you write with ZX Developer are yours: you may use, distribute and sell them freely. The example programs included belong to Mendikat; you may study, run and modify them to learn.
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-## 4. No warranty
-ZX Developer is provided "as is", WITHOUT ANY WARRANTY, express or implied, including those of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. To the extent permitted by law, Mendikat is not liable for any damage arising from its use or from being unable to use it, including the loss of data or programs.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-## 5. ROM, manuals and third-party components
-The ZX Spectrum 48K ROM is © Amstrad, who allow it to be distributed for use in emulators. The original ZX Spectrum manuals included belong to their owners. ZX Developer includes third-party components governed by their own licences: AvalonEdit, NAudio and the Anthropic SDK for .NET (MIT licence). For those components their licences prevail. ZX Spectrum and Sinclair are trademarks of their respective owners.
+## 2. Your programs
+The BASIC and assembler programs you write with ZX Developer are yours: you may use, distribute and sell them freely. The example programs included belong to Mendikat and are also released under the MIT licence.
 
-## 6. Assistant and privacy
+## 3. ROM, manuals and third-party components
+The ZX Spectrum 48K ROM is © Amstrad, who allow it to be distributed for use in emulators. The original ZX Spectrum manuals included belong to their owners. ZX Developer includes third-party components governed by their own licences: AvalonEdit, NAudio and the Anthropic SDK for .NET (MIT licence). For those components their licences prevail. ZX Spectrum and Sinclair are trademarks of their respective owners. The MIT licence of ZX Developer does not apply to the ROM or the manuals.
+
+## 4. Assistant and privacy
 ZX Developer does not send personal or usage data to Mendikat. The LLM assistant is optional: only if you set it up and use it are your questions and the program you have open sent to the provider you chose (for example, Anthropic), under that provider's terms. The API key is stored encrypted on your computer and is never sent to Mendikat.
 
 Contact: javi@mendikat.net · www.mendikat.net
-© 2026 Mendikat (Javier Urrutia). All rights reserved.
+© 2026 Mendikat (Javier Urrutia). Released under the MIT licence.
