@@ -144,7 +144,7 @@ La carpeta [`samples/`](samples/) trae estos juegos y algunos más, con su códi
 ├── Directory.Build.props          # Metadatos compartidos (versión, producto, copyright)
 ├── ZxDeveloper.sln                # Solución .NET
 ├── roms/                          # ROM(s) del Spectrum (la ROM 48K se embebe en Core)
-├── installer/                     # Instalador WiX 5: ZxDeveloper.Installer (.msi) y ZxDeveloper.Setup (.exe)
+├── installer/                     # Instalador WiX 5: ZxDeveloper.Installer (.msi) y ZxDeveloper.Setup (.exe); ZxDeveloper.Msix, paquete para Microsoft Store
 ├── samples/                       # Programas de ejemplo, una carpeta por juego con su .BAS y su .ASM (se distribuyen con el instalador)
 ├── manuals/ o src/ZxSpectrum.Ide/Manuales/  # Manuales PDF copiados junto al IDE
 ├── src/
@@ -196,6 +196,20 @@ Publica la aplicación (`artifacts/publish/win-x64`), genera las imágenes y lic
 - `ZxDeveloper-<versión>-setup.exe`: instala el runtime de .NET 10 si falta y luego abre el `.msi`. Es el que se distribuye.
 
 La primera vez descarga el runtime de .NET 10 (unos 60 MB) en `installer/ZxDeveloper.Setup/obj/runtime`. La versión se toma de `Directory.Build.props`.
+
+## Paquete para Microsoft Store
+
+```bash
+dotnet build installer/ZxDeveloper.Msix/ZxDeveloper.Msix.proj -c Release
+```
+
+Deja en `artifacts/installer` el paquete `ZxDeveloper-<versión>-x64.msix`, con .NET incluido. La identidad de la aplicación en Partner Center (*Administración de productos > Identidad del producto*) y su nombre reservado están en `installer/ZxDeveloper.Msix/Store.props`. El paquete va sin firmar: lo firma la Tienda.
+
+Para probarlo en un PC con el modo de desarrollador de Windows activado:
+
+```powershell
+Add-AppxPackage -Register artifacts\publish\msix-x64\AppxManifest.xml
+```
 
 ## Pruebas
 
