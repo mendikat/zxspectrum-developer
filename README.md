@@ -2,6 +2,16 @@
 
 Entorno de desarrollo para **ZX Spectrum 48K** escrito en C# / .NET 10. El proyecto combina una librería de emulación y herramientas para Sinclair BASIC/Z80 con una interfaz gráfica (WPF) orientada a editar, compilar y ejecutar programas de Spectrum.
 
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9npj4q6qswlz?hl=es-ES&amp;gl=IE">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/es%20light.svg">
+      <img src="https://get.microsoft.com/images/es%20dark.svg" alt="Descargar ZX Developer en Microsoft Store" width="240">
+    </picture>
+  </a><br>
+  <b><a href="https://apps.microsoft.com/detail/9npj4q6qswlz?hl=es-ES&amp;gl=IE">Descarga gratis ZX Developer en Microsoft Store</a></b>
+</p>
+
 ![IDE de ZX Developer: editor de Sinclair BASIC a la izquierda y el Spectrum emulado ejecutando RATON.BAS a la derecha](docs/screenshot-01.png)
 
 ## Características

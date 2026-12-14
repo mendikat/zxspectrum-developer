@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "ClaudeInChromeDomain(partner.microsoft.com)"
+    ]
+  }
+}
