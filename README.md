@@ -144,6 +144,13 @@ La carpeta [`samples/`](samples/) trae estos juegos y algunos más, con su códi
       <sub>Laberinto escrito en Sinclair BASIC.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/samples/summit.png"><img src="docs/samples/summit.png" alt="Captura de Summit" width="260"></a><br>
+      <a href="samples/SUMMIT"><b>Summit</b></a><br>
+      <sub>Plataformas: corona seis cumbres entre osos, aludes, rayos y el yeti.</sub>
+    </td>
+  </tr>
 </table>
 
 ## Estructura del repositorio
