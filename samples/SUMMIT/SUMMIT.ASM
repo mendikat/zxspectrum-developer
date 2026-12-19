@@ -2888,7 +2888,7 @@ gm1:    add hl,bc
         jr c,gm1
         jr z,gm1
         ld (nextl),hl
-        ld a,5
+        ld a,12
         ld (lives),a
         ld a,(startl)
         dec a
